@@ -97,6 +97,7 @@ hook はすべて **標準ライブラリだけで書いた Python 3.9 互換の
 - 整形は対象ファイルだけ: C++ は clang-format（`TDD_CLANG_FORMAT` → `/opt/homebrew/opt/llvm/bin/clang-format` → PATH の順）で `-i --style=file`、Python は ruff（`TDD_RUFF` → `.venv/bin/ruff` → PATH → `uv run ruff`）で `format` と `check`。
 - 軽量チェックは C++ の変更時だけで、`build/<preset>/build.ninja` が既にある（configure 済み）ときに限る。カテゴリは `tests/<cat>/...` ならその cat、`src/` `include/` `tools/` なら `unit`。`cmake --build build/<preset> --target sssp_<cat>_tests` のあと `ctest --test-dir build/<preset> -L ^<cat>$ -LE bench -j <jobs> --output-on-failure --timeout 60` を実行する。`<jobs>` は `TDD_POSTCHECK_JOBS` > `post_check.jobs`（既定4）。正の整数でない値は無視し、次の設定元（最後は4）を使う。**ベンチマークのターゲット、`all`、ベンチマーク用スクリプトは一切実行しない。**
 - 全体のタイムアウトは `TDD_POSTCHECK_TIMEOUT`（秒）> `post_check.timeout_sec`（既定120）。並列の担当と build ディレクトリを共有するので `.tdd/runtime/postcheck.lock` を `flock` で排他し、10秒（`TDD_POSTCHECK_LOCK_WAIT`）待っても取れなければ skipped にする。`TDD_POSTCHECK=0` でビルドとテストを止められる。
+- 絞り込み（`post_check.narrow_tests`、既定 `true`）：編集したファイルが `tests/<cat>/**.cpp` のとき、そのファイルの `TEST_CASE`、`TEST_CASE_METHOD`、`TEMPLATE_TEST_CASE`（`_METHOD`）、`SCENARIO` の名前を抜き出し（`[slow]` は除く）、正規表現の特殊文字をエスケープして ctest に `-R '^<cat>:(<name>|...)$'` を足す。テンプレートのケースは `<name> - .*` に一致させる。`-L ^<cat>$ -LE bench` はそのまま残す。名前を抜き出せないとき（未対応のマクロ、リテラルでない名前、`[slow]` しか無い、正規表現が 8000 文字を超える）は、今までどおりラベル全体を回す。`src/`、`include/`、`tools/` の編集は絞らない。時間切れは今までどおり `timeout`（結論の出ないチェック）として記録する。
 - 結果は `.tdd/runtime/last_check.json` に保存し、失敗・時間切れ・整形エラー・ruff の指摘があるときだけ `additionalContext` で知らせる。重いチェックは `make verify` に任せる。
 
 ```json

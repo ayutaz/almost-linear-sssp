@@ -1,0 +1,43 @@
+{
+  "id": "P0-HOOK-POSTCHECK-NARROW",
+  "spec": "PostToolUse light check, for an edited tests/<cat>/*.cpp, runs only the ctest tests named by that file's TEST_CASE macros (regex-escaped -R, slow excluded), falling back to the whole label when none can be extracted; src/include unchanged; config post_check.narrow_tests default true",
+  "paper_ref": "none",
+  "files": {
+    "impl": [
+      ".claude/hooks/post_tool_use.py",
+      ".tdd/config.json"
+    ],
+    "tests": [
+      "tests/harness/test_post_tool_use_narrow.py"
+    ]
+  },
+  "phase": "REFACTOR",
+  "events": [
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run pytest tests/harness/test_post_tool_use_narrow.py -q",
+      "exit_code": 1,
+      "reason": "extract_test_names / build_test_regex / ctest_args do not exist; no -R is passed for an edited test file; config has no narrow_tests",
+      "timestamp": "2026-11-27T19:07:39+09:00",
+      "output_tail": "=========================== short test summary info ============================\nFAILED tests/harness/test_post_tool_use_narrow.py::test_extract_plain_test_case_names\nFAILED tests/harness/test_post_tool_use_narrow.py::test_extract_skips_slow_tagged_cases\nFAILED tests/harness/test_post_tool_use_narrow.py::test_extract_handles_multiline_and_adjacent_literals\nFAILED tests/harness/test_post_tool_use_narrow.py::test_extract_template_and_method_and_scenario\nFAILED tests/harness/test_post_tool_use_narrow.py::test_extract_ignores_commented_out_cases\nFAILED tests/harness/test_post_tool_use_narrow.py::test_extract_unsupported_macro_means_no_narrowing\nFAILED tests/harness/test_post_tool_use_narrow.py::test_extract_unparseable_name_means_no_narrowing\nFAILED tests/harness/test_post_tool_use_narrow.py::test_extract_escaped_quote_in_name\nFAILED tests/harness/test_post_tool_use_narrow.py::test_regex_escapes_metacharacters\nFAILED tests/harness/test_post_tool_use_narrow.py::test_regex_template_matches_suffix\nFAILED tests/harness/test_post_tool_use_narrow.py::test_regex_none_when_no_names_or_too_long\nFAILED tests/harness/test_post_tool_use_narrow.py::test_ctest_args_use_narrow_regex_and_keep_label_and_slow_exclusion\nFAILED tests/harness/test_post_tool_use_narrow.py::test_ctest_args_without_regex_have_no_R\nFAILED tests/harness/test_post_tool_use_narrow.py::test_editing_test_file_runs_only_its_tests\nFAILED tests/harness/test_post_tool_use_narrow.py::test_narrowing_is_on_by_default_without_the_key\nFAILED tests/harness/test_post_tool_use_narrow.py::test_repo_config_enables_narrow_tests_by_default\nFAILED tests/harness/test_post_tool_use_narrow.py::test_non_bool_narrow_value_keeps_default_on[yes]\nFAILED tests/harness/test_post_tool_use_narrow.py::test_non_bool_narrow_value_keeps_default_on[0]\nFAILED tests/harness/test_post_tool_use_narrow.py::test_non_bool_narrow_value_keeps_default_on[None]"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run pytest tests/harness -q -x",
+      "exit_code": 0,
+      "timestamp": "2026-11-27T19:14:04+09:00",
+      "output_tail": "........................................................................ [ 15%]\n........................................................................ [ 31%]\n........................................................................ [ 46%]\n........................................................................ [ 62%]\n........................................................................ [ 78%]\n........................................................................ [ 93%]\n.............................                                            [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run pytest tests/harness/test_post_tool_use_narrow.py tests/harness/test_post_tool_use.py -q",
+      "exit_code": 0,
+      "timestamp": "2026-11-27T19:15:24+09:00",
+      "output_tail": ".............................................................            [100%]"
+    }
+  ],
+  "commit": null
+}
