@@ -70,9 +70,9 @@ TEMPLATE_TEST_CASE("outer_radial_deleted: 2^7 w > J'_x + J'_y + 2^7 d_e, exact",
     // Quarter-integers (Q-55 plan A): 2^7 2.25 = 288 = 192 + 64 + 2^7 0.25.
     CHECK_FALSE(outer_radial_deleted<W>(W{2.25}, W{0.25}, W{192}, W{64}));
     CHECK(outer_radial_deleted<W>(W{2.5}, W{0.25}, W{192}, W{64}));
-    // 2^7 w is not finite: the comparison cannot be made exactly.
-    CHECK_THROWS_AS(outer_radial_deleted<W>(std::numeric_limits<W>::max(), W{0}, W{1}, W{1}),
-                    std::overflow_error);
+    // 2^7 w is not a double, but the comparison is still exact (P4-REVIEW item 12, overflow
+    // rule 2a: auxiliary quantities do not raise): 2^7 DBL_MAX > 1 + 1, deleted.
+    CHECK(outer_radial_deleted<W>(std::numeric_limits<W>::max(), W{0}, W{1}, W{1}));
   } else {
     // No wrap-around: 2^7 w and the sums exceed 64 bits but are compared exactly.
     const W big = W{1} << 62;
