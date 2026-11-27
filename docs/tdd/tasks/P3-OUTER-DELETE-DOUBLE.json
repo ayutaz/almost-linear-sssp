@@ -14,7 +14,7 @@
       "tests/unit/paper/outer/test_outer_states.cpp"
     ]
   },
-  "phase": "REFACTOR",
+  "phase": "DONE",
   "events": [
     {
       "phase": "RED",
@@ -59,5 +59,5 @@
       "output_tail": "[8/10] Linking CXX executable tests/sssp_property_tests\n[9/10] Linking CXX executable benchmarks/sssp_bench_driver_tests\n123/124 Test #1270: property:Sec 8.1 / Lemmas 8.1-8.3: outer states on seeded graphs - std::uint64_t .............................   Passed   17.63 sec\n124/124 Test #1271: property:Sec 8.1 / Lemmas 8.1-8.3: outer states on seeded graphs - double ....................................   Passed   24.40 sec\n\n100% tests passed, 0 tests failed out of 124\n\nLabel Time Summary:\ndifferential    =  27.76 sec*proc (6 tests)\nproperty        =  44.48 sec*proc (14 tests)\nregression      =   0.89 sec*proc (27 tests)\nunit            =   3.67 sec*proc (77 tests)\n\nTotal Test time (real) =  26.36 sec"
     }
   ],
-  "commit": null
+  "commit": "2d13ec0"
 }
