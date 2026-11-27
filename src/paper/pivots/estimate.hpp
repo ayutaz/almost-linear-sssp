@@ -20,9 +20,21 @@
 // Model of computation (Sec 2). Lengths are only compared, added and doubled. Power-of-two
 // multiples (T a, T^2 w, 2^i a, H d, (H + j) Delta, 4 Delta + a) are formed by repeated doubling
 // and addition, as the paper prescribes ("using shared doublings", "binary doubling and addition
-// on the input lengths"). For integer weights these values are held exactly in multiword
-// integers (research note Q-06 / Q-43: integer weights, exact power-of-two scalings); for double
-// weights doubling is exact and additions round (IEEE-754).
+// on the input lengths"). They are auxiliary quantities, formed only to be compared, and are
+// never wrapped or clipped:
+//   - integer weights: exact multiword integers of up to 512 bits (research note Q-06 / Q-43);
+//   - double weights: (value, exponent) pairs as Q-06 decides, a double in [1/2, 1) and a 64-bit
+//     exponent. A doubling is exact and unbounded, so no scaled value overflows for finite
+//     inputs (review P4-REVIEW F-3: weights near 1e300 used to throw). Each addition rounds to
+//     nearest exactly as one IEEE-754 addition of the same two values (identical results
+//     wherever a plain double addition is finite). H d and 2^k lambda are exact; (H + j) Delta is
+//     formed by popcount(j) + 1 rounded additions and Z = 4 Delta + a by one, so a test can
+//     differ from the exact rational test only when its two sides are within n 2^-52 relative
+//     of each other (n = number of rounded additions).
+// Overflow (correctness-review 2a, Q-81): the only std::overflow_error is a tentative path length
+// d + w of the sample search reaching the sentinel for uint64 weights (a real path in S, as in
+// the base-case Dijkstra), or exceeding DBL_MAX for double weights. Scaled values never throw
+// for double; for uint64 they would need more than 512 bits, which t < 2^32 excludes.
 //
 // Randomness: only the caller's WordRng is used (uniform permutations and j in {0..H-1} by the
 // rejection method of Sec 2), so a fixed seed reproduces the output on every platform.
@@ -119,15 +131,20 @@ struct EstimateTrace {
 
 /// Algorithm 6. Throws std::out_of_range for an endpoint >= t, std::invalid_argument for a loop,
 /// a nonpositive or non-finite weight (or the integer infinity sentinel) and for a demand with
-/// equal endpoints; std::overflow_error if a sum of integer weights overflows.
+/// equal endpoints; std::overflow_error if a tentative sample path length d + w reaches the
+/// uint64 sentinel 2^64 - 1 or exceeds DBL_MAX (Q-81: pinned by
+/// tests/regression/test_estimate_u64_sample_path_overflow.cpp). The scaled comparison values
+/// never throw (see the file comment).
 template <class W>
 EstimateResult<W> estimate(std::size_t t, std::span<const Edge<W>> sample,
                            std::span<const Demand> demands, model::WordRng& rng,
                            const EstimateParams& params = {}, EstimateTrace<W>* trace = nullptr);
 
 // ---------------------------------------------------------- exact power-of-two scaled tests
-// For integer W these are exact (multiword); for double W they use exact doublings and IEEE
-// additions. They are what Estimate and NameRoutes use internally.
+// For integer W these are exact (multiword); for double W they use (value, exponent) pairs with
+// exact doublings and rounded additions (see the file comment), and never overflow. Lengths
+// must be finite and nonnegative (std::invalid_argument for a non-finite or negative double).
+// They are what Estimate and NameRoutes use internally.
 
 /// d <= Z = 4 * 2^scale * anchor + anchor.
 template <class W>
