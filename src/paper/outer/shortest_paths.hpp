@@ -21,8 +21,10 @@
 //
 // [Q-73] l.15: the minimum runs over every state of the substituted hierarchy that projects to
 // the vertex (ordinary copies, the special states v_in / v_out, local subcopies). No state
-// underestimates (Lemma 4.6) and one copy is protected. A vertex without a finite emission is a
-// violated invariant: std::logic_error, never infinity (the input is connected).
+// underestimates (Lemma 4.6) and one copy is protected. A vertex without a finite emission is
+// never answered by infinity (the input is connected): std::overflow_error if an offer beyond
+// the range of W was dropped during Evaluate (its distance then does not fit; D-23, Q-83 rule
+// (a)), otherwise a violated invariant, std::logic_error.
 // [Q-71] F is formed from the exact b = base^exponent in multiword integers
 // (outer_scale_factor_power_separator), never from the saturated word held by the decomposition.
 // [Q-72] One pivot (always the case with the paper's b for N < 2^64) is the paper's
@@ -46,9 +48,11 @@
 // double inputs whose sums are exact. Components throw (std::overflow_error, std::domain_error,
 // std::logic_error) when a quantity they need is not representable; nothing is retried by
 // another method. Observed in the tests of note 04 PL-7, PL-10 and PL-11 (Mode B forcing):
-//   * std::uint64_t: the Sec 7.3 calendars reject R >= 2^54 (D-20); Sec 4.2 order_children
-//     and the Sec 5.1 root distances throw on some inputs with weights near 2^62 whose
-//     distances all fit (open fixes P3-CHILDORDER-OVERFLOW, P3-OWNERDECOMP-OVERFLOW);
+//   * std::uint64_t: the Sec 7.3 calendars reject R >= 2^54 (D-20). Sec 4.2 order_children and
+//     the Sec 5.1 root distances are exact in 128 bits (P3-CHILDORDER-OVERFLOW,
+//     P3-OWNERDECOMP-OVERFLOW, both on main). A state copy whose only offers lie beyond the
+//     range stays at infinity; l.15 throws std::overflow_error only if, after such an offer,
+//     some vertex has no emitted copy (D-23, Q-83, least_value_per_vertex);
 //   * non-dyadic double: most runs are rejected, mainly by the tight-arc test of Lemma 8.5
 //     (restore_predecessor_tree, after this function); every result that was returned passed
 //     the tree verification within the documented tolerance.
@@ -120,7 +124,8 @@ struct OuterConstruction {
 /// weights and no loops (Alg 8 l.2); parallel edges are allowed.
 /// Throws std::out_of_range if source is not a vertex; std::invalid_argument for an invalid
 /// graph or parameters (as owner_decomposition, name_routes, local_hierarchy; separator base 0
-/// or exponent 0); std::logic_error if a vertex receives no finite value (Q-73) or a component
+/// or exponent 0); std::overflow_error if a vertex receives no finite value after an offer
+/// beyond the range (Q-83), std::logic_error if it receives none otherwise (Q-73) or a component
 /// finds one of its invariants violated; std::overflow_error / std::domain_error as the
 /// components do when a length they need is not representable.
 /// `diag` (may be null) receives the counters and FallbackRecords of every component, plus

@@ -24,8 +24,8 @@
 //       eval_origin_rounding_fallbacks (double only, D-19; see open())
 //       eval_saturated_sums (bookkeeping sums replaced by +infinity, D-23), eval_saturated_origins
 //       (second origin rule with a parent slot end beyond the range), eval_saturated_relaxations
-//       (relaxation values beyond the range), eval_overflowed_states (states whose only offers
-//       were beyond the range; see check_overflowed())
+//       (relaxation values beyond the range), eval_overflowed_states (states marked because an
+//       offer beyond the range found no finite key; see check_overflowed(), Q-83)
 //       eval_scans (all Scan calls), eval_root_slots (Alg 3 l.10), eval_child_slot_visits
 //       (Alg 2 l.10), eval_clipped_slot_visits (slot not inside the portion),
 //       eval_resumed_slot_visits (portion starting after the slot start)
@@ -44,6 +44,7 @@
 
 #include "paper/hierarchy/evaluate.hpp"
 
+#include <algorithm>
 #include <cstddef>
 #include <limits>
 #include <optional>
@@ -66,6 +67,14 @@ namespace {
 constexpr std::uint32_t kNil = std::numeric_limits<std::uint32_t>::max();
 
 enum class Status : std::uint8_t { kUnopened, kLive, kDone };
+
+/// [Deviation D-23, Q-83] The error of a run with an offer beyond the range in which `what` (a
+/// vertex, or a state without a projection) got no emitted value.
+[[noreturn]] void throw_beyond_range(const std::string& what) {
+  throw std::overflow_error("evaluate: " + what +
+                            " has no emitted copy after an offer beyond the range of the length "
+                            "type was dropped (its distance does not fit)");
+}
 
 /// The LCA / level-ancestor structure of a normalised hierarchy (Lemma 3.9).
 template <class W>
@@ -537,22 +546,42 @@ class Evaluator {
     }
     if (sf_->key(pos_[y]) == inf() && overflowed_[y] == 0) {
       overflowed_[y] = 1;
+      out_.range_exceeded = true;
       bump("eval_overflowed_states");
     }
   }
 
-  /// [Deviation D-23] End of an evaluation: a state that only received offers beyond the range
-  /// and never emitted may be a protected state whose delta does not fit W (Lemma 4.6 would emit
-  /// it). Reporting it as unreached would be a silent wrong result, so this throws
-  /// std::overflow_error (the Bellman-Ford rule of docs/design/numerics.md §6). Conservative: an
-  /// unprotected state in this situation also throws.
-  void check_overflowed() const {
+  /// [Deviation D-23, Q-83] End of an evaluation. The marks of the states that never emitted
+  /// go to EvalResult::beyond_range; a marked copy alone is legal (Lemma 5.7 l.1105-1107). The
+  /// error is decided per vertex, as at Alg 8 l.15 (least_value_per_vertex): after a run with a
+  /// mark, a vertex without an emitted copy may have a distance beyond the range, and reporting
+  /// it as unreached would be a silent wrong result, so this throws std::overflow_error (the
+  /// Bellman-Ford rule of docs/design/numerics.md §6). Vertices are those of the hierarchy's
+  /// projection; without one vertex per state each state counts as its own vertex.
+  void check_overflowed() {
+    out_.beyond_range.assign(n_, 0);
     for (StateId y = 0; y < n_; ++y) {
-      if (overflowed_[y] != 0 && settled_[y] == 0) {
-        throw std::overflow_error(
-            "evaluate: state " + std::to_string(y) +
-            " received only offers beyond the range of the length type and never emitted");
+      if (overflowed_[y] != 0 && settled_[y] == 0) out_.beyond_range[y] = 1;
+    }
+    if (!out_.range_exceeded) return;
+    const auto& pi = f_.projection;
+    if (pi.size() != n_) {
+      for (StateId y = 0; y < n_; ++y) {
+        if (settled_[y] == 0) throw_beyond_range("state " + std::to_string(y));
       }
+      return;
+    }
+    // Only the vertices this hierarchy has copies of: 0 = no copy, 1 = no emitted copy yet,
+    // 2 = an emitted copy.
+    std::size_t nv = 0;
+    for (const Vertex v : pi) nv = std::max<std::size_t>(nv, std::size_t{v} + 1);
+    std::vector<std::uint8_t> seen(nv, 0);
+    for (StateId y = 0; y < n_; ++y) {
+      std::uint8_t& s = seen[pi[y]];
+      s = std::max<std::uint8_t>(s, settled_[y] != 0 ? 2 : 1);
+    }
+    for (Vertex v = 0; v < nv; ++v) {
+      if (seen[v] == 1) throw_beyond_range("vertex " + std::to_string(v));
     }
   }
 
@@ -1053,6 +1082,31 @@ EvalResult<W> evaluate(const SeededOrderedHierarchy<W>& s, const EvalOptions<W>&
   out.diag = std::move(diag);
   return out;
 }
+
+template <class W>
+std::vector<W> least_value_per_vertex(std::span<const Vertex> projection, const EvalResult<W>& r,
+                                      std::size_t num_vertices) {
+  if (projection.size() != r.value.size()) {
+    throw std::invalid_argument("least_value_per_vertex: one projected vertex per state needed");
+  }
+  std::vector<W> best(num_vertices, WeightTraits<W>::infinity());
+  for (std::size_t x = 0; x < projection.size(); ++x) {
+    const Vertex v = projection[x];
+    if (v >= num_vertices) throw std::out_of_range("least_value_per_vertex: vertex out of range");
+    if (r.value[x] < best[v]) best[v] = r.value[x];
+  }
+  if (r.range_exceeded) {
+    for (Vertex v = 0; v < num_vertices; ++v) {
+      if (best[v] == WeightTraits<W>::infinity()) throw_beyond_range("vertex " + std::to_string(v));
+    }
+  }
+  return best;
+}
+
+template std::vector<std::uint64_t> least_value_per_vertex<std::uint64_t>(
+    std::span<const Vertex>, const EvalResult<std::uint64_t>&, std::size_t);
+template std::vector<double> least_value_per_vertex<double>(std::span<const Vertex>,
+                                                            const EvalResult<double>&, std::size_t);
 
 template EvalResult<std::uint64_t> evaluate<std::uint64_t>(
     const SeededOrderedHierarchy<std::uint64_t>&, const EvalOptions<std::uint64_t>&);

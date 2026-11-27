@@ -1,0 +1,253 @@
+{
+  "id": "20261127-evaluate-range-copies",
+  "summary": "Radial Alg 4 (Mode B LocalHierarchyParams{1, 1, 35}) + Evaluate on a 36-vertex uint64 tree, source 12: Evaluate threw std::overflow_error because the lower inward copy of vertex 20 (state 70) received only offers beyond the range of uint64 (its constrained distance 18450625144758603735 > 2^64 - 1, allowed by Lemma 5.7 l.1105-1107), although every distance fits (max d(v) = 7712470701050284574, max d[u] + w = 15424941402100569127 < 2^64 - 1) and the native copies of vertex 20 emit its exact distance. Reproduced at the paper's constants with w(1, 2) = 2^41 and a weight-1 chain from vertex 0 up to k = 209953.",
+  "algorithm": {
+    "name": "sssp::paper::local_hierarchy + sssp::paper::evaluate",
+    "version": "git ff1fe78 (library version 0.1.0)",
+    "params": {
+      "variant": "Mode B LocalHierarchyParams{1, 1, 35} (radial branch); also Mode A kPaperLocalParams at k = 209953",
+      "thresholds": {
+        "L_N": 6,
+        "branch": "radial (k > 1*L_k^1)"
+      }
+    }
+  },
+  "weight_type": "uint64",
+  "graph": {
+    "n": 36,
+    "edges": [
+      [
+        0,
+        1,
+        "1"
+      ],
+      [
+        1,
+        2,
+        "29734300731892"
+      ],
+      [
+        2,
+        3,
+        "1"
+      ],
+      [
+        3,
+        4,
+        "1"
+      ],
+      [
+        4,
+        5,
+        "1"
+      ],
+      [
+        5,
+        6,
+        "1"
+      ],
+      [
+        6,
+        7,
+        "1"
+      ],
+      [
+        7,
+        8,
+        "1"
+      ],
+      [
+        8,
+        9,
+        "1"
+      ],
+      [
+        9,
+        10,
+        "2452652296178016055"
+      ],
+      [
+        10,
+        11,
+        "1"
+      ],
+      [
+        11,
+        12,
+        "2916424925676143528"
+      ],
+      [
+        12,
+        13,
+        "1"
+      ],
+      [
+        13,
+        14,
+        "1"
+      ],
+      [
+        14,
+        15,
+        "1"
+      ],
+      [
+        15,
+        16,
+        "1"
+      ],
+      [
+        16,
+        17,
+        "1"
+      ],
+      [
+        17,
+        18,
+        "1"
+      ],
+      [
+        18,
+        19,
+        "1"
+      ],
+      [
+        19,
+        20,
+        "7712470701050284560"
+      ],
+      [
+        20,
+        21,
+        "1"
+      ],
+      [
+        21,
+        22,
+        "1"
+      ],
+      [
+        22,
+        23,
+        "1"
+      ],
+      [
+        23,
+        24,
+        "1"
+      ],
+      [
+        24,
+        25,
+        "1"
+      ],
+      [
+        25,
+        26,
+        "1"
+      ],
+      [
+        18,
+        27,
+        "1"
+      ],
+      [
+        26,
+        28,
+        "1"
+      ],
+      [
+        15,
+        29,
+        "1"
+      ],
+      [
+        9,
+        30,
+        "1"
+      ],
+      [
+        24,
+        31,
+        "1"
+      ],
+      [
+        14,
+        32,
+        "1"
+      ],
+      [
+        13,
+        33,
+        "1"
+      ],
+      [
+        18,
+        34,
+        "1"
+      ],
+      [
+        17,
+        35,
+        "1"
+      ]
+    ]
+  },
+  "source": 12,
+  "found_by": {
+    "test": "P4-REVIEW local review program (fuzz 25), docs/reviews/P4-REVIEW-local.md section 4.1",
+    "generator": "caterpillar, weights log-wide (2^k + rand(2^k), k <= 62)",
+    "seed": 2,
+    "params": {
+      "generator_seed": 2000717,
+      "n": 62,
+      "b": 61
+    }
+  },
+  "minimised": true,
+  "failure": {
+    "kind": "exception",
+    "message": "evaluate: state 70 received only offers beyond the range of the length type and never emitted"
+  },
+  "expected_dist": [
+    "5369106956154891484",
+    "5369106956154891483",
+    "5369077221854159591",
+    "5369077221854159590",
+    "5369077221854159589",
+    "5369077221854159588",
+    "5369077221854159587",
+    "5369077221854159586",
+    "5369077221854159585",
+    "5369077221854159584",
+    "2916424925676143529",
+    "2916424925676143528",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "7712470701050284567",
+    "7712470701050284568",
+    "7712470701050284569",
+    "7712470701050284570",
+    "7712470701050284571",
+    "7712470701050284572",
+    "7712470701050284573",
+    "7",
+    "7712470701050284574",
+    "4",
+    "5369077221854159585",
+    "7712470701050284572",
+    "3",
+    "2",
+    "7",
+    "6"
+  ],
+  "expected": "the exact distances (lead decision Q-83, extension of D-23): a state whose only offers lie beyond the range stays at +infinity; std::overflow_error only if a vertex has no emitted copy while one of its copies received such an offer",
+  "tolerance": null,
+  "fixed_by": null
+}
