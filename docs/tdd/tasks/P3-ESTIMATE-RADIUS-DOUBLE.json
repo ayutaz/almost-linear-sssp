@@ -14,7 +14,7 @@
       "tests/property/paper/exact_dyadic_support.hpp"
     ]
   },
-  "phase": "REFACTOR",
+  "phase": "DONE",
   "events": [
     {
       "phase": "RED",
@@ -42,5 +42,5 @@
       "output_tail": "129/135 Test #1386: regression:20261127-evaluate-mass-overflow: a distance of 2^64 still throws std::overflow_error .............................   Passed    0.02 sec\n        Start 1394: regression:20261127-regular-switch-dead-end: switching from three self-loops yields the triangle\n130/135 Test #1389: regression:20261127-owner-decomposition-overflow: every distance of the input fits ..........................................   Passed    0.02 sec\n        Start 1382: regression:20261127-evaluate-double-slot-rounding: representable sums (pass before the fix)\n131/135 Test #1369: regression:20261127-child-order-overflow: the same path with shorter edges (passes before the fix) ..........................   Passed    0.02 sec\n        Start 1381: regression:20261127-evaluate-double-slot-rounding: the same path from source 2 (no empty slot)\n132/135 Test #1387: regression:20261127-evaluate-relax-overflow: an overflowing relaxation on a non-shortest walk ...............................   Passed    0.03 sec\n133/135 Test #1394: regression:20261127-regular-switch-dead-end: switching from three self-loops yields the triangle ............................   Passed    0.02 sec\n134/135 Test #1382: regression:20261127-evaluate-double-slot-rounding: representable sums (pass before the fix) .................................   Passed    0.02 sec\n135/135 Test #1381: regression:20261127-evaluate-double-slot-rounding: the same path from source 2 (no empty slot) ..............................   Passed    0.02 sec\n\n100% tests passed, 0 tests failed out of 135\n\nLabel Time Summary:\nproperty         =  60.32 sec*proc (23 tests)\nproperty-slow    = 1813.06 sec*proc (34 tests)\nregression       =   1.66 sec*proc (28 tests)\nunit             =   9.15 sec*proc (50 tests)\n\nTotal Test time (real) = 477.09 sec"
     }
   ],
-  "commit": null
+  "commit": "f7933e1"
 }
