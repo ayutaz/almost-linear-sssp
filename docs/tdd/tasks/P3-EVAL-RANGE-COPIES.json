@@ -16,7 +16,7 @@
       "tests/differential/paper_experimental/test_outer_forced_vs_dijkstra.cpp"
     ]
   },
-  "phase": "GREEN",
+  "phase": "DONE",
   "events": [
     {
       "phase": "RED",
@@ -34,7 +34,15 @@
       "exit_code": 0,
       "timestamp": "2026-11-27T19:34:18+09:00",
       "output_tail": "293/298 Test #1352: property:D-8 and D-11: ordered hierarchies, threshold SCCs and scale relations - std::uint64_t .....................................   Passed    7.78 sec\n        Start 1362: property:practical-local on rounding doubles: a valid result or a refusal, never a wrong one\n294/298 Test #1362: property:practical-local on rounding doubles: a valid result or a refusal, never a wrong one .......................................   Passed    2.62 sec\n        Start 1363: property:practical-local on uint64 weights near 2^63: exact or std::overflow_error\n295/298 Test #1363: property:practical-local on uint64 weights near 2^63: exact or std::overflow_error .................................................   Passed    0.07 sec\n296/298 Test #1353: property:D-8 and D-11: ordered hierarchies, threshold SCCs and scale relations - double ............................................   Passed   13.47 sec\n297/298 Test #1236: differential:practical-local equals Bellman-Ford and Dijkstra on larger generated graphs - std::uint64_t ...........................   Passed  359.04 sec\n298/298 Test #1237: differential:practical-local equals Bellman-Ford and Dijkstra on larger generated graphs - double ..................................   Passed  327.31 sec\n\n100% tests passed, 0 tests failed out of 298\n\nLabel Time Summary:\ndifferential         = 271.02 sec*proc (59 tests)\ndifferential-slow    = 1438.38 sec*proc (7 tests)\nproperty             = 102.80 sec*proc (21 tests)\nregression           =   1.19 sec*proc (29 tests)\nregression-slow      =  19.94 sec*proc (1 test)\nunit                 =  11.77 sec*proc (181 tests)\n\nTotal Test time (real) = 539.47 sec"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "bash -c 'cmake --build --preset debug -j 4 && ctest --preset debug -j 4 -LE \"slow\" -R \"evaluate|hierarch|regression|PL-|outer|overflow\" -E \"origin-saturation\"'",
+      "exit_code": 0,
+      "timestamp": "2026-11-27T19:42:51+09:00",
+      "output_tail": "233/239 Test #1425: regression:20261127-evaluate-double-slot-rounding: the same path from source 2 (no empty slot) .....................................   Passed    0.02 sec\n        Start 1439: regression:20261127-evaluate-range-copies: least_value_per_vertex applies rule (a) of Q-83\n234/239 Test #1443: regression:20261127-owner-decomposition-overflow: the same path with b = 5 (R_3 does not fit) ......................................   Passed    0.03 sec\n        Start 1438: regression:20261127-evaluate-range-copies: a vertex behind a marked state gets no mark\n235/239 Test #1421: regression:20261127-double-sum-overflow: bellman_ford reports the unrepresentable distance .........................................   Passed    0.02 sec\n        Start 1444: regression:20261127-owner-decomposition-overflow: path of four edges of 2^62 with b = 2\n236/239 Test #1423: regression:20261127-double-sum-overflow: double checked_add throws iff the rounded sum is inf ......................................   Passed    0.03 sec\n237/239 Test #1439: regression:20261127-evaluate-range-copies: least_value_per_vertex applies rule (a) of Q-83 .........................................   Passed    0.03 sec\n238/239 Test #1438: regression:20261127-evaluate-range-copies: a vertex behind a marked state gets no mark .............................................   Passed    0.02 sec\n239/239 Test #1444: regression:20261127-owner-decomposition-overflow: path of four edges of 2^62 with b = 2 ............................................   Passed    0.02 sec\n\n100% tests passed, 0 tests failed out of 239\n\nLabel Time Summary:\ndifferential    = 178.14 sec*proc (48 tests)\nproperty        =  96.79 sec*proc (16 tests)\nregression      =   0.95 sec*proc (29 tests)\nunit            =  10.16 sec*proc (146 tests)\n\nTotal Test time (real) =  83.38 sec"
     }
   ],
-  "commit": null
+  "commit": "819fcb5"
 }
