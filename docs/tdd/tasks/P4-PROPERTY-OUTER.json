@@ -16,7 +16,7 @@
       "src/paper/local/radial_states.cpp"
     ]
   },
-  "phase": "GREEN",
+  "phase": "DONE",
   "events": [
     {
       "phase": "GREEN",
@@ -27,5 +27,5 @@
       "output_tail": "88/96 Test #1213: property:Lemma 8.1 (outer states): the segment and swing oracles reject planted violations ...................   Passed    0.03 sec\n      Start 1081: differential:the missing outer construction throws instead of being replaced by a search\n89/96 Test #1081: differential:the missing outer construction throws instead of being replaced by a search .....................   Passed    0.02 sec\n90/96 Test  #566: unit:outer base case: unreachable vertices get infinity - double .............................................   Passed    0.04 sec\n91/96 Test #1216: property:Lemma 8.1 (outer states) on every connected graph with N = 4 and deletions ..........................   Passed   47.21 sec\n92/96 Test #1248: property:Sec 8.1 / Lemmas 8.1-8.3: outer states on seeded graphs - std::uint64_t .............................   Passed   40.35 sec\n93/96 Test #1062: differential:Lemma 8.1: outer states realize every geodesic; swing <= 16 on shortest paths - std::uint64_t ...   Passed   28.75 sec\n94/96 Test #1063: differential:Lemma 8.1: outer states realize every geodesic; swing <= 16 on shortest paths - double ..........   Passed   39.54 sec\n95/96 Test #1298: property:Lemma 8.1 (outer states) on every connected graph with N = 4, {1, 2, 40, 1500} - std::uint64_t ......   Passed  170.71 sec\n96/96 Test #1304: property:Lemma 8.1 (outer states) on every connected graph with N = 5, b = 3, 4 and 5 ........................   Passed  411.44 sec\n\n100% tests passed, 0 tests failed out of 96\n\nLabel Time Summary:\ndifferential     =  69.53 sec*proc (6 tests)\nproperty         = 157.28 sec*proc (20 tests)\nproperty-slow    = 2730.22 sec*proc (16 tests)\nunit             =   3.57 sec*proc (54 tests)\n\nTotal Test time (real) = 412.12 sec"
     }
   ],
-  "commit": null
+  "commit": "d787816"
 }
