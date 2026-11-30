@@ -2,7 +2,7 @@
 
 Read this first when resuming work (then `docs/TASKS.md`, then `uv run python scripts/tdd.py status`).
 
-Last updated: 2026-11-30T10:30+0900 (work paused here on request; resume from "Resume here").
+Last updated: 2026-11-30T11:15+0900 (work moved to another machine; resume from "Resume here").
 
 ## Current phase
 Phase 3 (paper components) is complete on `main`, including the Alg 8 l.8-17 outer construction
@@ -19,24 +19,34 @@ Not measured. No benchmark result is reported yet.
 - CI is sharded (P0-CI-SANITIZER-SHARD): sanitizer about 18 min, ci slow about 14 min on
   ubuntu (measured on run 45977998172 / 45978003463).
 
-## Resume here (branches with unfinished work, not on `main`)
-| Task | Branch (`.claude/worktrees/agent-<id>`) | State | First step |
+## Resume here (work moved to another machine on 2026-11-30)
+All unfinished work is pushed to `wip/*` branches on GitHub; nothing is left only on the old
+machine. Check out a branch with `git fetch <url> wip/<name> && git switch -c <name> FETCH_HEAD`
+(or `git worktree add`), then continue its TDD cycle.
+
+| Task | Branch | State | First step |
 |---|---|---|---|
-| P5-EXP-THRESHOLDS | `worktree-agent-ab7b6f5891557e62c` = `wip/p5-exp-thresholds` 304eedc | done, committed, CI dispatched (ci 46333257986, sanitizer 46333261653) | if both green, merge the CI-tested SHA into `main`; add the four Q-03 settings to the D-7 row of PAPER_MAPPING |
-| P3-EVAL-RANGE-COPIES | `worktree-agent-a6894d1edd45311e5` 973913b | done, committed, not offloaded | offload and wait for CI |
-| P3-EVAL-ORIGIN-SATURATION | same branch, 382fe33 | fix committed, evidence at GREEN (REFACTOR and done missing) | `tdd.py refactor`, `tdd.py done --commit 382fe33`, merge `main`, check `test_evaluate_invariants_property.cpp`, offload |
-| P3-EVAL-DOUBLE-ROUNDING | same branch | not started (includes hierarchy review F-1 in `child_order.*`); plan: keep root distances as [lo, hi] intervals rounded outward (TwoSum, `nextafter`) so a gap is an upper bound (D candidate replacing the double part of D-15/D-27) | start after the two above |
-| P3-CALENDAR-SCALE-OVERFLOW | `worktree-agent-a52ff9e9877702973` (at 8133b84, no own commit) | uncommitted fix + tests; evidence has 2 RED, no GREEN. Fixes F-1 and the D-20 minimal case (one 2^55 edge); throws only when 2^7 r, 2^7 R or U+ (<= 2^8 R) do not fit (sufficient: max R < 2^56). Two unit tests outside the original scope were updated to the new decision (lead approved) | `tdd.py green P3-CALENDAR-SCALE-OVERFLOW -- bash -c 'cmake --build --preset debug -j4 && ctest --preset debug -j4 -R "calendar|owner|outer_forced|D-20|regression|PL-|Alg 7|2\^52"'`, then REFACTOR, commit, done, offload |
-| P4-PROPERTY-OUTER | `worktree-agent-a2494b80513fe3223` feeca12 | first version done (d787816); uncommitted split of the [slow] cases into 47 items | run `ctest --preset debug -R "lemma8\|Lemma 8" -j4 --timeout 600 -V` (58 tests) on an idle machine; check each item <= 150 s and the case totals; commit, re-record REFACTOR/done, offload |
+| P5-EXP-THRESHOLDS | merged into `main` (7214201) | done; CI green on the branch (ci 46333257986, sanitizer 46333261653) | add the four Q-03 settings to the D-7 row of PAPER_MAPPING; Q-92 source is now on `main` |
+| P3-EVAL-RANGE-COPIES | `wip/p3-eval-range-copies` a2e8cb0 (973913b merged with `main` 7214201) | done; CI dispatched (ci 46338920667, sanitizer 46338923524) | if both green and not yet merged, `git merge --no-ff a2e8cb0` into `main` |
+| P3-EVAL-ORIGIN-SATURATION | `wip/p3-eval-origin-saturation` 382fe33 (contains the RANGE-COPIES commits) | fix committed, evidence at GREEN (REFACTOR and done missing); CI dispatched (ci 46338930751, sanitizer 46338933400) | merge `main`, check `test_evaluate_invariants_property.cpp`, `tdd.py refactor`, `tdd.py done --commit <sha>`, offload |
+| P3-EVAL-DOUBLE-ROUNDING | drafts on `wip/handoff` (`handoff/drafts/`) | TODO, not started; plan: root distances as [lo, hi] intervals rounded outward (TwoSum, `nextafter`) so a gap is an upper bound | `tdd.py start`, move the test drafts into `tests/` |
+| P3-CALENDAR-SCALE-OVERFLOW | `wip/p3-calendar-scale-overflow` b80166f (WIP commit on `main` 8133b84) | fix + tests committed as WIP; evidence has 2 RED, no GREEN; CI dispatched (ci 46338996624) to see whether it is green | if green: `tdd.py green P3-CALENDAR-SCALE-OVERFLOW -- bash -c 'cmake --build --preset debug -j4 && ctest --preset debug -j4 -R "calendar\|owner\|outer_forced\|D-20\|regression\|PL-\|Alg 7\|2\^52"'`, REFACTOR (`find_atoms` to use `calendar_scale_saturating`), done, merge `main`, offload |
+| P4-PROPERTY-OUTER | `wip/p4-property-outer` 0b4d61f | first version done (d787816); WIP commit splits the [slow] cases into 47 items; CI dispatched (ci 46338986132) to measure the item times | check each item <= 150 s and the case totals in the CI log; re-record REFACTOR/done; merge if not yet merged |
+| P4-COVERAGE | `wip/p4-coverage` f6d13b1 | coverage workflow (dispatch only) committed, no TDD evidence | start the TDD cycle; decide what the workflow must prove |
 
 Notes for resuming:
-- Keep the machine awake (`caffeinate -d`); a sleep during a run invalidates its timings.
-- Run only the task's own tests locally; the full gate runs on GitHub Actions
-  (`scripts/ci/offload.sh <name>` pushes `wip/<name>` and dispatches ci and sanitizer).
+- Lead helper scripts (integrate, auto-integrate, verify-push) are on `wip/handoff`
+  (`handoff/tools/`, paths replaced by `SSSP_ROOT` / `SSSP_LEAD_STATE`); `handoff/README.md`
+  explains them. `scripts/ci/offload.sh <name>` and `scripts/ci/wait.py` are on `main`.
+- Keep the machine awake during local runs; a sleep invalidates timings.
+- Run only the task's own tests locally; the full gate runs on GitHub Actions.
 - Integrate the CI-tested SHA, not a later branch tip.
+- Local-only files are not in git by design: `.claude/settings.local.json`, the Japanese reply
+  hook under `.claude/local-hooks/`, `.tdd/runtime/`, `.cache/paper/` (fetch with
+  `scripts/fetch_paper.sh`).
 
 ## Next tasks (after the branches above)
-1. P4-DIFF-MODE-B with the four `q03_threshold_settings()` (hand-off in the P5-EXP-THRESHOLDS
+1. P4-DIFF-MODE-B (P5-EXP-THRESHOLDS is on `main`) with the four `q03_threshold_settings()` (hand-off in the P5-EXP-THRESHOLDS
    evidence and report: use `clustered()` inputs with >= 32-vertex clusters).
 2. New task needed: run Alg 7 keys and Sec 8 `scaled_distance` in a wide integer so that
    uint64 inputs with max R >= 2^56 do not throw (Q-85 is only partly met by P3-CALENDAR-SCALE-OVERFLOW);
