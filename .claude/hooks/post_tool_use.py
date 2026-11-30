@@ -4,7 +4,11 @@
    (``ruff format`` then ``ruff check``; findings are reported, not fixed).
 2. For C++ changes, run a light check of one test category:
    ``cmake --build build/<preset> --target sssp_<cat>_tests`` then
-   ``ctest -L ^<cat>$ -LE bench``. Benchmarks are never built or run.
+   ``ctest -L ^<cat>$ -LE bench -j <jobs>``. Benchmarks are never built or run.
+   When the edited file is ``tests/<cat>/**.cpp`` and ``post_check.narrow_tests``
+   is not false, ctest also gets ``-R`` with the (regex-escaped) names of the
+   Catch2 cases declared in that file; if none can be extracted the whole label
+   runs, as for ``src/``, ``include/`` and ``tools/`` edits.
 3. Store the result in ``.tdd/runtime/last_check.json`` (read by the Stop hook).
 
 The tool has already run, so this hook cannot block; problems are reported
@@ -17,6 +21,7 @@ from __future__ import annotations
 import contextlib
 import fcntl
 import os
+import re
 import shlex
 import signal
 import subprocess
@@ -36,6 +41,7 @@ TEST_CATEGORIES = ("unit", "integration", "differential", "property", "regressio
 UNIT_DIRS = ("src/", "include/", "tools/")
 FORMAT_TIMEOUT = 20.0
 LOCK_WAIT_DEFAULT = 10.0
+JOBS_DEFAULT = 4
 CONTEXT_TAIL_LINES = 12
 
 
@@ -172,6 +178,29 @@ def total_timeout(cfg: dict[str, Any]) -> float:
     return 120.0
 
 
+def _positive_int(raw: Any) -> int | None:
+    """``raw`` as a positive integer, or None (bools, floats, junk are rejected)."""
+    if isinstance(raw, bool):
+        return None
+    if isinstance(raw, int):
+        return raw if raw > 0 else None
+    if isinstance(raw, str):
+        text = raw.strip()
+        if text.isascii() and text.isdigit():
+            val = int(text)
+            return val if val > 0 else None
+    return None
+
+
+def ctest_jobs(cfg: dict[str, Any]) -> int:
+    """``-j`` for ctest: ``TDD_POSTCHECK_JOBS`` > ``post_check.jobs`` > 4; invalid ones skipped."""
+    for raw in (os.environ.get("TDD_POSTCHECK_JOBS"), cfg.get("jobs")):
+        val = _positive_int(raw)
+        if val is not None:
+            return val
+    return JOBS_DEFAULT
+
+
 def lock_wait() -> float:
     with contextlib.suppress(TypeError, ValueError):
         return max(0.0, float(os.environ.get("TDD_POSTCHECK_LOCK_WAIT", "")))
@@ -193,23 +222,141 @@ def acquire_lock(path: Path, wait: float) -> Any:
             time.sleep(0.1)
 
 
-def run_check(root: Path, bdir: Path, cat: str, rel: str, budget: float) -> dict[str, Any]:
+# ------------------------------------------------------------ test narrowing
+_CASE_MACROS = {
+    "TEST_CASE": (False, False, ""),
+    "TEST_CASE_METHOD": (True, False, ""),
+    "TEMPLATE_TEST_CASE": (False, True, ""),
+    "TEMPLATE_TEST_CASE_METHOD": (True, True, ""),
+    "SCENARIO": (False, False, "Scenario: "),
+}
+_MACRO_RE = re.compile(r"\b([A-Z_]*(?:TEST_CASE|SCENARIO)[A-Z_]*)\s*\(")
+_TOKEN_RE = re.compile(r'"(?:\\.|[^"\\\n])*"|//[^\n]*|/\*.*?\*/', re.S)
+_STR_RE = re.compile(r'\s*"((?:\\.|[^"\\\n])*)"')
+_UNESCAPES = {'"': '"', "\\": "\\", "n": "\n", "t": "\t", "'": "'"}
+MAX_REGEX_LEN = 8000
+
+
+def _strip_comments(src: str) -> str:
+    return _TOKEN_RE.sub(lambda m: m.group(0) if m.group(0)[0] == '"' else " ", src)
+
+
+def _unescape(lit: str) -> str | None:
+    out: list[str] = []
+    i = 0
+    while i < len(lit):
+        ch = lit[i]
+        if ch != "\\":
+            out.append(ch)
+            i += 1
+            continue
+        rep = _UNESCAPES.get(lit[i + 1]) if i + 1 < len(lit) else None
+        if rep is None:
+            return None
+        out.append(rep)
+        i += 2
+    return "".join(out)
+
+
+def _read_literals(src: str, pos: int) -> tuple[str | None, int]:
+    """Concatenate adjacent string literals at ``pos``; (None, pos) if there are none."""
+    parts: list[str] = []
+    while True:
+        m = _STR_RE.match(src, pos)
+        if not m:
+            break
+        text = _unescape(m.group(1))
+        if text is None:
+            return None, pos
+        parts.append(text)
+        pos = m.end()
+    return ("".join(parts) if parts else None), pos
+
+
+def extract_test_names(src: str) -> list[tuple[str, bool]] | None:
+    """Catch2 case names declared in ``src`` as (name, is_template) pairs.
+
+    ``[slow]`` cases are left out. Returns None when the file cannot be read
+    reliably (unknown macro, non-literal name, raw string), so the caller runs
+    the whole label instead.
+    """
+    text = _strip_comments(src)
+    if 'R"' in text:
+        return None
+    names: list[tuple[str, bool]] = []
+    for m in _MACRO_RE.finditer(text):
+        spec = _CASE_MACROS.get(m.group(1))
+        if spec is None:
+            return None
+        has_class, is_template, prefix = spec
+        pos = m.end()
+        if has_class:
+            comma = text.find(",", pos)
+            if comma < 0:
+                return None
+            pos = comma + 1
+        name, pos = _read_literals(text, pos)
+        if not name:
+            return None
+        tags = ""
+        rest = text[pos:].lstrip()
+        if rest.startswith(","):
+            tags_lit, _ = _read_literals(text, pos + (len(text[pos:]) - len(rest)) + 1)
+            tags = tags_lit or ""
+        if "[slow]" in tags:
+            continue
+        names.append((prefix + name, is_template))
+    return names
+
+
+def _re_escape(name: str) -> str:
+    return re.sub(r"([\\^$.\[\]|()*+?])", r"\\\1", name)
+
+
+def build_test_regex(cat: str, names: list[tuple[str, bool]]) -> str | None:
+    """ctest ``-R`` regex matching exactly ``<cat>:<name>`` for each name."""
+    if not names:
+        return None
+    alts = [_re_escape(n) + (" - .*" if tmpl else "") for n, tmpl in names]
+    rx = f"^{_re_escape(cat)}:(" + "|".join(dict.fromkeys(alts)) + ")$"
+    return rx if len(rx) <= MAX_REGEX_LEN else None
+
+
+def narrow_regex(root: Path, rel: str, cat: str, cfg: dict[str, Any]) -> str | None:
+    """The ``-R`` regex for an edited ``tests/<cat>/**.cpp``, or None for the whole label."""
+    if cfg.get("narrow_tests", True) is False:
+        return None
+    if not rel.startswith(f"tests/{cat}/") or not rel.endswith(".cpp"):
+        return None
+    try:
+        src = (root / rel).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    names = extract_test_names(src)
+    return build_test_regex(cat, names) if names else None
+
+
+def ctest_args(ctest: str, bdir: Path, cat: str, jobs: int, regex: str | None = None) -> list[str]:
+    args = [ctest, "--test-dir", str(bdir), "-L", f"^{cat}$", "-LE", "bench"]
+    if regex:
+        args += ["-R", regex]
+    return [*args, "-j", str(jobs), "--output-on-failure", "--timeout", "60"]
+
+
+def run_check(
+    root: Path,
+    bdir: Path,
+    cat: str,
+    rel: str,
+    budget: float,
+    jobs: int = JOBS_DEFAULT,
+    regex: str | None = None,
+) -> dict[str, Any]:
     start = time.monotonic()
     cmake = _common.which("cmake") or "cmake"
     ctest = _common.which("ctest") or "ctest"
     build = [cmake, "--build", str(bdir), "--target", f"sssp_{cat}_tests"]
-    test = [
-        ctest,
-        "--test-dir",
-        str(bdir),
-        "-L",
-        f"^{cat}$",
-        "-LE",
-        "bench",
-        "--output-on-failure",
-        "--timeout",
-        "60",
-    ]
+    test = ctest_args(ctest, bdir, cat, jobs, regex)
     entry: dict[str, Any] = {"file": rel}
 
     lock_path = _common.runtime_dir(root) / "postcheck.lock"
@@ -341,7 +488,8 @@ def handle(data: dict[str, Any]) -> list[str]:
     bdir = root / "build" / preset
     if not (bdir / "build.ninja").is_file():
         return notes
-    entry = run_check(root, bdir, cat, rel, total_timeout(cfg))
+    regex = narrow_regex(root, rel, cat, cfg)
+    entry = run_check(root, bdir, cat, rel, total_timeout(cfg), ctest_jobs(cfg), regex)
     save_result(root, cat, entry)
     return notes + describe(cat, entry)
 
