@@ -105,20 +105,25 @@ OuterConstruction<W> run_outer_construction(const CsrGraph<W>& g, Vertex source,
   EvalResult<W> ev = evaluate(seeded);
   r.sub.hierarchy = std::move(seeded.hierarchy);
   if (diag != nullptr) absorb_diagnostics(*diag, std::move(ev.diag));
-  r.state_value = std::move(ev.value);
 
   // Alg 8 l.15: the minimum emitted value per vertex over every state projecting to it (Q-73).
-  const W inf = WeightTraits<W>::infinity();
-  r.dist.assign(n, inf);
+  // [D-23, Q-83] A copy whose only offers lie beyond the range of W stays at infinity (Lemma 5.7
+  // l.1105-1107 allows such copies); if any offer was dropped that way, a vertex without an
+  // emitted copy has a distance beyond the range: least_value_per_vertex throws
+  // std::overflow_error (rule (a) of Q-83).
   const std::size_t new_states = r.sub.hierarchy.num_states();
+  std::vector<Vertex> projection(new_states);
   for (StateId x = 0; x < new_states; ++x) {
-    const Vertex v = r.os.states.projection[r.sub.old_state[x]];
-    if (r.state_value[x] < r.dist[v]) r.dist[v] = r.state_value[x];
+    projection[x] = r.os.states.projection[r.sub.old_state[x]];
   }
+  r.dist = least_value_per_vertex<W>(projection, ev, n);
+  r.state_value = std::move(ev.value);
+  const W inf = WeightTraits<W>::infinity();
   for (Vertex v = 0; v < n; ++v) {
     if (r.dist[v] == inf) {
-      // The input is connected, so every vertex has a finite distance and a protected copy
-      // (Lemma 4.6). Never answered by infinity or by another search.
+      // No offer beyond the range was dropped, and the input is connected, so every vertex has
+      // a finite distance and a protected copy (Lemma 4.6). Never answered by infinity or by
+      // another search.
       throw std::logic_error("outer_construction: a vertex received no finite value");
     }
   }
