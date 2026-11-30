@@ -46,11 +46,19 @@
 // physical parent is the pivot at the other end of its owner edge.
 // [Supplement] Special states get window 0; their phase is inward for v_in and outward for v_out.
 //
-// Numerics (Q-06, D-21): for std::uint64_t the deletion test is evaluated in unsigned 128-bit
+// Numerics (Q-06, D-21): the deletion test is the paper's inequality evaluated exactly on the
+// values the inputs denote, for both weight types; 2^7 w and 2^7 d_e are auxiliary quantities
+// and never raise (overflow rule 2a). For std::uint64_t it is evaluated in unsigned 128-bit
 // arithmetic (2^7 w by a shift, sums of at most three 71-bit values), so no edge is dropped or
-// rejected for not fitting 64 bits (Q-58). For double the doublings by 2^7 are exact and the
-// sums round; exactness is established for integer and dyadic weights (Q-55 plan A). A
-// non-finite 2^7 w raises std::overflow_error.
+// rejected for not fitting 64 bits (Q-58). For double it is exact for every finite non-negative
+// input, also when 2^7 w, 2^7 d_e or J'_x + J'_y is not a double (P4-REVIEW items 10 and 12):
+// the sign of 2^7 w - 2^7 d_e - J'_x - J'_y is read off an error-free expansion (TwoSum,
+// Shewchuk's Grow-Expansion), formed at scale 1 when every term is at most 2^1016 and otherwise
+// at scale 2^-16 over the inputs >= 2^-1000, which provably decides the same sign (see
+// outer_states.cpp). Only ldexp, comparisons and additions are used (no log, pow or bit access).
+// [D-?, as D-30] Infinite values (never passed by build_outer_states): an infinite right side
+// keeps the edge, also against an infinite w (undecided); an infinite w against a finite right
+// side is deleted.
 //
 // Fallback policy: Sec 8.1 never substitutes a search; it pushes no FallbackRecord. (The atoms of
 // Alg 7 record their Alg 4 base cases in OwnerDistances.)
@@ -83,8 +91,9 @@ enum class OuterArcKind : std::uint8_t {
 };
 
 /// Step 1 (l.1967) in calendar units (D-21): true iff 2^7 w > J'_x + J'_y + 2^7 d_e, where
-/// J' = 2^7 J. Exact for std::uint64_t (128-bit); for double the doublings are exact and the
-/// sums round (Q-06). Throws std::overflow_error for double if 2^7 w or 2^7 d_e is not finite.
+/// J' = 2^7 J, decided exactly: std::uint64_t in 128 bits; double for every finite non-negative
+/// input without rounding or overflow (infinite values: see Numerics above, D-?). Throws
+/// std::invalid_argument for double if an argument is NaN or negative; never std::overflow_error.
 template <class W>
 bool outer_radial_deleted(W w, W detour, W scaled_jx, W scaled_jy);
 
@@ -118,12 +127,10 @@ struct OuterStates {
 /// Sec 8.1 (Alg 8 l.12, first part). `scaled_j` = OwnerDistancesResult::scaled_distance (2^7 J
 /// per aux vertex). Throws std::invalid_argument if the inputs do not belong together (sizes,
 /// aux of a different graph) or J' is not a valid coordinate (J'_a != 0, or a nonpivot with
-/// J' = 0 or infinite: Lemma 7.2 gives J >= r > 0); std::overflow_error as outer_radial_deleted;
-/// std::logic_error if the macro-free block quotient has a cycle (compute_joins; impossible by
-/// Lemma 8.1).
-/// Counters (SSSP_DIAGNOSTICS) "outer_states.*": calls, edges_scanned, deleted_radial_edges,
-/// special_states, special_arcs, states, arcs; plus those of build_radial_states and
-/// compute_joins.
+/// J' = 0 or infinite: Lemma 7.2 gives J >= r > 0); std::logic_error if the macro-free block
+/// quotient has a cycle (compute_joins; impossible by Lemma 8.1). Counters (SSSP_DIAGNOSTICS)
+/// "outer_states.*": calls, edges_scanned, deleted_radial_edges, special_states, special_arcs,
+/// states, arcs; plus those of build_radial_states and compute_joins.
 template <class W>
 OuterStates<W> build_outer_states(const CsrGraph<W>& g, const OwnerDecomposition<W>& od,
                                   const owner::OuterEdgeClassification<W>& cls,

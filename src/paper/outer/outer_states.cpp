@@ -2,7 +2,9 @@
 
 #include "paper/outer/outer_states.hpp"
 
+#include <array>
 #include <cmath>
+#include <cstddef>
 #include <stdexcept>
 #include <string>
 #include <type_traits>
@@ -16,7 +18,8 @@ namespace {
 __extension__ typedef unsigned __int128 Wide;  // exact sums of 71-bit values (Q-06)
 
 constexpr unsigned kScaleLog2 = owner::kCalendarScaleLog2;  // J' = 2^7 J (Lemma 7.3)
-static_assert(kScaleLog2 == 7);
+static_assert(kScaleLog2 == 7);  // the ranges of exact_deleted assume 2^7
+constexpr int kScale = static_cast<int>(kScaleLog2);
 
 template <class W>
 bool valid_positive(W x) {
@@ -27,13 +30,69 @@ bool valid_positive(W x) {
   }
 }
 
-/// x 2^7 by seven doublings (double only); std::overflow_error if not finite.
-double scaled_double(double x) {
-  for (unsigned i = 0; i < kScaleLog2; ++i) x += x;
-  if (!std::isfinite(x)) {
-    throw std::overflow_error("outer_radial_deleted: 2^7 w is not finite");
+/// Knuth's TwoSum (round to nearest): s + e = a + b exactly with s = fl(a + b), if s is finite.
+void two_sum(double a, double b, double& s, double& e) {
+  s = a + b;
+  const double bv = s - a;
+  e = (a - (s - bv)) + (b - bv);
+}
+
+/// Sign (-1, 0, 1) of the exact sum of four doubles whose absolute values sum to at most 2^1018.
+/// Grow-Expansion with zero elimination (J. R. Shewchuk, Adaptive Precision Floating-Point
+/// Arithmetic and Fast Robust Geometric Predicates, 1997) keeps an expansion
+/// with the same exact sum whose components are nonoverlapping and increasing in magnitude; the
+/// sign of such an expansion is the sign of its largest component. Every intermediate is at
+/// most about the sum of the absolute values, so nothing overflows (TwoSum is exact in the
+/// subnormal range too).
+int exact_sum_sign(const std::array<double, 4>& terms) {
+  std::array<double, 4> h{};
+  std::size_t k = 0;
+  for (const double b : terms) {
+    double q = b;
+    std::size_t j = 0;
+    for (std::size_t i = 0; i < k; ++i) {
+      double s = 0;
+      double e = 0;
+      two_sum(q, h[i], s, e);
+      q = s;
+      if (e != 0) h[j++] = e;
+    }
+    if (q != 0) h[j++] = q;
+    k = j;
   }
-  return x;
+  if (k == 0) return 0;
+  return h[k - 1] > 0 ? 1 : -1;
+}
+
+/// l.1967 in calendar units for double: 2^7 w > J'_x + J'_y + 2^7 d_e, decided exactly for every
+/// finite non-negative input (the paper's inequality on the reals the doubles denote). Only the
+/// doublings 2^7 x and halvings 2^-k x by ldexp (exact unless they overflow or leave the normal
+/// range) and additions without rounding error (TwoSum) are used; no log, pow or bit access.
+bool exact_deleted(double w, double d, double jx, double jy) {
+  // Range 1: every term 2^7 w, 2^7 d, J'_x, J'_y is at most 2^1016 and is formed exactly, so
+  // the absolute values sum to at most 2^1018.
+  if (w <= 0x1p1009 && d <= 0x1p1009 && jx <= 0x1p1016 && jy <= 0x1p1016) {
+    const std::array<double, 4> terms{std::ldexp(w, kScale), -std::ldexp(d, kScale), -jx, -jy};
+    return exact_sum_sign(terms) > 0;
+  }
+  // Range 2: some term t_max exceeds 2^1016. The sum S = 2^7 w - 2^7 d - J'_x - J'_y is taken at
+  // scale 2^-16 over the regular inputs (>= 2^-1000: scaled to >= 2^-1016, still normal, so
+  // exactly; the scaled absolute values sum to below 2^1017); the tiny inputs (< 2^-1000) are
+  // dropped. This decides S > 0 exactly:
+  //   * if t_max is one of 2^7 d, J'_x, J'_y and t_max > 2^7 w, both S and the regular sum are
+  //     < 0 (no tiny term is positive unless it is 2^7 w <= t_max);
+  //   * otherwise 2^7 w = t_max > 2^1016 is regular and the dropped terms are all negative, of
+  //     total size T < (2^7 + 2) 2^-1000 < 2^-992. If the regular sum R is <= 0, S <= R <= 0.
+  //     If 0 < R < 2^-992, then N = 2^7 w - R, a sum of at most three regular doubles, would
+  //     have every binary digit from 2^-992 to 2^963 equal to 1 (2^7 w is a multiple of 2^964,
+  //     as w > 2^1009), i.e. 1956 one bits; but N 2^1052 is a sum of three integers of at most
+  //     53 one bits each, and the number of one bits is subadditive, so it has at most 159.
+  //     Hence R > 0 implies R >= 2^-992 > T and S > 0.
+  constexpr double kTiny = 0x1p-1000;
+  const auto regular = [](double x, int k) { return x < kTiny ? 0.0 : std::ldexp(x, k); };
+  const std::array<double, 4> terms{regular(w, kScale - 16), -regular(d, kScale - 16),
+                                    -regular(jx, -16), -regular(jy, -16)};
+  return exact_sum_sign(terms) > 0;
 }
 
 }  // namespace
@@ -41,10 +100,19 @@ double scaled_double(double x) {
 template <class W>
 bool outer_radial_deleted(W w, W detour, W scaled_jx, W scaled_jy) {
   if constexpr (std::is_floating_point_v<W>) {
-    // l.1967 in calendar units: 2^7 w > J'_x + J'_y + 2^7 d_e (D-21).
-    const W sw = scaled_double(w);
-    const W sd = scaled_double(detour);
-    return scaled_jx + scaled_jy + sd < sw;
+    // l.1967 in calendar units: 2^7 w > J'_x + J'_y + 2^7 d_e (D-21), compared exactly. 2^7 w and
+    // 2^7 d_e are auxiliary quantities: they are never rounded and never raise (overflow rule).
+    for (const W x : {w, detour, scaled_jx, scaled_jy}) {
+      if (std::isnan(x) || x < W{0}) {
+        throw std::invalid_argument("outer_radial_deleted: a length is NaN or negative");
+      }
+    }
+    // [D-?, as D-30 for Sec 5.1] Infinite values (outside Q-06; build_outer_states never passes
+    // one): w > +inf is false, so an infinite right side keeps the edge, also when w = +inf and
+    // the comparison is undecided; an infinite w against a finite right side is deleted.
+    if (std::isinf(detour) || std::isinf(scaled_jx) || std::isinf(scaled_jy)) return false;
+    if (std::isinf(w)) return true;
+    return exact_deleted(w, detour, scaled_jx, scaled_jy);
   } else {
     static_assert(sizeof(W) <= sizeof(std::uint64_t));
     const Wide sw = static_cast<Wide>(w) << kScaleLog2;

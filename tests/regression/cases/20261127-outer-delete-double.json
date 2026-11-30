@@ -1,0 +1,34 @@
+{
+  "id": "20261127-outer-delete-double",
+  "summary": "Sec 8.1 l.1967-1968 deletion test in calendar units (D-21), 2^7 w > J'_x + J'_y + 2^7 d_e, for double. (1) The doublings by 2^7 were exact but the sum J'_x + J'_y + 2^7 d_e was rounded, so an edge the paper deletes was kept: w = 2^46 + 1, d_e = 2^46, J'_x = 63, J'_y = 64 gives exactly 2^53 + 128 > 2^53 + 127 (delete), while 127 + 2^53 rounded to 2^53 + 128 (kept). The kept edge breaks the survivor bound w <= 2 (J_x + J_y) of Lemma 8.1 by a factor of about 10^14. The uint64 overload (128-bit) deletes it. (2) std::overflow_error was raised whenever 2^7 w or 2^7 d_e is not a double, e.g. w = 1, d_e = DBL_MAX (exact: kept), although these are auxiliary quantities (overflow rule 2a). Component-level case: no graph, the inputs are the four arguments of outer_radial_deleted.",
+  "algorithm": {
+    "name": "sssp::paper::outer::outer_radial_deleted<double> (used by build_outer_states, Sec 8.1 step 1)",
+    "version": "git 70b4315 (library version 0.1.0)",
+    "params": {
+      "variant": "Mode A",
+      "thresholds": {}
+    }
+  },
+  "weight_type": "double",
+  "inputs": [
+    {"w": "70368744177665", "d_e": "70368744177664", "Jx_scaled": "63", "Jy_scaled": "64", "expected_deleted": true, "got": false},
+    {"w": "9007199254740998", "d_e": "9007199254740992", "Jx_scaled": "199", "Jy_scaled": "538", "expected_deleted": true, "got": false},
+    {"w": "1", "d_e": "1.7976931348623157e+308", "Jx_scaled": "0", "Jy_scaled": "0", "expected_deleted": false, "got": "std::overflow_error"},
+    {"w": "1.7976931348623157e+308", "d_e": "0", "Jx_scaled": "1", "Jy_scaled": "1", "expected_deleted": true, "got": "std::overflow_error"}
+  ],
+  "found_by": {
+    "test": "independent review P4-REVIEW (docs/reviews/P4-REVIEW-outer.md items 10 and 12): random search over 200,000 records, 13 wrong decisions, 3 of them on integer values",
+    "generator": "reviewer's probe .cache/review/deletion_min.cpp (not committed)",
+    "seed": null,
+    "params": {"records": 200000}
+  },
+  "minimised": true,
+  "failure": {
+    "kind": "wrong_value",
+    "message": "outer_radial_deleted<double> returned false (kept) where the exact decision is true; and threw 'outer_radial_deleted: 2^7 w is not finite'"
+  },
+  "expected_dist": null,
+  "tolerance": null,
+  "fixed_by": "fix(paper): exact Sec 8.1 deletion test for double [P3-OUTER-DELETE-DOUBLE]",
+  "expected": "the exact rational decision of l.1967 (Python fractions.Fraction) for every finite non-negative input, no std::overflow_error; infinite right side keeps the edge (as D-30)"
+}
