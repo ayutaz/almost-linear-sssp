@@ -40,7 +40,8 @@ Notes for resuming:
    evidence and report: use `clustered()` inputs with >= 32-vertex clusters).
 2. New task needed: run Alg 7 keys and Sec 8 `scaled_distance` in a wide integer so that
    uint64 inputs with max R >= 2^56 do not throw (Q-85 is only partly met by P3-CALENDAR-SCALE-OVERFLOW);
-   `outer_states.cpp` `scaled_double` has the same kind of throw for double.
+   the task branches still have `scaled_double` in `outer_states.cpp`, which throws when 2^7 w is not
+   finite; `main` removed it in 2d13ec0 (exact deletion test), so re-check after integrating.
 3. P3-OUTER-DEDUP (also replace the two `D-?` notes in `src/paper/outer/outer_states.hpp`
    with D-32), P4-SC14-UNALIGNED, P4-COVERAGE.
 4. P6-BENCH-STANDARD and P6-SCALING on an idle local machine (Release preset), then
@@ -59,7 +60,7 @@ Notes for resuming:
 <!-- AUTO:precompact -->
 ## Automatic snapshot (PreCompact)
 
-- Generated: 2026-11-30T10:09:32+09:00
+- Generated: 2026-11-30T10:23:04+09:00
 - trigger: auto
 
 ### Completed tasks
@@ -84,7 +85,7 @@ Notes for resuming:
 
 ### Last commit
 
-- 6075544 docs(tasks): P4-SC14-UNALIGNED, P0-HOOK-POSTCHECK-NARROW; record five integration commits awaiting the push CI (8 seconds ago)
+- fc8db1b docs(tdd): regenerate TDD_LOG for the 134 task files on main (1 second ago)
 
 ### PAPER_MAPPING.md excerpt
 
