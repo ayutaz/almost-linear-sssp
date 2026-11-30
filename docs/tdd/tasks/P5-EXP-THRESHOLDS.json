@@ -16,7 +16,7 @@
       "tests/differential/paper_experimental/test_thresholds_vs_bellman_ford.cpp"
     ]
   },
-  "phase": "REFACTOR",
+  "phase": "DONE",
   "events": [
     {
       "phase": "RED",
@@ -52,5 +52,5 @@
       "output_tail": "14/21 Test #1045: unit:Mode B paper_sssp with the paper's parameters takes the recorded base case - std::uint64_t ......................   Passed    0.03 sec\n      Start 1046: unit:Mode B paper_sssp with the paper's parameters takes the recorded base case - double\n15/21 Test #1049: unit:Mode B paper_sssp: an unsupported parameter set is a failure, not another search ................................   Passed    0.03 sec\n      Start 1037: unit:Mode B thresholds: least size at which k > c * L_k^e holds\n16/21 Test #1038: unit:Mode B thresholds: least radial and least unsupported local size ................................................   Passed    0.03 sec\n      Start 1041: unit:Mode B paper_sssp rejects an unsupported local setting before the outer branch\n17/21 Test #1046: unit:Mode B paper_sssp with the paper's parameters takes the recorded base case - double .............................   Passed    0.03 sec\n      Start 1039: unit:Mode B thresholds: the Q-03 conservative local setting\n18/21 Test #1037: unit:Mode B thresholds: least size at which k > c * L_k^e holds ......................................................   Passed    0.03 sec\n19/21 Test  #542: unit:Mode B thresholds follow injected parameters exactly ............................................................   Passed    0.37 sec\n20/21 Test #1041: unit:Mode B paper_sssp rejects an unsupported local setting before the outer branch ..................................   Passed    0.03 sec\n21/21 Test #1039: unit:Mode B thresholds: the Q-03 conservative local setting ..........................................................   Passed    0.03 sec\n\n100% tests passed, 0 tests failed out of 21\n\nLabel Time Summary:\ndifferential    =  37.57 sec*proc (6 tests)\nunit            =   0.94 sec*proc (15 tests)\n\nTotal Test time (real) =  14.18 sec"
     }
   ],
-  "commit": "4e66270"
+  "commit": "b21b1d0"
 }
