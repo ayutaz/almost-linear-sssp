@@ -1,0 +1,498 @@
+# 再現の報告書(下書き)
+
+[English](reproduction.md) | **日本語** | [简体中文](reproduction.zh-CN.md)
+
+**状態：タスク P6-REPORT の下書き。** 構成と、確定した内容は書いてあります。計測の結果は、すべて
+`not measured`(未計測)です。この報告書には推定の数値はありません。
+
+対象：`main` の e3dbbd7(2026-11-30)。コードは 8133b84 の時点で、そのあとは文書だけの変更です。
+出どころ：`docs/PAPER_MAPPING.md`(Status の列と D の表)、
+`docs/research/open-questions.md`、`docs/TASKS.md`、`docs/PROGRESS.md`、`docs/reviews/`、
+`docs/design/benchmark_protocol.md`。以下の状態は `PAPER_MAPPING.md` から写したものです。状態が
+変わったら、該当する節を作り直します。タスクのブランチにだけある作業は、この報告書の結果では
+ありません。7.3 に状態だけを載せます。
+
+## 1. 対象
+
+- 論文："Linear Single-Source Shortest Path, Almost"(Gholami, Hajiaghayi)、arXiv:2611.34911、**v1 のみ**。
+  範囲：有限で非負の実数の重みを持つ無向グラフの SSSP。主張する期待時間は O(m + n log log log n)。
+  後の版が出ても、それに従う前に ADR が要ります。
+- 論文は再配布できません(arXiv の非独占ライセンス、ADR 0005)。リポジトリには入っていません。
+  この報告書は、節、補題、アルゴリズム、行の番号(手元のテキスト抽出の `l.NNN`)だけで論文を示し、
+  文章は引用しません。
+- このプロジェクトは、アルゴリズムを3つのモードで実装しています(ADR 0003、2.1 節)。基準の実装
+  (Dijkstra の各種、Bellman–Ford の oracle)は `src/baseline/` にあります。
+- **外側の構成(Algorithm 8 l.8–17)を含め、論文の部品はすべて `main` にあります**
+  (P3-OUTER-PIPELINE)。ただし、論文どおりの定数では外側の構成に入りません。外側の閾値
+  N > L_N^64 は N < 2^64 のどの N でも成り立たないので、Mode A は必ず、記録を残して基本の場合
+  (Algorithm 8 l.4–7)に進みます。外側の構成が動くのは、閾値を下げた Mode B(D-7)だけです。
+  5 節を見てください。
+
+## 2. 再現したもの
+
+### 2.1 モードと、それぞれが動かすもの
+
+| モード | ディレクトリ | 中身 | 外側の構成(Alg 8 l.8–17) | ベンチマークの名前 |
+|---|---|---|---|---|
+| A、paper-faithful | `src/paper/` | 論文の手順だけを、論文の閾値と定数のまま実装。逸脱は記録する(3 節) | 実装済みで、論文の定数のまま組み込まれている(Q-04)。ただし N < 2^64 では入らない。どの呼び出しも基本の場合に進み、`FallbackRecord` を残す | `paper-faithful`(走査版の基本の場合)、`paper-faithful-d1`(D-1、二分ヒープ版の基本の場合) |
+| B、paper-experimental | `src/experimental/paper_experimental/` | Mode A と同じ共有のコード(実装は1つ、Q-04)。時間にだけ効く定数を `PaperParams` で変える：閾値と区切りの大きさ(D-7)、NameRoutes の係数(D-17)、再試行の上限(D-10)。局所の変種 D-8 と D-11。正しさに効く定数は変えられない | `PaperParams` で強制したときに動く。正しさを確かめられない入力は失敗とし、ほかの探索で置き換えない | `paper-experimental` はスキーマ上の予約名。`main` のベンチマークの runner には**登録されていない** |
+| C、practical-optimized | `src/experimental/practical/` | `practical-local`(`practical::local_sssp`)：局所の階層と Evaluate の上に作った実用の SSSP。論文のアルゴリズムではない。外側の構成を持たず、Theorem 1 の計算量も主張しない | なし | `practical-local`(runner では uint64 のみ) |
+
+Mode B の結果は「論文のアルゴリズム」の結果ではありません。D-7 は閾値を変え、D-7 のもとでは
+線形の主張が成り立ちません(`PAPER_MAPPING.md` の D-7)。Mode C には論文に無い手順があります。
+この報告書では、どちらも論文の再現とは呼びません。
+
+### 2.2 部品のまとめ
+
+状態の用語(`PAPER_MAPPING.md` から)：VERIFIED = 独立の oracle との差分テスト(SSSP 全体では、
+最短経路木の検証も)と、部品では性質テスト。GREEN = 単体テストは通るが、VERIFIED の条件を満たして
+いない(既知の誤りによる場合がある、2.3)。DEVIATES = 記録した逸脱のもとで実装済み。TODO = 未実装。
+「Mode」は部品を含むモード(「A, B」は Mode A と Mode B で共有、ADR 0003)。
+
+2.5 の 92 行の合計：VERIFIED 53(「base branch only」の 2 を含む)、GREEN 38、DEVIATES 1、
+TODO 0。閾値の表(`PAPER_MAPPING.md` の 2 節)の行はここでは繰り返しません。そこで VERIFIED と
+した行を除き、GREEN です。
+
+| 節 | 行数 | VERIFIED | GREEN | DEVIATES |
+|---|---|---|---|---|
+| Sec 1–2 | 6 | 1(base branch only) | 5 | 0 |
+| Sec 3 | 15 | 8 | 7 | 0 |
+| Sec 4 | 11 | 0 | 11 | 0 |
+| Sec 5 | 23 | 18 | 5 | 0 |
+| Sec 6 | 12 | 7 | 5 | 0 |
+| Sec 7 | 13 | 13 | 0 | 0 |
+| Sec 8 | 12 | 6(うち 1 は base branch only) | 5 | 1 |
+
+独立のレビュー(判定はレビュー担当が記録したとおり。修正の後に、レビューはやり直していません)：
+
+| 節 | レビューの報告 | レビューの判定 | `main` での指摘の扱い |
+|---|---|---|---|
+| Sec 1–2 | なし | 該当なし | Sec 2 の項目は、下の owner-model のレビューが扱っている |
+| Sec 3 | `docs/reviews/P4-REVIEW-owner-model.md` | FAIL(契約の違反が1件、誤った値は見つからず) | Sec 6–7 の行を見る |
+| Sec 4 | `docs/reviews/P4-REVIEW-hierarchy.md` | FAIL | F-1(double の隙間、誤った距離)と F-4(uint64 の原点の規則、正しい入力で `logic_error`)は未解決。F-2 と F-3(不正な入力のみ)は P3-NORMALIZE-INVALID で修正 |
+| Sec 5 | `docs/reviews/P4-REVIEW-local.md` | FAIL | 反例 1(`overflow_error`)：Q-83 は決定済み、修正の P3-EVAL-RANGE-COPIES は `main` に無い。反例 2(double の Evaluate が真の距離より小さい)：P3-EVAL-DOUBLE-ROUNDING は未着手 |
+| Sec 6–7 | `docs/reviews/P4-REVIEW-owner-model.md` | FAIL(同じ報告) | F-1(D-20 のカレンダーが、示した範囲の中で例外を投げる)：修正の P3-CALENDAR-SCALE-OVERFLOW は `main` に無い。F-2：Q-81 で決定。F-3(double の半径の判定)：P3-ESTIMATE-RADIUS-DOUBLE で修正 |
+| Sec 8 | `docs/reviews/P4-REVIEW-outer.md` | 公開の入口と基本の場合の経路は PASS(552b3de でレビュー) | 項目 10 と 12(Sec 8.1 の double の削除の判定)は P3-OUTER-DELETE-DOUBLE で修正。項目 16 は Q-82。外側のパイプライン(Alg 8 l.8–17)と Sec 8.2 の組み立ては範囲外で、独立のレビューはまだ無い |
+
+### 2.3 既知の誤りがある部品(GREEN)
+
+| 部品 | 誤り | タスク |
+|---|---|---|
+| Sec 4.2、Lemma 4.4 と Lemma 4.5 | double の隙間の丸めで、誤った距離が出る(P4-REVIEW-hierarchy F-1) | P3-EVAL-DOUBLE-ROUNDING |
+| Sec 4.3(l.781–832)スロット、期限、run | uint64 で飽和した原点の比較が、正しい入力で `std::logic_error` を投げる(P4-REVIEW-hierarchy F-4) | P3-EVAL-ORIGIN-SATURATION |
+| Sec 4.3、Algorithm 2 Scan | P4-REVIEW-local 反例 2 の double の誤りの出どころと疑われる(根本の原因は未確認)。F-4 | P3-EVAL-DOUBLE-ROUNDING、P3-EVAL-ORIGIN-SATURATION |
+| Sec 4.3、Algorithm 3 Evaluate | 精度いっぱいの double で誤った値(真の距離より小さい)を返す(P4-REVIEW-local 反例 2)。どの d[u]+w も収まるのに、範囲の外の状態の複製が `overflow_error` を出す(反例 1、Q-83)。F-4 | P3-EVAL-DOUBLE-ROUNDING、P3-EVAL-RANGE-COPIES、P3-EVAL-ORIGIN-SATURATION |
+| Sec 4.3、Lemma 4.6 | double の隙間の丸めで、誤った距離が出る(F-1) | P3-EVAL-DOUBLE-ROUNDING |
+| Sec 8.2 と Lemma 8.4 | 揃っていない入力では、距離を端から端まで確かめていない(Q-79、Open) | P4-SC14-UNALIGNED |
+| Sec 8.3、Algorithm 8 l.8–17 外側の構成 | 距離が収まる入力でも、D-20 がカレンダーの補助の量で例外を投げる(最小の反例：2^55 の辺1本、b = 3)。オーバーフローの規則に反する(Q-85) | P3-CALENDAR-SCALE-OVERFLOW。max R ≥ 2^56 には P3-WIDE-SCALED-KEYS |
+
+誤った値が知られているのは `double` だけです(Sec 4)。uint64 では誤った値は見つかっていません。
+uint64 の誤りは、正しい入力での例外です。ほかの GREEN の行には既知の誤りはありません。理由は
+2.5 の最後の列にあります。
+
+### 2.4 前の下書きから `main` に入ったもの
+
+| タスク | 論文の箇所 | 変更 | 状態への影響 | `docs/TASKS.md` でのタスクの状態 |
+|---|---|---|---|---|
+| P3-OUTER-PIPELINE | Alg 8 l.8–17 | 外側の構成 `outer_construction`(`src/paper/outer/shortest_paths`)。Mode A は論文の定数で組み込み(到達しない)、Mode B は `PaperParams` で強制。差分テスト PL-4–PL-11 を Bellman–Ford と基準の Dijkstra に対して実施 | TODO → GREEN(D-20、2.3) | DONE(b9a3f76、ci 45979821820 と sanitizer 45979821739 は成功) |
+| P4-SANITIZER | — | sanitizer の preset で全テストを実行。Mode B で外側を強制するテスト `tests/differential/paper_experimental/test_outer_forced_vs_dijkstra.cpp` を含む | — | DONE(b9a3f76 の sanitizer 45979821739：成功) |
+| P3-OUTER-DELETE-DOUBLE | Sec 8.1 l.1967 | double の削除の判定を厳密に(誤差の無い展開)。`overflow_error` を出さない。D-32 | Sec 8.1 と Lemma 8.1：GREEN → VERIFIED | IN_PROGRESS(09d7e58 で統合、その push の CI 待ち) |
+| P3-ESTIMATE-RADIUS-DOUBLE | Sec 6.2、Alg 6 | double の半径の判定で、2 のべきの倍数を(値, 指数)の組で持つ。uint64 で 2^64 に達したときの例外(Q-81)はテストで固定 | Estimate は VERIFIED のまま | IN_PROGRESS(2d65d96 で統合、その push の CI 待ち) |
+| P3-NORMALIZE-INVALID | Sec 4.1、Def 4.1 l.656 | `normalize` が不正な弧とリンクの長さを `std::invalid_argument` で拒む。D-33、D-34。Q-90、Q-91 を新設 | Lemma 4.3 は GREEN のまま | IN_PROGRESS(8133b84 で統合、その push の CI 待ち) |
+| P4-PROPERTY-EVAL | Sec 4.3 | Evaluate の不変条件 I1–I8 を、種を固定した性質テストで確かめる。縮小と Scan の順序の確認つき(`tests/property/paper/test_evaluate_invariants_property.cpp`) | Sec 4 の行は GREEN のまま(2.3 の誤り) | IN_PROGRESS(d0bd0cf で統合、その push の CI 待ち) |
+
+前の下書きの後に `PAPER_MAPPING.md` で変わったこと：Sec 4.3 のスロットと Lemma 4.6 は、VERIFIED
+から GREEN に戻りました(レビューの指摘 F-1、F-4)。
+
+### 2.5 部品の表
+
+`PAPER_MAPPING.md` の 1 節の行から作りました。行ごとの根拠は、各小節の「テスト」と「レビュー」の
+行と、`docs/PAPER_MAPPING.md` の行の全体にあります。最後の列の「未達」は、VERIFIED の条件をまだ
+満たしておらず、既知の誤りも無いという意味です。
+
+#### Sec 1–2 主定理と準備
+
+テスト：単体、性質、差分(Theorem 1、基本の分岐)。レビュー：Sec 2 の項目は `reviews/P4-REVIEW-owner-model.md`(PASS)。
+
+| 論文の項目 | Mode | Status | GREEN の理由、またはタスク |
+|---|---|---|---|
+| Sec 1, Theorem 1 (l.91, proof l.2160) | A | VERIFIED (base branch only) | Mode A は N < 2^64 のどの N でも基本の分岐に進む |
+| Sec 2, l.284: L_k と τ(k) | A | GREEN | 未達(単体テスト) |
+| Sec 2, l.286–290: 大きさの仮定 | A, B | GREEN | 未達(単体テスト) |
+| Sec 2, l.292–300: 実数の計算モデル | A, B | GREEN | 未達(単体テスト) |
+| Sec 2, l.301–306: 整数の語の演算 | A, B | GREEN | 未達(総当たりの参照との単体テスト) |
+| Sec 2, l.307–310: 乱数 | A, B | GREEN | 未達(単体テスト) |
+
+#### Sec 3 基本の部品
+
+テスト：単体、差分、性質(参照の構造はテストの中に書く)。レビュー：`reviews/P4-REVIEW-owner-model.md`。
+
+| 論文の項目 | Mode | Status | GREEN の理由、またはタスク |
+|---|---|---|---|
+| Sec 3.1, Lemma 3.1 (l.336) | A, B | GREEN | 未達(標準ライブラリの参照との単体テスト) |
+| Sec 3.1, Lemma 3.2 (l.351) | A, B | GREEN | 未達(Floyd–Warshall との単体テスト) |
+| Sec 3.2, Lemma 3.3 (l.409) | A, B | GREEN | 未達(単体テスト) |
+| Sec 3.2, Algorithm 1 (l.376) + Lemma 3.4 (l.437) | A, B | GREEN | 未達(単体テスト) |
+| Sec 3.2, Lemma 3.5 (l.457) | A, B | VERIFIED |  |
+| (補足、01-A12。論文には無い)非連結な入力の全域森 | A(補足) | VERIFIED |  |
+| Sec 3.3 / Lemma 3.5 の利用：順序つきの併合の事象 | A, B | GREEN | 未達(参照との単体テスト) |
+| Alg 4 l.4, Alg 5 l.4, Alg 8 l.5: 頂点の組ごとの最も軽い辺 | A, B | GREEN | 未達(`std::map` の参照との単体テスト) |
+| Sec 3.3, Lemma 3.6 (l.481) | A, B | VERIFIED |  |
+| Sec 3.4, Lemma 3.7 (l.521) | A, B | VERIFIED |  |
+| Sec 3.4, Lemma 3.8 (l.550) | A, B | VERIFIED |  |
+| Sec 3.4, Lemma 3.9 (l.570) | A, B | VERIFIED |  |
+| Sec 3.5, Lemma 3.10 (l.592) | A, B | VERIFIED |  |
+| Sec 3.5, Lemma 3.11 (l.625) | A, B | VERIFIED |  |
+| (テストの支え。論文には無い)参照用の split–findmin | A(テストの支え) | GREEN | テストの支えのみ |
+
+#### Sec 4 順序つき階層の評価
+
+テスト：単体(手で追った例)、Dijkstra / Floyd–Warshall との差分、性質(I1–I8、Lemma 4.7 の上界)、回帰。レビュー：`reviews/P4-REVIEW-hierarchy.md`(FAIL、2.2 と 2.3)。
+
+| 論文の項目 | Mode | Status | GREEN の理由、またはタスク |
+|---|---|---|---|
+| Sec 4, Definition 4.1 (l.646) | A, B | GREEN | 未達(検査器の単体テスト) |
+| Sec 4, Definition 4.2 (l.659) | A, B | GREEN (validation) | テストの oracle `protected_states` が `main` に無い |
+| (補足)参照の階層：閾値ごとの SCC(02 §2.11) | A(テストの支え) | GREEN | テストの支えのみ |
+| Sec 4.1, Lemma 4.3 (l.674, l.690) | A, B | GREEN | 未達。入力の検査 D-33、D-34(P3-NORMALIZE-INVALID)。Q-90、Q-91 は未解決 |
+| Sec 4.2, Lemma 4.4 (l.731) | A, B | GREEN | 既知の誤り：double の隙間の丸め(F-1)。タスク：P3-EVAL-DOUBLE-ROUNDING |
+| Sec 4.2, Lemma 4.5 (l.758) | A, B | GREEN | 既知の誤り：Lemma 4.4 と同じ。タスク：P3-EVAL-DOUBLE-ROUNDING |
+| Sec 4.3 (l.781–832): スロット、期限、run、補いの申し出 | A, B | GREEN | 既知の誤り：uint64 で飽和した原点の比較(F-4)。タスク：P3-EVAL-ORIGIN-SATURATION |
+| Sec 4.3, Algorithm 2 (l.834) Scan | A, B | GREEN | double の誤りの出どころと疑われる(反例 2)。F-4。タスク：P3-EVAL-DOUBLE-ROUNDING、P3-EVAL-ORIGIN-SATURATION |
+| Sec 4.3, Algorithm 3 (l.866) Evaluate | A, B | GREEN | 既知の誤り：double の誤った値(反例 2)、範囲の外の複製(Q-83)、F-4。タスク：P3-EVAL-DOUBLE-ROUNDING、P3-EVAL-RANGE-COPIES、P3-EVAL-ORIGIN-SATURATION |
+| Sec 4.3, Lemma 4.6 (l.885) | A, B | GREEN | 既知の誤り：double の隙間の丸め(F-1)。タスク：P3-EVAL-DOUBLE-ROUNDING |
+| Sec 4.3, Lemma 4.7 (l.922) | A, B | GREEN | 未達(仕事量は数えるが、実行時間は未計測) |
+
+#### Sec 5 局所の階層
+
+テスト：単体、差分、性質、回帰。レビュー：`reviews/P4-REVIEW-local.md`(FAIL、2.2)。
+
+| 論文の項目 | Mode | Status | GREEN の理由、またはタスク |
+|---|---|---|---|
+| Sec 5.1 (l.960), Definition 5.1 (l.975) | A, B(外側は b = L^64 を使う、Sec 7.1) | VERIFIED |  |
+| Sec 5.1, Lemma 5.2 (l.993) | A, B | VERIFIED |  |
+| Sec 5.1, Lemma 5.3 (l.1011) | A, B | VERIFIED |  |
+| Sec 5.2 (l.1020–1055) 辺の分類、殻、窓 | A, B(外側は座標 J と K = 16 を使う、Sec 8.1) | GREEN | 未達 |
+| Sec 5.2, Definition 5.4 (l.1056) | A, B | VERIFIED |  |
+| Sec 5.2, Lemma 5.5 (l.1061) | A, B | VERIFIED |  |
+| Sec 5.2, Lemma 5.6 (l.1074) | A, B | VERIFIED |  |
+| Sec 5.2, Lemma 5.7 (l.1084) | A, B | VERIFIED |  |
+| Sec 5.3 (l.1109), Lemma 5.8 (l.1131) | A, B | VERIFIED |  |
+| Sec 5.3, Lemma 5.9 (l.1152) | A, B | VERIFIED |  |
+| Sec 5.4 (l.1182–1243) 組み立て | A, B | VERIFIED |  |
+| Lemma 5.10 の証明、後処理 (l.1279–1293) | A, B | VERIFIED |  |
+| Sec 5.4 l.1206–1243; Lemma 5.10 の証明 l.1265–1300(共有の核) | A(論文の規則)。ほかの規則を渡すときは B | VERIFIED |  |
+| Sec 5.4, Algorithm 4 l.2–5 (l.1244, Sec 2 l.286–290) 基本の場合 | A, B | GREEN | 未達 |
+| Sec 5.4, Algorithm 4 l.2 と l.6–12 + Lemma 5.10 (l.1265) | A, B | VERIFIED |  |
+| Sec 5.4 l.1206–1221, Mode B (D-8) | B | VERIFIED |  |
+| Sec 5.4, Mode B (D-11): 高さを厳密にした組み立て | B | VERIFIED |  |
+| Alg 4 l.2–12, Mode B の入口 | B | GREEN | 未達：入口を呼ぶ性質テストが無い |
+| Sec 5.5, Definition 5.11 (l.1303) | A, B | GREEN | 入力の検査のみ |
+| Sec 5.5, Definition 5.12 (l.1308) | A, B | GREEN | 入力の検査のみ |
+| Sec 5.5, Lemma 5.13 (l.1320) | A, B | VERIFIED |  |
+| Sec 5.5, Lemma 5.14 (l.1342) | A, B | VERIFIED |  |
+| Sec 5.5, Lemma 5.15 (l.1355) | A, B | VERIFIED |  |
+
+#### Sec 6 ピボットの経路の証明書
+
+テスト：単体、性質(Las Vegas)、差分。レビュー：`reviews/P4-REVIEW-owner-model.md`。
+
+| 論文の項目 | Mode | Status | GREEN の理由、またはタスク |
+|---|---|---|---|
+| Sec 6, Definition 6.1 (l.1368) | A, B | VERIFIED |  |
+| Sec 6.1 (l.1382–1392) 前処理と中央値による絞り込み | A, B | GREEN | 未達 |
+| Sec 6.1, Algorithm 5 (l.1394) NameRoutes | A, B | VERIFIED |  |
+| Sec 6.1 Algorithm 5, Sec 6.2 l.1491, Lemma 6.8: Mode B の入口 | B | VERIFIED |  |
+| Sec 6.1, Lemma 6.2 (l.1424) | A | GREEN | 未達 |
+| Sec 6.1, Lemma 6.3 (l.1439) | A | GREEN | 未達 |
+| Sec 6.2, Algorithm 6 (l.1454) Estimate | A, B | VERIFIED |  |
+| Sec 6.2, Lemma 6.4 (l.1509) | A, B | VERIFIED |  |
+| Sec 6.2, Lemma 6.5 (l.1530) | A, B | GREEN | 未達 |
+| Sec 6.2, Lemma 6.6 (l.1542) | A, B | VERIFIED |  |
+| Sec 6.2, Lemma 6.7 (l.1560) | A, B | VERIFIED |  |
+| Sec 6.3, Lemma 6.8 (l.1605) | A, B | GREEN | 未達(期待 O(M+N) の時間は未計測) |
+
+#### Sec 7 持ち主のピボットへの補助の距離
+
+テスト：単体、性質、差分。レビュー：`reviews/P4-REVIEW-owner-model.md`(オーバーフローの契約で FAIL、2.2)。
+
+| 論文の項目 | Mode | Status | GREEN の理由、またはタスク |
+|---|---|---|---|
+| Sec 7.1 (l.1642–1652) 辺の分類 | A, B | VERIFIED |  |
+| Sec 7.1, Lemma 7.1 (l.1653) | A, B | VERIFIED |  |
+| Sec 7.2 (l.1662–1667), Lemma 7.2 (l.1668) | A, B | VERIFIED |  |
+| Sec 7.3 (l.1692–1710) 断片、格子、カレンダー、原子 | A, B | VERIFIED | D-20 の範囲(レビュー F-1、7.1) |
+| Sec 7.3, Lemma 7.3 (l.1711) | A, B | VERIFIED |  |
+| Sec 7.3, Lemma 7.4 (l.1736) | A, B | VERIFIED |  |
+| Sec 7.3, Lemma 7.5 (l.1751) | A, B | VERIFIED |  |
+| Sec 7.3, Lemma 7.6 (l.1762) | A, B | VERIFIED |  |
+| Sec 7.4 (l.1780–1841) 族、run、原子の訪問 | A, B | VERIFIED |  |
+| Sec 7.4, Algorithm 7 (l.1843) OwnerDistances | A, B | VERIFIED |  |
+| Sec 7.4, Lemma 7.7 (l.1871) | A, B | VERIFIED |  |
+| Sec 7.4, Lemma 7.8 (l.1919) | A, B | VERIFIED |  |
+| Sec 7.4, Lemma 7.9 (l.1944) | A, B | VERIFIED |  |
+
+#### Sec 8 外側の階層と単一始点のアルゴリズム
+
+テスト：単体、性質、差分、結合、回帰。レビュー：`reviews/P4-REVIEW-outer.md`(公開の入口と基本の場合の経路は PASS。外側のパイプラインは範囲外)。
+
+| 論文の項目 | Mode | Status | GREEN の理由、またはタスク |
+|---|---|---|---|
+| Sec 8.1 (l.1966–2001) 外側の状態グラフ | A, B | VERIFIED | D-32(P3-OUTER-DELETE-DOUBLE) |
+| Sec 8.1, Lemma 8.1 (l.2002) | A, B | VERIFIED |  |
+| Sec 8.1, Lemma 8.2 (l.2027) | A, B | VERIFIED |  |
+| Sec 8.1, Lemma 8.3 (l.2053) | A, B | VERIFIED |  |
+| Sec 8.2 (l.2076–2104) 数値の尺度と原子の置き換え | A | GREEN | 揃っていない入力を端から端まで確かめていない(Q-79、Open)。タスク：P4-SC14-UNALIGNED |
+| Sec 8.2, Lemma 8.4 (l.2105) | A | GREEN | Sec 8.2 の行と同じ。タスク：P4-SC14-UNALIGNED |
+| Sec 8.3, Algorithm 8 l.2 長さ 0 の辺の縮約 | A, B | GREEN | 未達(単体と差分のテスト) |
+| Sec 8.3, Lemma 8.5 (l.2145) | A, B | GREEN | 未達(単体と差分のテスト) |
+| Sec 8.3, Algorithm 8 l.4–7 基本の場合 (Sec 2 l.286–288, Lemma 3.2) | A | VERIFIED |  |
+| Sec 8.3, Algorithm 8 l.4–7 基本の場合、二分ヒープ版 | A (D-1) | DEVIATES | 逸脱 D-1(ADR 0008)：走査の代わりに二分ヒープ |
+| Sec 8.3, Algorithm 8 l.8–17 外側の構成 | A は直接呼んだときだけ(N < 2^64 では `paper_sssp` から到達しない、Q-04)。B は `PaperParams` で強制 | GREEN | 既知の誤り：D-20 がカレンダーの補助の量で例外を投げる(Q-85)。タスク：P3-CALENDAR-SCALE-OVERFLOW |
+| Sec 8.3, Algorithm 8 l.2–7 (l.2167) ShortestPaths の入口 | A | VERIFIED (base branch only) |  |
+
+## 3. 論文からの逸脱
+
+説明、状態、関係する問いを含む一覧は `docs/PAPER_MAPPING.md` の 3 節にあります。今後の作業を縛る
+決定は `docs/adr/` の ADR です。構造にかかわる逸脱の ADR は、今のところ
+[ADR 0008](../adr/0008-mode-a-outer-base-case-variants.ja.md)(D-1)だけです。関連：
+[ADR 0003](../adr/0003-three-implementation-modes.ja.md)(モード)、[ADR 0007](../adr/0007-no-fast-math.ja.md)。
+
+| ID | 要約 | 状態 | 適用先 |
+|---|---|---|---|
+| D-1 | Alg 8 l.5 の基本の場合を、走査版の代わりに二分ヒープの Dijkstra で行う(`paper-faithful-d1`) | 採用(ADR 0008) | A |
+| D-2 | 論文の対数の表の代わりに `std::bit_width` | 候補(ADR が必要)。使っていない | A, B |
+| D-3 – D-6 | より簡単な構造(線分木の split–findmin、binary lifting の LCA/LA、巡回の始点の二分探索、Fibonacci ヒープの代わりの二分/4分ヒープ) | 候補。論文の経路ではどれも使っていない | A, B |
+| D-7 – D-11, D-17 | Mode B の引数：閾値と区切りの大きさ、Sec 5.4 の定数、H、NameRoutes の再試行の上限と係数、高さを厳密にした組み立て | Mode B(D-8 と D-11 は実装済み。D-10 は要合意) | B |
+| D-12 | −0.0 を +0.0 にそろえる | 候補(`Len::finite` で有効) | A, B |
+| D-13 | 実数の多項式倍は、オーバーフローさせずに飽和させる | 採用(Q-38) | A, B |
+| D-14, D-16 | テスト専用の切り替え(補いの申し出を切る、区画の大きさを明示する) | テスト専用 | テスト |
+| D-15, D-19, D-22 | 和の符号つきの組を、1つの実数として作る | D-15、D-19 は候補。D-22 は採用 | A, B |
+| D-18 | 区画の番号を整数の割り算で求める | P3-WORD-OPS で解消 | A, B |
+| D-20, D-21 | uint64 のカレンダーの範囲の条件。Alg 7 を 2^7 倍した単位で動かす | 採用(D-20 はオーバーフローの規則と食い違う、Q-85) | A, B |
+| D-23 – D-27 | 飽和、128 ビットで厳密な森の長さ、Sec 4 の double の拒否の規則 | 候補 | A, B |
+| D-28 – D-30 | Sec 5.1 での同じ考え方(128 ビットの根からの距離、飽和した R_v、double の削除の判定) | D-30 は採用。D-28、D-29 は候補 | A, B |
+| D-31 | 区画の MST の辺の分類を、断片の表の二分探索で求める | 候補 | A, B |
+| D-32 | Sec 8.1 の削除の判定(l.1967)：右辺が無限大なら、w = +inf でも辺を残す | 採用(2026-11-30) | A, B |
+| D-33 | [補足] `normalize` が弧とリンクの長さを検査し(有限、非負、リンク ≤ c0·h)、`std::invalid_argument` を投げる | 採用(2026-11-30) | A, B |
+| D-34 | double では c0·h を2進の展開で作るので丸めが入る。c0 = 2^k または 3·2^k なら厳密で、今の呼び出し元はすべて c0 ≤ 2 | 採用(2026-11-30) | A, B |
+
+「候補」は、`PAPER_MAPPING.md` に記録したが、ADR でまだ受け入れていないものです。有効な逸脱は、
+そこの部品の表の Deviations の列に書いてあります。
+
+## 4. 正しさの確かめ方
+
+決まり：`CLAUDE.md`(正しさの決まり、TDD)、`.claude/skills/correctness-review/SKILL.md`。
+
+- **差分テスト**(`tests/differential/`)。SSSP の実装を、それぞれ独立の oracle(Bellman–Ford、
+  小さな階層では Floyd–Warshall、厳密な参照)と比べます。整数の重み：完全に一致。`double`：
+  文書にした許容差(`Tolerance::for_path_hops`、`docs/design/numerics.md`)。通すために許容差を
+  広げたことはありません。外側の構成は、Mode B で Bellman–Ford と基準の Dijkstra に対して比べます
+  (`tests/differential/paper_experimental/test_outer_forced_vs_dijkstra.cpp`、PL-4–PL-11)。
+- **`verify_sssp`**(`include/sssp/verify.hpp`、`src/verify/verify.cpp`)。最短経路木の検証：
+  `dist[s] = 0`。どの弧も `dist[v] <= dist[u] + w` を満たす。木の弧はすべて等号で成り立つ。親を
+  たどると `s` に着く。到達しない頂点は無限大。ベンチマークのすべての試行にも使います
+  (`docs/design/benchmark_protocol.md` の 5 節)。
+- **性質テスト**(`tests/property/`)。部品に使います。補題が述べる不変条件(たとえば Evaluate の
+  I1–I8。P4-PROPERTY-EVAL で、種を固定し縮小つきのテストにもした。Lemma 4.7 の上界。Estimate の
+  Las Vegas の振る舞い。カレンダーの性質。Lemma 8.1–8.3)。仕事量の上界は diagnostics を有効にして
+  数えます。ここでは実行時間を計りません。
+- **回帰テスト**(`tests/regression/`)。最小にした反例は、修正の前に、`tests/regression/cases/` の
+  記録とともに加えます(たとえば `20261127-outer-delete-double`、`20261127-normalize-invalid-lengths`)。
+- **Sanitizer。** `make sanitizer`(preset `sanitizer`)と、GitHub Actions の `sanitizer` の
+  workflow。P4-SANITIZER：`main` の b9a3f76 での sanitizer 45979821739 は、Mode B で外側を強制する
+  テストを含む全テストで成功しました。その後の統合(09d7e58、2d65d96、8133b84、d0bd0cf)の CI は、
+  `docs/TASKS.md` にまだ記録されていません。
+- **独立のレビュー。** コードを書いていない正しさのレビュー担当による4件のレビュー
+  (`docs/reviews/`、判定は 2.2)。まだ独立にレビューしていないもの：外側のパイプライン
+  (Alg 8 l.8–17)、Sec 8.2 の組み立て、Mode B の差分の確認の全体(P4-REVIEW と P4-DIFF-MODE-B は
+  TODO)。レビューの fuzz の件数は各報告にあり、ここでは繰り返しません。
+- **オーバーフローの契約**(`include/sssp/paper.hpp`、uint64 の重み)。結果は厳密であるか、呼び出しが
+  例外を投げるかのどちらかです。誤った値は返しません。
+  - **Q-81**(決定済み)：Estimate の標本の探索で、経路の長さ d + w が 2^64 に達すると
+    `std::overflow_error` を投げます。実際の経路の長さなので、契約はこれを許します。
+    P3-ESTIMATE-RADIUS-DOUBLE のテストで固定しました。
+  - **Q-83、Q-84**(決定済み)：契約の d[u] + w は、その頂点そのものへの仮の経路の長さです。状態の
+    複製の制約つきの距離は補助の量です。`overflow_error` を投げるのは、どの複製にも値が無い頂点だけ
+    です。実装(P3-EVAL-RANGE-COPIES)はまだ `main` に無いので、`main` は反例 1 でまだ例外を投げます。
+  - **Q-85**(決定済み)：D-20 のカレンダーの量は補助の量で、例外を投げてはいけません。実装
+    (P3-CALENDAR-SCALE-OVERFLOW)はまだ `main` にありません。
+- **fast-math を使わない。** `cmake/Warnings.cmake` が `-fno-fast-math` を強制します(ADR 0007)。
+
+## 5. fallback の扱い
+
+決まり(`CLAUDE.md`)：Mode A または B が、論文の構成の代わりに直接の探索で領域を扱うときは、
+必ず `FallbackRecord{reason, vertices, edges}` を積みます。黙って fallback するのは不具合です。
+
+- **Mode A、外側。** 外側の閾値 N > L_N^64(Sec 2 l.286、Alg 8 l.4)が初めて成り立つのは
+  N = 589^64 + 1 で、N < 2^64 のどの N でも成り立ちません。そのため `paper_sssp` の呼び出しは
+  すべて基本の場合(Alg 8 l.4–7)に進み、縮約した後の大きさ (N, m') で `FallbackRecord` をちょうど
+  1つ残します。理由の文字列は、`paper-faithful` では
+  `outer: N <= L_N^64 (paper base case, scan Dijkstra)`、`paper-faithful-d1` では
+  `outer: N <= L_N^64 (paper base case, binary-heap Dijkstra, deviation D-1)` です。これは論文自身の
+  基本の場合で、正当です。ただし、**`paper-faithful` で計った時間は、長さ 0 の辺の縮約、基本の場合の
+  Dijkstra、復元の時間であり、論文の外側の構成の時間ではありません。** 外側の構成は論文の定数で
+  組み込まれていますが(Q-04)、この大きさでは到達しません。
+- **Mode A、局所。** 局所の閾値 k > 2·L_k^4(Alg 4 l.2)が初めて成り立つのは k = 209,953 です。
+  それより小さい場合は局所の基本の場合に進み、`local: k <= 2*L_k^4 (paper base case)` を残します。
+  Mode A では外側の構成に到達しないので、これが起きるのは局所の部品を直接呼んだときだけです。
+- **Mode B。** 外側の分岐は、部品が残す記録だけを残します：各原子の Alg 4 の基本の場合と、再試行の
+  上限に達したときの NameRoutes の D-10 の記録です。引数の選び方は fallback ではありません。
+  `params.*` のカウンタとして記録します(`SSSP_DIAGNOSTICS=0` でも)。扱えない引数の組は
+  `std::invalid_argument` を投げ、構成の例外はそのまま呼び出し元に届きます。ほかの探索で置き換え
+  ません。ピボットが1つの実行(t = 1)は論文の構成であり、fallback ではありません(Q-72)。
+- **Mode C。** `practical-local` は、縮約した後の始点の成分が1頂点のときと、縮約した後の頂点数が
+  `direct_search_max_vertices`(既定は 16)以下のときに、fallback を記録します。
+- **割合の示し方(Q-69)。** 理由ごとに、(`vertices` の和) / N と (`edges` の和) / m を並べて示し、
+  理由をまたいだ合計は出しません(1つの頂点が複数の原子に入りうるため)。代表の値は、局所の基本の
+  場合(Alg 4)の理由の割合です。**時間は必ず fallback の割合と一緒に、隣の列に示します。**
+- **分母は決まっていません(Q-82、Open)。** 記録は縮約した後の (N, m') を持ちますが、
+  `scripts/analyze_results.py` は元の n と m で割ります。そのため、長さ 0 の辺や到達しない部分が
+  多い入力では、どの部分も外側の構成を動かしていないのに、割合が 1 よりずっと小さく出ます。
+  修正は P6-FALLBACK-SHARE-DENOM(TODO)です。それまでは、表に縮約した後と元の両方の大きさを載せ、
+  入力をまたいで割合を比べません。
+
+## 6. 計測
+
+### 6.1 方法
+
+手順の全体は `docs/design/benchmark_protocol.md` にあります(スキーマは
+`docs/design/benchmark_schema.md`、runner は `docs/design/benchmark_runner_cli.md`)。要約：
+
+- preset は `release` だけ(`SSSP_DIAGNOSTICS=OFF`)。カウンタは別の `release-diag` の実行から取り、
+  時間とは混ぜません。
+- どのアルゴリズムにも、同じ `CsrGraph`、同じ始点(種から選ぶ)、同じ warm-up と繰り返し。仕事の
+  順番は固定の種で並べ替え。1つの仕事に1つのプロセス(最大 RSS のため)。
+- 時間は preprocess / sssp / tree / end-to-end に分けます。グラフの生成と入出力は含めません。
+- warm-up：1(標準)、2(full)。繰り返し：開発では 5、公表する数値では 20 以上。
+- すべての試行を検証します(`verify_sssp`)。検証に落ちた試行は捨てずに、失敗として記録します。
+- 統計：中央値、平均、p95、標準偏差、n。
+- 機械の条件(AC 電源、温度の確認、前後の負荷の記録)と環境のメタデータを結果の隣に保存します：
+  protocol の 7 節と `benchmark` の skill。
+- この報告書の数値には、GitHub がホストする runner を使いません。
+- `main` の runner に登録されたアルゴリズム：`dijkstra-binary`、`dijkstra-4ary`、
+  `dijkstra-fibonacci`、`dijkstra-radix`(uint64 のみ)、`bellman-ford`(oracle)、`paper-faithful`、
+  `paper-faithful-d1`、`practical-local`(uint64 のみ)。`paper-experimental`(Mode B)、`paper`、
+  `paper-optimized` は予約名で、登録されていません。そのため、外側の構成はまだベンチマークの runner
+  では動かせません。
+
+### 6.2 結果(枠のみ)
+
+環境(機械、OS、コンパイラ、git の SHA、実行の id)：`not measured`。
+
+時間はナノ秒で、n 回の試行の中央値 [p95]。`not measured`(未計測)のセルは、タスク
+P6-BENCH-STANDARD(当てはめは P6-SCALING)を待っています。`not applicable` は該当なしです。
+
+| グラフの種類 / 重み | n | m | アルゴリズム | 試行の回数 | 中央値 | 平均 | p95 | 標準偏差 | fallback の割合、縮約後 (N/m') | fallback の割合、元 (N/n, m'/m) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| not measured | not measured | not measured | `dijkstra-binary` | not measured | not measured | not measured | not measured | not measured | not applicable | not applicable |
+| not measured | not measured | not measured | `paper-faithful` | not measured | not measured | not measured | not measured | not measured | not measured | not measured |
+| not measured | not measured | not measured | `paper-faithful-d1` | not measured | not measured | not measured | not measured | not measured | not measured | not measured |
+| not measured | not measured | not measured | `paper-experimental` | not measured | not measured | not measured | not measured | not measured | not measured | not measured |
+| not measured | not measured | not measured | `practical-local` | not measured | not measured | not measured | not measured | not measured | not measured | not measured |
+
+`paper-experimental` の行は、その名前が runner に登録されるまで `not measured` のままです。
+
+最大 RSS：`not measured`。
+
+規模の当てはめ(タスク P6-SCALING、道具 `scripts/scaling_fit.py`、`make scaling`)：少なくとも
+2 桁にわたる 4 つ以上の大きさ。当てはめた指数と、操作の回数と m + n log log log n との比較：
+`not measured`。`paper-faithful` での当てはめは、論文の上界ではなく、基本の場合(走査版か
+ヒープ版の Dijkstra)を表します。そうした結果には、必ずこのことを並べて書きます。
+
+`dijkstra-binary` に対する速さの比：`not measured`。
+
+この下書きでは、論文のアルゴリズムの速さについて何も述べません。
+
+## 7. 既知の制約と未解決の問い
+
+### 7.1 制約
+
+今の `main` の事実：
+
+- 主張された O(m + n log log log n) は**再現しておらず**、計ってもいません。論文の定数では、
+  現実的な入力で外側の構成は動きません。動くのは Mode B だけで、そこでは D-7 が閾値を下げ、
+  線形の主張は成り立たなくなります。
+- GREEN の行を残している既知の誤りは 2.3 にあります。誤った値が知られているのは、Sec 4 の `double`
+  だけです(F-1、反例 2)。uint64 の誤りは、正しい入力での例外です(F-4、Q-83、D-20)。
+- uint64 の範囲：Sec 7.3 のカレンダーは、十分条件として 2^10·max R < 2^64 を要します(D-20)。
+  それより大きい入力は、距離が収まっていても `std::overflow_error` を出すことがあります(Q-85。
+  P3-CALENDAR-SCALE-OVERFLOW と P3-WIDE-SCALED-KEYS は `main` に無い)。
+- double の範囲：正しさを確かめたのは整数と2進の有限小数(dyadic)の重みだけです(Q-55 の案 A、
+  Q-63)。dyadic でない double は、外側の構成でほとんどが拒まれます(Q-87：実装担当の報告では、
+  140 回のうち 78 回が Lemma 8.5 の等号の確認で拒まれた)。
+- Sec 8.2 の揃っていない区画は、端から端まで動かしていません(Q-79、P4-SC14-UNALIGNED)。
+- Mode B：外側の分岐は D-8、D-11、D-9 を扱えません(Q-88)。Mode B の差分の確認の全体
+  (P4-DIFF-MODE-B)と網羅率の報告(P4-COVERAGE)は TODO です。
+- `practical-local` は uint64 だけで登録されています。
+
+### 7.2 未解決の問い
+
+`main` の `docs/research/open-questions.md` から。Q-92 は、e3dbbd7 のあとの文書だけのコミット
+5e0804c で加わりました。
+
+| ID | 内容 | 状態 |
+|---|---|---|
+| Q-79 | Sec 8.2 の揃っていない区画を端から端まで動かせない(uint64 も double も止まる) | Open(P4-SC14-UNALIGNED) |
+| Q-81 | Estimate の標本の探索：d + w が 2^64 に達すると例外 | 決定：許す(経路の長さ) |
+| Q-82 | fallback の割合の分母 | Open(P6-FALLBACK-SHARE-DENOM) |
+| Q-83 | オーバーフローの規則の d[u] + w は、状態の複製の制約つきの距離を含むか | 決定：含まない(実装の P3-EVAL-RANGE-COPIES は `main` に無い) |
+| Q-84 | 複製の最小をとるときに、値の無い頂点をどう扱うか | 決定 |
+| Q-85 | D-20 のカレンダーの量は経路の長さか、補助の量か | 決定：補助の量で、例外を投げない(実装は `main` に無い) |
+| Q-86 | 数値による Lemma 7.9 の違反を `std::logic_error` とするか `std::domain_error` とするか | Open |
+| Q-87 | Mode B の double の範囲を文書に書くか | Open |
+| Q-88 | Mode B が NameRoutes で t = 1 に固定しているので、外側の分岐で D-9 を使えない | Open |
+| Q-89 | Sec 8.1 に、ライブラリ側の検査器 `check_outer_states` が無い | Open |
+| Q-90 | 受け付ける c0 に上限を設けるか(c0 = 2^30 で Evaluate が返らない) | Open |
+| Q-91 | `evaluate_normalized` と `PortionedEvaluator` が、手で作った `NormalizedHierarchy` を検査しない | Open |
+| Q-92 | 原子の大きさと外側の b。論文から導けること：どの原子も頂点は b 個より少なく(Sec 7.3 l.1708、Lemma 7.5)、Alg 4 の radial の分岐には N ≥ 32 が要る(Sec 5.4 l.1206)。よって radial の原子には外側の b ≥ 33 が要る。b ≥ 64 で radial の原子が出る回数は、論文からは予測できない。出どころ：P5-EXP-THRESHOLDS(閾値を下げた Mode B。`main` に無い)での観察 | Open |
+| Q-05 | 整数の対数の表か `bit_width` か(D-2) | 要合意 |
+| Q-43 | Estimate の多語の整数 H と j | 要合意 |
+| Q-45 | Mode B での NameRoutes の上限(D-10) | 要合意 |
+| Q-50 | 正規化の後の縮約したノードの高さ | 要合意 |
+
+### 7.3 未統合の作業(結果ではない)
+
+次のタスクには、ブランチの上に `main` に無い作業があります(`docs/PROGRESS.md` の「Resume here」)。
+どれもこの報告書の結果ではありません。状態だけを載せます。
+
+| タスク | 状態 |
+|---|---|
+| P5-EXP-THRESHOLDS | ブランチで完了しコミット済み。CI を起動済み。未統合 |
+| P3-EVAL-RANGE-COPIES | ブランチで完了しコミット済み。まだ CI に送っていない |
+| P3-EVAL-ORIGIN-SATURATION | 修正はブランチにコミット済み。証跡は GREEN まで(REFACTOR と done が無い) |
+| P3-EVAL-DOUBLE-ROUNDING | 未着手 |
+| P3-CALENDAR-SCALE-OVERFLOW | 修正とテストは未コミット。証跡には RED があり、GREEN が無い |
+| P4-PROPERTY-OUTER | 最初の版がブランチにある。遅いケースの分割は未コミット |
+
+## 8. 再現の手順
+
+前提：C++20 のコンパイラ、CMake、Ninja、`uv`。論文は手元に取得します(コミットしません)。
+
+```sh
+make bootstrap                 # toolchain / dependencies check
+make fetch-paper               # paper text into .cache/paper/ (git-ignored)
+
+# build and test (preset ci: -Werror)
+make PRESET=ci build
+ctest --preset ci
+make test-differential PRESET=ci
+make test-property PRESET=ci
+make test-regression PRESET=ci
+make sanitizer                 # ASan/UBSan preset
+
+# full local gate
+make verify
+
+# benchmarks (release preset, idle machine; see the protocol)
+cmake --preset release && cmake --build --preset release -j
+make benchmark-smoke           # quick sanity
+make benchmark                 # standard suite
+make benchmark-full            # large graphs
+make report                    # aggregation and figures
+make scaling                   # scaling fit
+```
+
+ベンチマークの実行は、`docs/design/benchmark_protocol.md` の 7 節の条件(機械が空いている、AC 電源、
+温度による制限が無い)のもとでだけ有効です。実行の id と、計ったビルドのコミットの SHA を結果に
+添えます。
