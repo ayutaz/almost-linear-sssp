@@ -5,20 +5,22 @@
 This page explains what lives under `docs/`, who each part is for, and the order to read it in.
 For the project overview, see the [top-level README](../README.md).
 
-Some documents are currently available only in Japanese. Where a document exists in both
-languages, the Japanese version is the `.ja.md` file next to the English one. File names, section
-numbers, commands and identifiers are the same in every language.
+Most documents exist in three languages, side by side: English (`<name>.md`), Japanese
+(`<name>.ja.md`) and Simplified Chinese (`<name>.zh-CN.md`). The [Languages](#languages) section
+lists which documents are in English only. File names, section numbers, commands and identifiers
+are the same in every language.
 
 ## Where to start
 
 | If you want to… | Read, in this order |
 |---|---|
 | understand what the project found so far | [../README.md](../README.md) → [research/thresholds.md](research/thresholds.md) §2–§3 → [ADR 0003](adr/0003-three-implementation-modes.md) → [ADR 0008](adr/0008-mode-a-outer-base-case-variants.md) |
+| see what was reproduced and how well it is checked | [PAPER_MAPPING.md](PAPER_MAPPING.md) → [reviews/](reviews/) → [reports/reproduction.md](reports/reproduction.md) (draft) |
 | see what is done and what is next | [PROGRESS.md](PROGRESS.md) → [TASKS.md](TASKS.md) |
 | implement a part of the paper | [research/README.md](research/README.md) → the note for your section → [PAPER_MAPPING.md](PAPER_MAPPING.md) → [research/open-questions.md](research/open-questions.md) → [tdd/README.md](tdd/README.md) |
 | work on graphs, baselines or verification | [design/graph_library.md](design/graph_library.md), [design/baselines.md](design/baselines.md), [design/numerics.md](design/numerics.md) |
 | run or review benchmarks | [design/benchmark_protocol.md](design/benchmark_protocol.md) → [design/benchmark_schema.md](design/benchmark_schema.md) → [design/benchmark_runner_cli.md](design/benchmark_runner_cli.md) → [research/prior_work_and_oss.md](research/prior_work_and_oss.md) |
-| change CI or tooling | [design/ci.md](design/ci.md), then the ADRs it refers to |
+| change CI or tooling | [design/ci.md](design/ci.md), [design/harness.md](design/harness.md), then the ADRs they refer to |
 | contribute code | [../CONTRIBUTING.md](../CONTRIBUTING.md) → [tdd/README.md](tdd/README.md) → [TASKS.md](TASKS.md) |
 
 ## What each part is
@@ -39,26 +41,37 @@ to read it locally. Line numbers such as `l.284` refer to the text extracted by 
 - **Prior work:** [research/prior_work_and_oss.md](research/prior_work_and_oss.md) — related
   algorithms and existing open-source implementations, with licences.
 
+| Note | Scope | Other languages |
+|---|---|---|
+| [01_preliminaries_primitives.md](research/01_preliminaries_primitives.md) | Sec 1–3 | [日本語](research/01_preliminaries_primitives.ja.md) · [简体中文](research/01_preliminaries_primitives.zh-CN.md) |
+| [02_ordered_hierarchy_local.md](research/02_ordered_hierarchy_local.md) | Sec 4–5 | [日本語](research/02_ordered_hierarchy_local.ja.md) · [简体中文](research/02_ordered_hierarchy_local.zh-CN.md) |
+| [03_pivots_aux_outer.md](research/03_pivots_aux_outer.md) | Sec 6–8 | [日本語](research/03_pivots_aux_outer.ja.md) · [简体中文](research/03_pivots_aux_outer.zh-CN.md) |
+| [04_outer_scales_pipeline.md](research/04_outer_scales_pipeline.md) | Sec 8.2–8.3 | [日本語](research/04_outer_scales_pipeline.ja.md) · [简体中文](research/04_outer_scales_pipeline.zh-CN.md) |
+| [thresholds.md](research/thresholds.md) | Thresholds and constants | [日本語](research/thresholds.ja.md) · [简体中文](research/thresholds.zh-CN.md) |
+| [prior_work_and_oss.md](research/prior_work_and_oss.md) | Prior work and existing OSS | [日本語](research/prior_work_and_oss.ja.md) · [简体中文](research/prior_work_and_oss.zh-CN.md) |
+| [open-questions.md](research/open-questions.md) | Ambiguities of the whole paper (`Q-<n>`) | [日本語](research/open-questions.ja.md) · [简体中文](research/open-questions.zh-CN.md) |
+
 ### `PAPER_MAPPING.md` — paper ↔ code
 
 One row per definition, lemma, algorithm and key constant of the paper, with the module that
-implements it, its tests, its mode (A or B) and its status. It also lists every **deviation**
-from the paper (`D-xx`). Read it before touching `src/paper/` or
-`src/experimental/paper_experimental/`, and update it with every change there.
+implements it, its tests, its mode (A or B) and its status (TODO, RED, GREEN, VERIFIED,
+DEVIATES). It also lists every **deviation** from the paper (`D-<n>`). Read it before touching
+`src/paper/` or `src/experimental/paper_experimental/`, and update it with every change there.
 
 ### `design/` — how the code is built
 
 Design documents for the parts that are not taken from the paper.
 
-| Document | Topic |
-|---|---|
-| [graph_library.md](design/graph_library.md) | Graph representations, text formats, reproducible generators, `sssp_gen` |
-| [baselines.md](design/baselines.md) | Dijkstra variants and heaps, tie-breaking, operation counters |
-| [numerics.md](design/numerics.md) | Comparison–addition model versus IEEE-754 `double`; the tolerance used for `double` results and why |
-| [benchmark_protocol.md](design/benchmark_protocol.md) | How benchmarks are run: builds, repetitions, timing boundaries, verification, statistics, suites |
-| [benchmark_schema.md](design/benchmark_schema.md) | The format of benchmark result records |
-| [benchmark_runner_cli.md](design/benchmark_runner_cli.md) | Command-line interface of the C++ benchmark runner |
-| [ci.md](design/ci.md) | GitHub Actions workflows and the setup scripts |
+| Document | Topic | Other languages |
+|---|---|---|
+| [graph_library.md](design/graph_library.md) | Graph representations, text formats, reproducible generators, `sssp_gen` | [日本語](design/graph_library.ja.md) · [简体中文](design/graph_library.zh-CN.md) |
+| [baselines.md](design/baselines.md) | Dijkstra variants and heaps, tie-breaking, operation counters | [日本語](design/baselines.ja.md) · [简体中文](design/baselines.zh-CN.md) |
+| [numerics.md](design/numerics.md) | Comparison–addition model versus IEEE-754 `double`; the tolerance used for `double` results and why | [日本語](design/numerics.ja.md) · [简体中文](design/numerics.zh-CN.md) |
+| [benchmark_protocol.md](design/benchmark_protocol.md) | How benchmarks are run: builds, repetitions, timing boundaries, verification, statistics, suites | [日本語](design/benchmark_protocol.ja.md) · [简体中文](design/benchmark_protocol.zh-CN.md) |
+| [benchmark_schema.md](design/benchmark_schema.md) | The format of benchmark result records | [日本語](design/benchmark_schema.ja.md) · [简体中文](design/benchmark_schema.zh-CN.md) |
+| [benchmark_runner_cli.md](design/benchmark_runner_cli.md) | Command-line interface of the C++ benchmark runner | [日本語](design/benchmark_runner_cli.ja.md) · [简体中文](design/benchmark_runner_cli.zh-CN.md) |
+| [ci.md](design/ci.md) | GitHub Actions workflows (including the shards) and the setup scripts | [日本語](design/ci.ja.md) · [简体中文](design/ci.zh-CN.md) |
+| [harness.md](design/harness.md) | Development harness: the Claude Code hooks and `scripts/tdd.py` | [日本語](design/harness.ja.md) · [简体中文](design/harness.zh-CN.md) |
 
 - **Who reads it:** contributors changing that area, and reviewers.
 
@@ -66,18 +79,36 @@ Design documents for the parts that are not taken from the paper.
 
 Architecture Decision Records: one short file per decision that constrains future work, with its
 context and consequences. A decision is never edited away; it is replaced by a new ADR. The index
-is [adr/README.md](adr/README.md). Start with
+is [adr/README.md](adr/README.md) ([日本語](adr/README.ja.md) · [简体中文](adr/README.zh-CN.md));
+every ADR has its `.ja.md` and `.zh-CN.md` versions next to it. Start with
 [0003](adr/0003-three-implementation-modes.md) (the three modes) and
 [0008](adr/0008-mode-a-outer-base-case-variants.md) (the paper-faithful base case).
 
 - **Who reads it:** anyone who wonders "why is it done this way?" before proposing a change.
 
+### `reviews/` — independent correctness reviews
+
+Reports by reviewers who did not write the code they review. Each one tries to break a group of
+Mode A components against oracles written for the review, and records a verdict per item. The
+defects found are turned into tasks in [TASKS.md](TASKS.md).
+
+| Report | Scope | Overall verdict |
+|---|---|---|
+| [P4-REVIEW-hierarchy.md](reviews/P4-REVIEW-hierarchy.md) | Sec 4: ordered hierarchies and their evaluation | FAIL (wrong `double` distances and a `uint64_t` origin rule; fixes in progress) |
+| [P4-REVIEW-local.md](reviews/P4-REVIEW-local.md) | Sec 5: local hierarchy | FAIL (an `overflow_error` near 2^62 on valid input) |
+| [P4-REVIEW-owner-model.md](reviews/P4-REVIEW-owner-model.md) | Sec 2–3 and 6–7: model, primitives, pivots, owner distances | FAIL (one overflow contract violation; no wrong value found) |
+| [P4-REVIEW-outer.md](reviews/P4-REVIEW-outer.md) | Sec 8 components and the public entry point | PASS for the public entry point and the base-case path |
+
+- **Who reads it:** anyone who wants to know how far the implementation can be trusted.
+- The reviews were made at a fixed commit named in each report; later fixes are tracked in
+  [TASKS.md](TASKS.md).
+
 ### `TASKS.md` and `PROGRESS.md` — tracking
 
 - [TASKS.md](TASKS.md) is the single list of work items: ID, priority, status, dependencies,
   acceptance criteria, test evidence and closing commit.
-- [PROGRESS.md](PROGRESS.md) is a short snapshot: current phase, what is implemented, latest
-  test and benchmark state, known issues and next tasks. Read it first when resuming work.
+- [PROGRESS.md](PROGRESS.md) is a short snapshot: current phase, CI state, unfinished branches,
+  known issues and next tasks. Read it first when resuming work.
 
 Both are maintained by the coordinating maintainer; other contributors propose changes rather
 than editing them in parallel.
@@ -87,15 +118,29 @@ than editing them in parallel.
 Every feature or bug fix has a task file `tdd/tasks/<ID>.json` that records the failing test run
 (RED), the passing run (GREEN) and the refactoring run, with commands, exit codes and output.
 The format is described in [tdd/README.md](tdd/README.md). `TDD_LOG.md` is a log generated from
-these files by `scripts/tdd.py log`; it is not edited by hand (it does not exist until it is
-first generated).
+these files by `scripts/tdd.py log`; it is not edited by hand.
 
 - **Who reads it:** reviewers checking that a change was really test-first.
 
 ### `reports/` — results
 
-Benchmark and review reports generated from saved runs. It is empty for now: **nothing has been
-measured yet**. Every number that appears here must come from a run saved under `results/`.
+[reports/reproduction.md](reports/reproduction.md) is the draft of the final reproduction report:
+what was reproduced, the deviations, the review verdicts and the benchmark plan. **Nothing has
+been measured yet**, so every result cell says "not measured". Every number that appears here must
+come from a saved run.
+
+## Languages
+
+| Document | English | 日本語 | 简体中文 |
+|---|---|---|---|
+| Top-level README | [README.md](../README.md) | [README.ja.md](../README.ja.md) | [README.zh-CN.md](../README.zh-CN.md) |
+| This guide | [README.md](README.md) | [README.ja.md](README.ja.md) | [README.zh-CN.md](README.zh-CN.md) |
+| Contributing | [CONTRIBUTING.md](../CONTRIBUTING.md) | [CONTRIBUTING.ja.md](../CONTRIBUTING.ja.md) | [CONTRIBUTING.zh-CN.md](../CONTRIBUTING.zh-CN.md) |
+| Research notes (index) | [research/README.md](research/README.md) | [research/README.ja.md](research/README.ja.md) | [research/README.zh-CN.md](research/README.zh-CN.md) |
+| Paper ↔ code mapping | [PAPER_MAPPING.md](PAPER_MAPPING.md) | [PAPER_MAPPING.ja.md](PAPER_MAPPING.ja.md) | not available yet |
+| Decisions (index) | [adr/README.md](adr/README.md) | [adr/README.ja.md](adr/README.ja.md) | [adr/README.zh-CN.md](adr/README.zh-CN.md) |
+| Design documents | [design/](design/) | see the table above | see the table above |
+| Reviews, report draft, `TASKS.md`, `PROGRESS.md`, `TDD_LOG.md`, `tdd/README.md` | English only | — | — |
 
 ## Conventions
 

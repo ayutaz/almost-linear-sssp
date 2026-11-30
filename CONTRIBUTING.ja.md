@@ -29,6 +29,7 @@ Python の依存関係は `uv add <pkg>`(開発用は `uv add --dev <pkg>`)で�
    `scripts/tdd.py start` → 失敗するテスト → `red` → 実装 → `green` → `refactor`。
 3. 論文のコードでは、`docs/PAPER_MAPPING.md` を最新に保ち、逸脱を記録する(`.claude/skills/paper-reproduction/SKILL.md`)。
 4. 確認: `make verify`(アルゴリズムを変えたときは `make sanitizer` も)。
+   手元のマシンの負荷を避けるため、タスクのブランチでは、完全なゲートを GitHub Actions に任せてもよい。`scripts/ci/offload.sh <name>` が `wip/<name>` を(force せずに)push し、`ci` と `sanitizer` のワークフローを起動する。続きは、これが表示する `scripts/ci/wait.py <sha> --since <time>` のコマンドで待つ。両方が green になってから `main` に統合する。手元では、少なくとも、そのタスク自身のテストと `make format-check` をコミット前に実行する。
 5. Conventional Commits の形式で、タスク ID を書いてコミットする。続けて `tdd.py done <ID> --commit <SHA>`。
 6. push したら CI を見守る: `gh run watch <id> --exit-status`。
 

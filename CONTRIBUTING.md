@@ -34,6 +34,11 @@ Do not use pip.
 3. Paper code: keep `docs/PAPER_MAPPING.md` in sync and record deviations
    (`.claude/skills/paper-reproduction/SKILL.md`).
 4. Verify: `make verify` (and `make sanitizer` for algorithmic changes).
+   To spare the local machine, a task branch may offload the full gate to GitHub Actions
+   instead: `scripts/ci/offload.sh <name>` pushes `wip/<name>` (never forced) and dispatches the
+   `ci` and `sanitizer` workflows; wait with the `scripts/ci/wait.py <sha> --since <time>` command
+   it prints. Merge into `main` only when both are green. Locally, run at least the task's own
+   tests and `make format-check` before committing.
 5. Commit with Conventional Commits, mention the task ID; then `tdd.py done <ID> --commit <SHA>`.
 6. Push, then watch CI: `gh run watch <id> --exit-status`.
 

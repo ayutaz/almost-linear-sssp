@@ -5,7 +5,8 @@
 //
 // Interpretations of points the paper leaves open (marked 【解釈】 at the code):
 //   I-1 (Q-06, Q-43) Power-of-two multiples are exact: multiword integers for integer weights,
-//       exact doublings for doubles. j in {0..H-1} is drawn as eta = log2 H random bits.
+//       (value, exponent) pairs for doubles (exact, unbounded doublings; additions round as
+//       IEEE-754 does; review P4-REVIEW F-3). j in {0..H-1} is drawn as eta = log2 H random bits.
 //   I-2 The paper scales every quotient edge weight by H; here the heap orders unscaled
 //       distances (scaling by H is monotone and exact) and only the radius test forms H d by
 //       eta doublings per settled vertex. Same comparisons, same O(log(t+2)) additions per
@@ -84,18 +85,67 @@ struct Exact<std::uint64_t> {
   using type = WideUint;
   static type of(std::uint64_t w) noexcept { return WideUint(w); }
   static void add(type& x, const type& y) { x.add(y); }
+  /// x 2^k by k doublings (self-additions), exact.
+  static void times_pow2(type& x, unsigned k) {
+    for (unsigned i = 0; i < k; ++i) x.twice();
+  }
   static bool less(const type& a, const type& b) noexcept { return a < b; }
+};
+
+/// A nonnegative real f 2^e held as a double f, zero or in [1/2, 1), and an exponent e (research
+/// note Q-06: power-of-two factors are held as (value, exponent) pairs). A doubling adds 1 to e
+/// and is exact without bound, so H d, T^2 w, (H + j) Delta and 4 Delta + a never leave the
+/// range (review P4-REVIEW F-3). An addition aligns both operands to the larger exponent with
+/// ldexp and renormalises the rounded sum with frexp. It rounds to nearest exactly as one
+/// IEEE-754 addition of the two values would: rounding is scale invariant, and an operand that
+/// ldexp sends into the subnormal range lies more than 2^1021 below the other, i.e. below half an
+/// ulp of the sum, so it is absorbed in both. Hence every sum that a plain double addition
+/// represents comes out the same as before. frexp and ldexp change only the representation of a
+/// value; no decision reads its bits.
+struct PairLength {
+  double frac = 0;
+  std::int64_t exp = 0;
 };
 
 template <>
 struct Exact<double> {
-  using type = double;
-  static type of(double w) noexcept { return w; }
-  static void add(type& x, const type& y) {
-    x = x + y;
-    if (!std::isfinite(x)) throw std::overflow_error("scaled length overflows double");
+  using type = PairLength;
+  static type of(double w) {
+    if (!std::isfinite(w) || w < 0) {
+      throw std::invalid_argument("scaled length: finite nonnegative double required");
+    }
+    if (w == 0) return {};
+    int e = 0;
+    const double f = std::frexp(w, &e);  // exact: w = f 2^e, f in [1/2, 1)
+    return {f, e};
   }
-  static bool less(const type& a, const type& b) noexcept { return a < b; }
+  static void add(type& x, const type& y) {
+    if (y.frac == 0) return;
+    if (x.frac == 0) {
+      x = y;
+      return;
+    }
+    const std::int64_t e = std::max(x.exp, y.exp);
+    // A difference beyond every double's exponent span gives 0 in ldexp (absorbed, see above).
+    const auto shift = [e](std::int64_t ex) {
+      return static_cast<int>(std::max<std::int64_t>(ex - e, kMinShift));
+    };
+    const double s = std::ldexp(x.frac, shift(x.exp)) + std::ldexp(y.frac, shift(y.exp));
+    int k = 0;
+    const double f = std::frexp(s, &k);  // s in [1/2, 2): exact renormalisation
+    x = {f, e + k};
+  }
+  static void times_pow2(type& x, unsigned k) noexcept {
+    if (x.frac != 0) x.exp += k;
+  }
+  static bool less(const type& a, const type& b) noexcept {
+    if (a.frac == 0 || b.frac == 0) return a.frac == 0 && b.frac != 0;
+    if (a.exp != b.exp) return a.exp < b.exp;
+    return a.frac < b.frac;
+  }
+
+ private:
+  static constexpr std::int64_t kMinShift = -2200;  // below the span 2^-1074 .. 2^1024
 };
 
 /// Counted arithmetic on scaled lengths: doublings and additions count as additions, tests as
@@ -107,13 +157,11 @@ class Arith {
 
   explicit Arith(OpCounters* ops = nullptr) noexcept : ops_(ops) {}
 
-  [[nodiscard]] X of(W w) const noexcept { return Exact<W>::of(w); }
-  /// x 2^k by k doublings (Sec 2: "multiplication of a real by 2^j takes j doublings").
+  [[nodiscard]] X of(W w) const { return Exact<W>::of(w); }
+  /// x 2^k by k doublings (Sec 2: "multiplication of a real by 2^j takes j doublings"); counted
+  /// as k additions in both representations.
   [[nodiscard]] X scaled(X x, unsigned k) const {
-    for (unsigned i = 0; i < k; ++i) {
-      const X y = x;
-      Exact<W>::add(x, y);
-    }
+    Exact<W>::times_pow2(x, k);
     count_add(k);
     return x;
   }

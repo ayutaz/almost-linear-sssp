@@ -36,7 +36,7 @@ Dijkstra 系ベースラインを比較するときの計測手順を定める�
 | `dijkstra-radix` | radix ヒープ Dijkstra | `baseline` | **`uint64` のみ** |
 | `paper-faithful` | Mode A の入口(Alg 8)。外側の閾値 N > L_N^64 は実用規模で成り立たないため、基底ケース(l.5)を走査型 Dijkstra(Lemma 3.2)で解く。fallback として記録される | `paper-faithful` | `uint64`, `double` |
 | `paper-faithful-d1` | 同上。基底ケースを二分ヒープ Dijkstra で解く(逸脱 D-1、ADR 0008) | `paper-faithful` | `uint64`, `double` |
-| `paper` | 論文アルゴリズムの外側の構成(Alg 8 l.8-15)。予約名で未実装 | `paper-faithful` | `uint64`, `double` |
+| `paper` | 論文アルゴリズムの外側の構成(Alg 8 l.8-15)。予約名で、ランナーにはまだ登録していない。外側の構成は `src/paper/outer/` にあるが、N < 2^64 のどの N でも Mode A はそこに到達しない | `paper-faithful` | `uint64`, `double` |
 | `paper-experimental` | 論文の枠組みで部品・パラメータを試験的に変えたもの | `paper-experimental` | `uint64`, `double` |
 | `paper-optimized` | 実用速度を狙った最適化版。予約名で未実装 | `practical-optimized` | `uint64`, `double` |
 | `practical-local` | Mode C の局所 SSSP(`practical::local_sssp`)。論文を参考にした(paper-inspired)実装。下記 | `practical-optimized` | **`uint64` のみ** |

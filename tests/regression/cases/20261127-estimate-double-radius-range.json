@@ -1,0 +1,31 @@
+{
+  "id": "20261127-estimate-double-radius-range",
+  "summary": "Sec 6.2 Estimate on double weights threw std::overflow_error('scaled length overflows double') although every sample distance is a double: the power-of-two multiples formed only for comparisons (T^2 w, H d, (H + j) Delta, Z = 4 Delta + a) were doubled in double and left the range. These are auxiliary quantities; the overflow rule allows the exception only for a tentative path length d + w reaching the sentinel, and Q-06 decides that power-of-two factors are held as (value, exponent) pairs. Review P4-REVIEW F-3 (t = 70, weights 1e300 (1 + U 2^-52), U from xorshift64 seeded with 12345, WordRng(7)). Minimised to t = 2 with one edge of 1e300: the top-scale threshold (H + j) 2^7 1e300 >= 2^32 1e300 > DBL_MAX.",
+  "algorithm": {
+    "name": "sssp::paper::pivots::estimate (fails in the radius threshold of the pruned center search)",
+    "version": "git 8b88fa6 (library version 0.1.0)",
+    "params": {
+      "variant": "Mode A (EstimateParams{}, H = least power of two >= (16t)^5)",
+      "thresholds": {"t": 2, "tau": 3, "ell": 7, "eta": 25}
+    }
+  },
+  "weight_type": "double",
+  "graph": {
+    "n": 2,
+    "edges": [[0, 1, "1.0000000000000001e+300"]]
+  },
+  "source": null,
+  "demands": [[0, 1]],
+  "found_by": {
+    "test": "P4-REVIEW harness E9 (edge_probe), review docs/reviews/P4-REVIEW-owner-model.md F-3",
+    "generator": "complete graph, weight 1e300 * (1 + (x >> 12) 2^-52), x = xorshift64 (13, 7, 17)",
+    "seed": 12345,
+    "params": {"t": 70, "word_rng_seed": 7}
+  },
+  "minimised": true,
+  "failure": {"kind": "exception", "message": "scaled length overflows double"},
+  "expected_dist": ["0", "1.0000000000000001e+300"],
+  "tolerance": null,
+  "fixed_by": "fix(paper): Estimate holds double power-of-two multiples as (value, exponent) pairs [P3-ESTIMATE-RADIUS-DOUBLE]",
+  "expected": "no exception; Z >= d_S for the demand (check_estimate); at every scale both vertices take the first center (radius 2^i a (1 + j/H) >= a = d); radius decisions equal the exact dyadic decision (big integers)"
+}
