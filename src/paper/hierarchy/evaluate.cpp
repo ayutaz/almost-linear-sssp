@@ -615,6 +615,23 @@ class Evaluator {
 
   // ------------------------------------------------------------ opening, retirement
 
+  /// Sec 4.3 l.794-797: the second origin rule applies iff D0 + S(x) >= b, with [a, b) the
+  /// parent's NOMINAL slot, b = a + nu(parent). [Deviation D-23] Either side may be saturated:
+  ///   * expiry saturated, b finite: the true D0 + S(x) is beyond the range, so >= b;
+  ///   * expiry finite, b saturated: the true b is beyond the range, so > D0 + S(x);
+  ///   * both saturated (P4-REVIEW-hierarchy F-4): the two infinities do not decide the order.
+  ///     Since D0 >= a (D0 lies in the parent's slot), D0 + S(x) >= a + nu(parent) holds iff
+  ///     S(x) >= nu(parent) or D0 - a >= nu(parent) - S(x); every term fits W (a saturated
+  ///     mass counts as >= nu(parent)), so the choice is exact for integer W. For double the two
+  ///     subtractions are rounded (as D-19's).
+  [[nodiscard]] bool second_origin_rule(NodeId x, W d0, W expiry, W a, W b) const {
+    if (expiry != inf() || b != inf()) return !less(expiry, b);
+    const W s = nh_.mass[x];
+    const W nu_parent = nh_.unit[f_.nodes[x].parent];
+    if (s == inf() || !less(s, nu_parent)) return true;
+    return !less(sub(d0, a), sub(nu_parent, s));
+  }
+
   /// Opens internal node x at its least key D0 (Sec 4.3 l.790-797). `root`: origin D0;
   /// otherwise the two-case rule with [a, b) the parent's NOMINAL slot (Q-28): D0 if
   /// D0 + S(x) < b, else the largest b - j nu(x) <= D0, by successive subtractions.
@@ -623,9 +640,7 @@ class Evaluator {
     const W s = nh_.mass[x];
     const W expiry = sadd(d0, s);  // [D-23] +infinity if D0 + S(x) does not fit
     W origin = d0;
-    // [D-23] With a saturated expiry the true D0 + S(x) exceeds every finite b, as +infinity
-    // does, so the choice of the rule is the paper's.
-    if (!root && !less(expiry, b)) {
+    if (!root && second_origin_rule(x, d0, expiry, a, b)) {
       bump("eval_origin_second_rule");
       // Sec 4.3 l.798-800: the origin lies inside the parent's slot, so no subtraction may go
       // below a (t - nu >= a, i.e. t >= a + nu).

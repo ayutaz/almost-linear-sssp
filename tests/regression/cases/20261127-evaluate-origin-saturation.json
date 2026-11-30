@@ -1,0 +1,36 @@
+{
+  "id": "20261127-evaluate-origin-saturation",
+  "summary": "Evaluate (Sec 4.3 l.794-797, origin rule under D-23) threw std::logic_error('origin rule left the parent's slot (Def 4.1 violated)') on a valid 3-state uint64 hierarchy: C = {1, 2} (h = 5 * 2^57, link (1, 2) of 5 * 2^57, S(C) = 5 * 2^58) under the root R = {0, C} (h = 2^64 - 2^59, link (0, 1) of 1), offers 0 at state 0 and 2^64 - 2^59 at state 1. Both the expiry D0 + S(C) and the parent's slot end b = 2 (2^64 - 2^59) saturate; comparing the two saturated values took the second rule although the exact sums choose the first (origin D0). Every distance is at most 1 + 5 * 2^57. Hierarchy built by hand (no physical-graph producer); the physical graph is the edges below. Expected values are derived by hand from Sec 4.1 / 4.3.",
+  "algorithm": {
+    "name": "sssp::paper::evaluate",
+    "version": "git 144d9cb (library version 0.1.0)",
+    "params": {
+      "variant": "Mode A (no parameters)",
+      "thresholds": {}
+    }
+  },
+  "weight_type": "uint64",
+  "graph": {
+    "n": 3,
+    "edges": [
+      [0, 1, "1"],
+      [1, 2, "720575940379279360"]
+    ]
+  },
+  "source": 0,
+  "found_by": {
+    "test": "P4-REVIEW hierarchy review program (hier_fuzz 100000 1 u64-tall), docs/reviews/P4-REVIEW-hierarchy.md F-4",
+    "generator": "hier_fuzz u64-tall",
+    "seed": 17863,
+    "params": {"other_seeds": [36023, 50471, 68715, 83047, 88991]}
+  },
+  "minimised": true,
+  "failure": {
+    "kind": "exception",
+    "message": "evaluate: origin rule left the parent's slot (Def 4.1 violated)"
+  },
+  "expected_dist": ["0", "1", "720575940379279361"],
+  "expected": "no exception; C opens at D0 = 2^64 - 2^59 with origin D0 (first rule, exact D0 + S(C) < b); emitted values {0, 2^64 - 2^59, unreached} for the offers given",
+  "tolerance": null,
+  "fixed_by": null
+}
