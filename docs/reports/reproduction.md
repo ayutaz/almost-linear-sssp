@@ -476,7 +476,7 @@ here"). None of it is a result of this report; only the state is listed.
 | P3-EVAL-ORIGIN-SATURATION | `wip/p3-eval-origin-saturation` | Fix committed; evidence at GREEN (REFACTOR and done missing); CI dispatched |
 | P3-CALENDAR-SCALE-OVERFLOW | `wip/p3-calendar-scale-overflow` | Fix and tests committed as WIP; evidence has RED events and no GREEN; CI dispatched |
 | P3-EVAL-DOUBLE-ROUNDING | `wip/handoff` (drafts only) | Not started (TODO) |
-| P4-COVERAGE | `wip/p4-coverage` | Coverage workflow (dispatch only) committed; no TDD evidence (TODO) |
+| P4-COVERAGE | `wip/coverage-main` | Coverage workflow (dispatch only) committed; no TDD evidence (TODO) |
 
 ## 8. How to reproduce
 

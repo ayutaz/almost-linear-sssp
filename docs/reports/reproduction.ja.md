@@ -472,7 +472,7 @@ P6-BENCH-STANDARD(当てはめは P6-SCALING)を待っています。`not applic
 | P3-EVAL-ORIGIN-SATURATION | `wip/p3-eval-origin-saturation` | 修正はコミット済み。証跡は GREEN まで(REFACTOR と done が無い)。CI を起動済み |
 | P3-CALENDAR-SCALE-OVERFLOW | `wip/p3-calendar-scale-overflow` | 修正とテストを WIP としてコミット済み。証跡には RED があり、GREEN が無い。CI を起動済み |
 | P3-EVAL-DOUBLE-ROUNDING | `wip/handoff`(下書きのみ) | 未着手(TODO) |
-| P4-COVERAGE | `wip/p4-coverage` | 網羅率の workflow(手動起動のみ)をコミット済み。TDD の証跡は無い(TODO) |
+| P4-COVERAGE | `wip/coverage-main` | 網羅率の workflow(手動起動のみ)をコミット済み。TDD の証跡は無い(TODO) |
 
 ## 8. 再現の手順
 

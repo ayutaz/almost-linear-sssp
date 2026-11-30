@@ -450,7 +450,7 @@ P6-BENCH-STANDARD(拟合等待 P6-SCALING)。`not applicable` 表示不适用。
 | P3-EVAL-ORIGIN-SATURATION | `wip/p3-eval-origin-saturation` | 修复已提交；证据到 GREEN 为止(缺少 REFACTOR 和 done)；已触发 CI |
 | P3-CALENDAR-SCALE-OVERFLOW | `wip/p3-calendar-scale-overflow` | 修复和测试以 WIP 提交；证据中有 RED 事件，没有 GREEN；已触发 CI |
 | P3-EVAL-DOUBLE-ROUNDING | `wip/handoff`(仅草稿) | 尚未开始(TODO) |
-| P4-COVERAGE | `wip/p4-coverage` | 已提交覆盖率 workflow(仅手动触发)；没有 TDD 证据(TODO) |
+| P4-COVERAGE | `wip/coverage-main` | 已提交覆盖率 workflow(仅手动触发)；没有 TDD 证据(TODO) |
 
 ## 8. 复现步骤
 

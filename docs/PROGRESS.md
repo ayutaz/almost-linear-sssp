@@ -32,7 +32,7 @@ machine. Check out a branch with `git fetch <url> wip/<name> && git switch -c <n
 | P3-EVAL-DOUBLE-ROUNDING | drafts on `wip/handoff` (`handoff/drafts/`) | TODO, not started; plan: root distances as [lo, hi] intervals rounded outward (TwoSum, `nextafter`) so a gap is an upper bound | `tdd.py start`, move the test drafts into `tests/` |
 | P3-CALENDAR-SCALE-OVERFLOW | `wip/p3-calendar-scale-overflow` b80166f (WIP commit on `main` 8133b84) | fix + tests committed as WIP; evidence has 2 RED, no GREEN; CI green on the WIP commit (ci 46338993765, sanitizer 46338996624, ubuntu), but the GREEN evidence is not recorded yet, so it is not merged | if green: `tdd.py green P3-CALENDAR-SCALE-OVERFLOW -- bash -c 'cmake --build --preset debug -j4 && ctest --preset debug -j4 -R "calendar\|owner\|outer_forced\|D-20\|regression\|PL-\|Alg 7\|2\^52"'`, REFACTOR (`find_atoms` to use `calendar_scale_saturating`), done, merge `main`, offload |
 | P4-PROPERTY-OUTER | merged into `main` (6a54f66, from 0b4d61f) | split CI-verified: longest Lemma 8 item 136.83 s on ubuntu ci (debug), 106 items passed (ci 46338982435, sanitizer 46338986132); REFACTOR/done not re-recorded after the split | mark DONE once the `main` push CI is green |
-| P4-COVERAGE | `wip/p4-coverage` f6d13b1 | coverage workflow (dispatch only) committed, no TDD evidence | start the TDD cycle; decide what the workflow must prove |
+| P4-COVERAGE | `wip/coverage-main` f332e1f | coverage workflow committed (dispatch, and push to `wip/coverage-*`), no TDD evidence | start the TDD cycle; decide what the workflow must prove |
 
 Notes for resuming:
 - Lead helper scripts (integrate, auto-integrate, verify-push) are on `wip/handoff`
