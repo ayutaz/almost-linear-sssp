@@ -70,12 +70,12 @@ Notes for resuming:
 <!-- AUTO:precompact -->
 ## Automatic snapshot (PreCompact)
 
-- Generated: 2026-11-30T10:23:04+09:00
+- Generated: 2026-11-30T12:07:36+09:00
 - trigger: auto
 
 ### Completed tasks
 
-- 120 tasks (last 10: P4-PROPERTY-LEMMAS, P4-RANDOMIZED, P4-SLOW-LABELS, P5-EXP-LOCAL, P5-EXP-NAMEROUTES, P5-EXP-PARAMS, P5-LOCAL-UNIFY, P5-PRACTICAL-LOCAL-BENCH, P5-PRACTICAL-LOCAL, P6-SCALING-TOOL)
+- 123 tasks (last 10: P4-RANDOMIZED, P4-SLOW-LABELS, P5-EXP-LOCAL, P5-EXP-NAMEROUTES, P5-EXP-PARAMS, P5-EXP-THRESHOLDS, P5-LOCAL-UNIFY, P5-PRACTICAL-LOCAL-BENCH, P5-PRACTICAL-LOCAL, P6-SCALING-TOOL)
 
 ### Active tasks
 
@@ -95,7 +95,7 @@ Notes for resuming:
 
 ### Last commit
 
-- fc8db1b docs(tdd): regenerate TDD_LOG for the 134 task files on main (1 second ago)
+- 5b8e86c docs(tasks): close P5-EXP-THRESHOLDS (main 7214201 ci 46338916012, branch sanitizer 46333261653); record three merges and the branch CI of the unmerged tasks (3 minutes ago)
 
 ### PAPER_MAPPING.md excerpt
 
