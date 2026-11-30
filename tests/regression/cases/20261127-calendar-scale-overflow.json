@@ -1,0 +1,68 @@
+{
+  "id": "20261127-calendar-scale-overflow",
+  "summary": "Sec 7.4 owner_distances (Alg 7 l.6, edge scan) throws std::overflow_error('calendars: 2^7 x does not fit the weight type') on a uint64 input inside the D-20 range (max R = 2^53, so 2^10 max R < 2^64): the radial chord 12 - 13 of G' has w' of about 2^57.04, and its 2^7 multiple (Lemma 7.3 l.1723-1724 scaling, D-21) does not fit 64 bits. The chord has w' > R at both ends, so Alg 7 discards every offer over it (l.1821-1823); its scaled length is an auxiliary quantity, which the overflow rule (include/sssp/paper.hpp) forbids to raise. Path 0 - ... - 11 of 11 edges of 2^53, edge 0 - 11 of 11 2^52, edges 0 - 12 and 11 - 13 of weight 1, edge 12 - 13 of 11 2^53; b = 2, exact route names with P = 1 (Definition 6.1). The same shape with K = 10 path edges is accepted, K = 11 and K = 12 throw. The double version (every weight times 2^960, unit edges 2^980) throws the same message because 2^7 w' exceeds DBL_MAX.",
+  "algorithm": {
+    "name": "sssp::paper::owner::owner_distances",
+    "version": "git 8b88fa6 (library version 0.1.0)",
+    "params": {
+      "variant": "Sec 7 pipeline: owner_decomposition(g, 2), projected_interowner_edges, exact route names (P = 1), classify_outer_edges, build_aux_graph, owner_distances (Mode A Alg 4 parameters)",
+      "b": 2
+    }
+  },
+  "weight_type": "uint64",
+  "graph": {
+    "n": 14,
+    "edges": [
+      [0, 1, "9007199254740992"],
+      [1, 2, "9007199254740992"],
+      [2, 3, "9007199254740992"],
+      [3, 4, "9007199254740992"],
+      [4, 5, "9007199254740992"],
+      [5, 6, "9007199254740992"],
+      [6, 7, "9007199254740992"],
+      [7, 8, "9007199254740992"],
+      [8, 9, "9007199254740992"],
+      [9, 10, "9007199254740992"],
+      [10, 11, "9007199254740992"],
+      [0, 11, "49539595901075456"],
+      [0, 12, "1"],
+      [11, 13, "1"],
+      [12, 13, "99079191802150912"]
+    ]
+  },
+  "source": 0,
+  "found_by": {
+    "test": "independent review P4-REVIEW (owner, pivots, primitives, model), harness scaled_edge_overflow, finding F-1 (docs/reviews/P4-REVIEW-owner-model.md); no random search",
+    "generator": null,
+    "seed": null,
+    "params": {
+      "path_edges": 11,
+      "path_weight": "9007199254740992",
+      "b": 2
+    }
+  },
+  "minimised": true,
+  "failure": {
+    "kind": "exception",
+    "message": "calendars: 2^7 x does not fit the weight type"
+  },
+  "expected_dist": [
+    "0",
+    "9007199254740992",
+    "18014398509481984",
+    "27021597764222976",
+    "36028797018963968",
+    "45035996273704960",
+    "54043195528445952",
+    "63050394783186944",
+    "72057594037927936",
+    "67553994410557440",
+    "58546795155816448",
+    "49539595901075456",
+    "1",
+    "49539595901075457"
+  ],
+  "tolerance": null,
+  "fixed_by": "fix(paper): saturate the 2^7-scaled edge lengths of Alg 7 [P3-CALENDAR-SCALE-OVERFLOW]",
+  "expected": "owner_distances returns J = d_{w'}(v, a) on G' for K = 10, 11, 12 (uint64 and the double version), equal to an exact unsigned __int128 Dijkstra on G' and to the baseline Bellman-Ford on G'; expected_dist above is the distance from source 0 in the input graph (premise, exact_sssp.py)"
+}

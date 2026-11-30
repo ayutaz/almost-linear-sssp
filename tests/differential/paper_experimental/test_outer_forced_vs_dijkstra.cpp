@@ -426,12 +426,13 @@ using Wide = unsigned __int128;
 
 /// What a forced run on a std::uint64_t input must do, derived here from the input and from the
 /// stages before Evaluate (each checked by its own tests), never from the run's result:
-///   * kCalendars: an owner distance R of the Sec 5.1 decomposition is >= 2^55, so the top of
-///     the Sec 7.3 grid, 2^9 R, does not fit (D-20); the run throws std::overflow_error
-///     "calendars:". For 2^54 <= R < 2^55 the outcome also depends on the doublings from the
-///     grid origin (measured: one edge of 2^54 runs, a path 2^54, 1 is rejected), so inputs in
-///     that band are refused here (REQUIRE) instead of being predicted. Below 2^54 the
-///     calendars accept the input.
+///   * kCalendars: an owner distance R of the Sec 5.1 decomposition is >= 2^57, so 2^7 R does
+///     not fit (D-20 as revised by P3-CALENDAR-SCALE-OVERFLOW: the Sec 7.3 calendars need
+///     2^7 r, 2^7 R and the upper marker U+ <= 2^8 R; the top grid point 2^9 max R, the scaled
+///     edge lengths, L_Y, horizons and gaps saturate); the run throws std::overflow_error
+///     "calendars:". For 2^56 <= R < 2^57 whether U+ (the least grid point origin 2^j above
+///     2^7 R) fits depends on the grid origin, so inputs in that band are refused here (REQUIRE)
+///     instead of being predicted. Below 2^56 (2^8 R fits) the calendars accept the input.
 ///   * kEvaluate: some copy of a vertex in the outer state graph lies only on state walks of
 ///     length >= 2^64 - 1 (exact 128-bit Dijkstra from the native inward copy of s); Evaluate
 ///     throws "evaluate: state X received only offers beyond the range" for such a copy X.
@@ -447,8 +448,8 @@ struct RangeCase {
   std::vector<std::uint8_t> beyond;  ///< per state of the substituted hierarchy (kEvaluate)
 };
 
-inline constexpr Wide kD20Accepted = Wide{1} << 54;  // R below this: accepted
-inline constexpr Wide kD20Rejected = Wide{1} << 55;  // R at or above this: rejected
+inline constexpr Wide kD20Accepted = Wide{1} << 56;  // R below this: accepted (2^8 R fits)
+inline constexpr Wide kD20Rejected = Wide{1} << 57;  // R at or above this: 2^7 R does not fit
 inline constexpr Wide kSentinel = Wide{WeightTraits<std::uint64_t>::infinity()};
 
 /// `h` is the graph the outer construction sees (connected, positive), `b` the constant
@@ -471,7 +472,7 @@ inline RangeCase predict_range(const CsrGraph<std::uint64_t>& h, Vertex s, std::
     rc.max_owner_distance =
         std::max(rc.max_owner_distance, r == WeightTraits<W>::infinity() ? to::kExactInf : Wide{r});
   }
-  INFO("max owner distance >= 2^54: " << (rc.max_owner_distance >= kD20Accepted));
+  INFO("max owner distance >= 2^56: " << (rc.max_owner_distance >= kD20Accepted));
   REQUIRE((rc.max_owner_distance < kD20Accepted || rc.max_owner_distance >= kD20Rejected));
   if (rc.max_owner_distance >= kD20Rejected) {
     rc.kind = RangeCase::Kind::kCalendars;
@@ -1047,11 +1048,14 @@ TEST_CASE("PL-11 / Q-79: a path of four edges of 2^62 (Sec 5.1 root distances)",
 TEST_CASE("D-20 versus the overflow rule: one edge of 2^55 (minimal)",
           "[differential][paper_experimental][outer][pipeline]") {
   using W = std::uint64_t;
-  // The smallest input found on which D-20 rejects a run that the overflow rule of
+  // The smallest input found on which D-20 rejected a run that the overflow rule of
   // include/sssp/paper.hpp does not allow to throw: two vertices, one edge of 2^55, b = 3 (one
-  // pivot, R = 2^55). d(0, 1) = 2^55 and the largest d[u] + w is 2^56. One edge of 2^53 runs
-  // to the end. Reported against D-20 (adopted), not fixed here.
-  for (const int k : {53, 55}) {
+  // pivot, R = 2^55). d(0, 1) = 2^55 and the largest d[u] + w is 2^56. Fixed by
+  // P3-CALENDAR-SCALE-OVERFLOW (the top grid point 2^9 R saturates; U+ = 2^8 R = 2^63 fits):
+  // both 2^53 and 2^55 now give the exact distances by hand. The remaining limit of the
+  // calendars is 2^7 R (and U+): one edge of 2^57 (2^7 R = 2^64) is still rejected although its
+  // largest d[u] + w is 2^58, so it is counted as a violation of the overflow rule.
+  for (const int k : {53, 55, 57}) {
     INFO("k=" << k);
     const W w = W{1} << k;
     const auto g = CsrGraph<W>::from_edges(2, {{0, 1, w}});
@@ -1064,8 +1068,8 @@ TEST_CASE("D-20 versus the overflow rule: one edge of 2^55 (minimal)",
           s == 0 ? std::vector<to::Exact>{0, Wide{w}} : std::vector<to::Exact>{Wide{w}, 0};
       require_predicted(
           rc, by_hand, [&] { return pe::paper_sssp(g, s, forced(3), 5).dist; }, violations);
-      CHECK(rc.kind == (k == 53 ? RangeCase::Kind::kExact : RangeCase::Kind::kCalendars));
-      CHECK(violations == (k == 53 ? 0U : 1U));
+      CHECK(rc.kind == (k < 57 ? RangeCase::Kind::kExact : RangeCase::Kind::kCalendars));
+      CHECK(violations == (k < 57 ? 0U : 1U));
     }
   }
 }

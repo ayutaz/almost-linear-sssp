@@ -117,6 +117,13 @@ W calendar_scale(W x) {
 }
 
 template <class W>
+W calendar_scale_saturating(W x) {
+  // [D-?] Seven saturating doublings (saturating.hpp): the exact 2^7 x, or infinity() if it does
+  // not fit W. Comparisons x' <= y' with a finite scaled y' stay exact.
+  return sat::mul_pow2(x, kCalendarScaleLog2);
+}
+
+template <class W>
 Calendars<W> build_calendars(const AuxGraph<W>& aux, Diagnostics* diag) {
   require_aux(aux);
   const std::size_t na = aux.num_vertices();
@@ -205,13 +212,15 @@ Calendars<W> build_calendars(const AuxGraph<W>& aux, Diagnostics* diag) {
     }
     gp.grid_root = root;
     gp.origin = aux.radius[root];
+    // [D-?] The top 2^9 max R and the grid points are saturating doublings: a point that does
+    // not fit W is infinity() and is the last one (its true value is >= 2^64 > every finite
+    // scaled length, so it is past the top as well). Every comparison with it stays exact; only
+    // the upper markers U+ (marker values, below) must fit.
     const W top = sat::mul_pow2(max_R, kCalendarScaleLog2 + kGridOctavesAbove);
-    if (!is_finite(top)) throw std::overflow_error("calendars: 2^9 max R does not fit");
     W g = gp.origin;
     gp.grid.push_back(g);
     while (g < top) {
       g = sat::add(g, g);
-      if (!is_finite(g)) throw std::overflow_error("calendars: a grid point does not fit");
       gp.grid.push_back(g);
     }
   }
@@ -260,6 +269,10 @@ Calendars<W> build_calendars(const AuxGraph<W>& aux, Diagnostics* diag) {
       } else {
         ulo = mid + 1;
       }
+    }
+    // U+ <= 2^8 R_v is a marker value (the end of a calendar), so it must fit W (D-20).
+    if (!is_finite(grid[ulo])) {
+      throw std::overflow_error("calendars: the upper marker U+ (<= 2^8 R) does not fit");
     }
     cal.radius_index[v] = i;
     cal.width_index[v] = i - kWidthOffset;
@@ -926,6 +939,7 @@ std::vector<std::string> check_atoms(const AuxGraph<W>& aux, const Calendars<W>&
 
 #define SSSP_CALENDARS_INSTANTIATE(W)                                                            \
   template W calendar_scale<W>(W);                                                               \
+  template W calendar_scale_saturating<W>(W);                                                    \
   template Calendars<W> build_calendars<W>(const AuxGraph<W>&, Diagnostics*);                    \
   template Atoms<W> find_atoms<W>(const AuxGraph<W>&, const Calendars<W>&, Diagnostics*);        \
   template std::vector<std::string> check_calendars<W>(const AuxGraph<W>&, const Calendars<W>&); \
