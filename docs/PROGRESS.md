@@ -26,12 +26,12 @@ machine. Check out a branch with `git fetch <url> wip/<name> && git switch -c <n
 
 | Task | Branch | State | First step |
 |---|---|---|---|
-| P5-EXP-THRESHOLDS | merged into `main` (7214201) | done; branch CI green (ci 46333257986, sanitizer 46333261653); D-7 values and the Mode B threshold row are in PAPER_MAPPING | mark DONE once the `main` push CI is green |
-| P3-EVAL-RANGE-COPIES | merged into `main` (e031252, from a2e8cb0) | done; branch CI green (ci 46338920667, sanitizer 46338923524) | mark DONE once the `main` push CI of 6a54f66 is green |
+| P5-EXP-THRESHOLDS | merged into `main` (7214201) | done; branch CI green (ci 46333257986, sanitizer 46333261653); D-7 values and the Mode B threshold row are in PAPER_MAPPING | DONE (main 6a54f66: ci 46344555806, sanitizer 46344555763 green) |
+| P3-EVAL-RANGE-COPIES | merged into `main` (e031252, from a2e8cb0) | done; branch CI green (ci 46338920667, sanitizer 46338923524) | DONE (main 6a54f66: ci 46344555806, sanitizer 46344555763 green) |
 | P3-EVAL-ORIGIN-SATURATION | `wip/p3-eval-origin-saturation` 382fe33 (its RANGE-COPIES commits are already on `main`) | fix committed, evidence at GREEN (REFACTOR and done missing); CI green on the branch (ci 46338930751, sanitizer 46338933400, ubuntu); not merged because REFACTOR/done are missing | merge `main`, check `test_evaluate_invariants_property.cpp`, `tdd.py refactor`, `tdd.py done --commit <sha>`, offload |
 | P3-EVAL-DOUBLE-ROUNDING | drafts on `wip/handoff` (`handoff/drafts/`) | TODO, not started; plan: root distances as [lo, hi] intervals rounded outward (TwoSum, `nextafter`) so a gap is an upper bound | `tdd.py start`, move the test drafts into `tests/` |
 | P3-CALENDAR-SCALE-OVERFLOW | `wip/p3-calendar-scale-overflow` b80166f (WIP commit on `main` 8133b84) | fix + tests committed as WIP; evidence has 2 RED, no GREEN; CI green on the WIP commit (ci 46338993765, sanitizer 46338996624, ubuntu), but the GREEN evidence is not recorded yet, so it is not merged | if green: `tdd.py green P3-CALENDAR-SCALE-OVERFLOW -- bash -c 'cmake --build --preset debug -j4 && ctest --preset debug -j4 -R "calendar\|owner\|outer_forced\|D-20\|regression\|PL-\|Alg 7\|2\^52"'`, REFACTOR (`find_atoms` to use `calendar_scale_saturating`), done, merge `main`, offload |
-| P4-PROPERTY-OUTER | merged into `main` (6a54f66, from 0b4d61f) | split CI-verified: longest Lemma 8 item 136.83 s on ubuntu ci (debug), 106 items passed (ci 46338982435, sanitizer 46338986132); REFACTOR/done not re-recorded after the split | mark DONE once the `main` push CI is green |
+| P4-PROPERTY-OUTER | merged into `main` (6a54f66, from 0b4d61f) | split CI-verified: longest Lemma 8 item 136.83 s on ubuntu ci (debug), 106 items passed (ci 46338982435, sanitizer 46338986132); REFACTOR/done not re-recorded after the split | DONE (main 6a54f66: ci 46344555806, sanitizer 46344555763 green) |
 | P4-COVERAGE | `wip/coverage-main` f332e1f | coverage workflow committed (dispatch, and push to `wip/coverage-*`), no TDD evidence | start the TDD cycle; decide what the workflow must prove |
 
 Notes for resuming:
