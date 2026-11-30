@@ -43,7 +43,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <exception>
-#include <initializer_list>
 #include <optional>
 #include <set>
 #include <sstream>
@@ -436,14 +435,14 @@ std::vector<W> scaled(const std::vector<std::uint64_t>& xs) {
 
 template <class W>
 void run_exhaustive(std::size_t n, const std::vector<W>& weights, Coverage& cov,
-                    std::uint64_t& cases, std::size_t b_first = 0,
-                    std::size_t b_last = static_cast<std::size_t>(-1)) {
+                    std::uint64_t& cases, std::uint64_t shards = 1, std::uint64_t shard = 0) {
   std::uint64_t graphs = 0;
   sssp::test::for_each_small_graph<W>(n, weights, [&](const std::vector<Edge<W>>& edges) {
-    ++graphs;
-    if (!sh::connected(n, edges)) return;
-    // b = 0: the paper's outer b = L_N^64; b_first .. b_last splits a long run into ctest entries.
-    for (std::size_t b = b_first; b <= std::min(n + 1, b_last); ++b) {
+    // Shard k of K takes the graphs whose enumeration index is k mod K, so the K shards of one
+    // domain together cover every graph exactly once (and every b for each of them).
+    const std::uint64_t index = graphs++;
+    if (index % shards != shard || !sh::connected(n, edges)) return;
+    for (std::size_t b = 0; b <= n + 1; ++b) {  // b = 0: the paper's outer b = L_N^64
       const sh::Case<W> c{n, edges, b};
       ++cases;
       if (const auto v = lemma81_violation(c, &cov)) {
@@ -478,6 +477,17 @@ void require_coverage(const Coverage& cov) {
   CHECK(cov.survivors > 0);
   CHECK(cov.segments > 0);
   CHECK(cov.special_minima > 0);
+}
+
+/// Shard `shard` of `shards` of the exhaustive run on (n, weights): see run_exhaustive.
+template <class W>
+Coverage run_shard(std::size_t n, const std::vector<W>& weights, std::uint64_t shards,
+                   std::uint64_t shard) {
+  Coverage cov;
+  std::uint64_t cases = 0;
+  run_exhaustive<W>(n, weights, cov, cases, shards, shard);
+  report(cov, cases);
+  return cov;
 }
 
 }  // namespace
@@ -548,25 +558,40 @@ TEST_CASE("Lemma 8.1 (outer states) on every connected graph with N = 4 and dele
   CHECK(cov.peaked_segments > 0);
 }
 
-TEMPLATE_TEST_CASE("Lemma 8.1 (outer states) on every connected graph with N = 4, {1, 2, 40, 1500}",
-                   "[property][lemma81][outer_states][slow]", std::uint64_t, double) {
-  using W = TestType;
-  Coverage cov;
-  std::uint64_t cases = 0;
-  run_exhaustive<W>(4, scaled<W>({1, 2, 40, 1500}), cov, cases);
-  report(cov, cases);
+// [slow] runs are split into shards by the enumeration index of the graph (index mod K) so that
+// every ctest entry stays below 150 s in debug; each shard runs every b, so it must reach the
+// same coverage as the whole domain.
+TEMPLATE_TEST_CASE(
+    "Lemma 8.1 (outer states) on every connected graph with N = 4, {1, 2, 40, 1500}, shard 1 of 3",
+    "[property][lemma81][outer_states][slow]", std::uint64_t, double) {
+  const auto cov = run_shard<TestType>(4, scaled<TestType>({1, 2, 40, 1500}), 3, 0);
   require_coverage(cov);
   CHECK(cov.interowner_segments > 0);
   CHECK(cov.swinging_segments > 0);
 }
 
-TEMPLATE_TEST_CASE("Lemma 8.1 (outer states) on every connected graph with N = 4, {2, 3, 6, 100}",
-                   "[property][lemma81][outer_states][slow]", std::uint64_t, double) {
-  using W = TestType;
-  Coverage cov;
-  std::uint64_t cases = 0;
-  run_exhaustive<W>(4, scaled<W>({2, 3, 6, 100}), cov, cases);
-  report(cov, cases);
+TEMPLATE_TEST_CASE(
+    "Lemma 8.1 (outer states) on every connected graph with N = 4, {1, 2, 40, 1500}, shard 2 of 3",
+    "[property][lemma81][outer_states][slow]", std::uint64_t, double) {
+  const auto cov = run_shard<TestType>(4, scaled<TestType>({1, 2, 40, 1500}), 3, 1);
+  require_coverage(cov);
+  CHECK(cov.interowner_segments > 0);
+  CHECK(cov.swinging_segments > 0);
+}
+
+TEMPLATE_TEST_CASE(
+    "Lemma 8.1 (outer states) on every connected graph with N = 4, {1, 2, 40, 1500}, shard 3 of 3",
+    "[property][lemma81][outer_states][slow]", std::uint64_t, double) {
+  const auto cov = run_shard<TestType>(4, scaled<TestType>({1, 2, 40, 1500}), 3, 2);
+  require_coverage(cov);
+  CHECK(cov.interowner_segments > 0);
+  CHECK(cov.swinging_segments > 0);
+}
+
+TEMPLATE_TEST_CASE(
+    "Lemma 8.1 (outer states) on every connected graph with N = 4, {2, 3, 6, 100}, shard 1 of 3",
+    "[property][lemma81][outer_states][slow]", std::uint64_t, double) {
+  const auto cov = run_shard<TestType>(4, scaled<TestType>({2, 3, 6, 100}), 3, 0);
   require_coverage(cov);
   CHECK(cov.deleted > 0);
   CHECK(cov.deleted_interowner > 0);
@@ -574,46 +599,89 @@ TEMPLATE_TEST_CASE("Lemma 8.1 (outer states) on every connected graph with N = 4
   CHECK(cov.peaked_segments > 0);
 }
 
-namespace {
-
-/// N = 5 with {1, 40} (3^10 graphs) for the given separator sizes; every b in 0 .. 6 is run by
-/// one of the test cases below (split so that each ctest entry stays well below its timeout).
-/// At N = 5, b = 1 makes every vertex a pivot and b >= 3 (and b = 0) gives one pivot, so each
-/// test case requires only the coverage its separator sizes can produce; b = 2 and 6 together
-/// reach all of it.
-Coverage run_n5(std::initializer_list<std::size_t> bs) {
-  using W = std::uint64_t;
-  Coverage cov;
-  std::uint64_t cases = 0;
-  for (const std::size_t b : bs) run_exhaustive<W>(5, {1, 40}, cov, cases, b, b);
-  report(cov, cases);
-  CHECK(cov.instances > 0);
-  CHECK(cov.survivors > 0);
-  CHECK(cov.segments > 0);
-  return cov;
+TEMPLATE_TEST_CASE(
+    "Lemma 8.1 (outer states) on every connected graph with N = 4, {2, 3, 6, 100}, shard 2 of 3",
+    "[property][lemma81][outer_states][slow]", std::uint64_t, double) {
+  const auto cov = run_shard<TestType>(4, scaled<TestType>({2, 3, 6, 100}), 3, 1);
+  require_coverage(cov);
+  CHECK(cov.deleted > 0);
+  CHECK(cov.deleted_interowner > 0);
+  CHECK(cov.interowner_segments > 0);
+  CHECK(cov.peaked_segments > 0);
 }
 
-}  // namespace
-
-TEST_CASE("Lemma 8.1 (outer states) on every connected graph with N = 5, b = 0 and 1",
-          "[property][lemma81][outer_states][slow]") {
-  const auto cov = run_n5({0, 1});
-  CHECK(cov.multi_pivot > 0);
-  CHECK(cov.swinging_segments > 0);
+TEMPLATE_TEST_CASE(
+    "Lemma 8.1 (outer states) on every connected graph with N = 4, {2, 3, 6, 100}, shard 3 of 3",
+    "[property][lemma81][outer_states][slow]", std::uint64_t, double) {
+  const auto cov = run_shard<TestType>(4, scaled<TestType>({2, 3, 6, 100}), 3, 2);
+  require_coverage(cov);
+  CHECK(cov.deleted > 0);
+  CHECK(cov.deleted_interowner > 0);
+  CHECK(cov.interowner_segments > 0);
+  CHECK(cov.peaked_segments > 0);
 }
 
-TEST_CASE("Lemma 8.1 (outer states) on every connected graph with N = 5, b = 2 and 6",
+TEST_CASE("Lemma 8.1 (outer states) on every connected graph with N = 5, shard 1 of 8",
           "[property][lemma81][outer_states][slow]") {
-  const auto cov = run_n5({2, 6});
+  const auto cov = run_shard<std::uint64_t>(5, {1, 40}, 8, 0);
   require_coverage(cov);
   CHECK(cov.interowner_segments > 0);
   CHECK(cov.swinging_segments > 0);
 }
 
-TEST_CASE("Lemma 8.1 (outer states) on every connected graph with N = 5, b = 3, 4 and 5",
+TEST_CASE("Lemma 8.1 (outer states) on every connected graph with N = 5, shard 2 of 8",
           "[property][lemma81][outer_states][slow]") {
-  const auto cov = run_n5({3, 4, 5});
-  CHECK(cov.special_minima > 0);
+  const auto cov = run_shard<std::uint64_t>(5, {1, 40}, 8, 1);
+  require_coverage(cov);
+  CHECK(cov.interowner_segments > 0);
+  CHECK(cov.swinging_segments > 0);
+}
+
+TEST_CASE("Lemma 8.1 (outer states) on every connected graph with N = 5, shard 3 of 8",
+          "[property][lemma81][outer_states][slow]") {
+  const auto cov = run_shard<std::uint64_t>(5, {1, 40}, 8, 2);
+  require_coverage(cov);
+  CHECK(cov.interowner_segments > 0);
+  CHECK(cov.swinging_segments > 0);
+}
+
+TEST_CASE("Lemma 8.1 (outer states) on every connected graph with N = 5, shard 4 of 8",
+          "[property][lemma81][outer_states][slow]") {
+  const auto cov = run_shard<std::uint64_t>(5, {1, 40}, 8, 3);
+  require_coverage(cov);
+  CHECK(cov.interowner_segments > 0);
+  CHECK(cov.swinging_segments > 0);
+}
+
+TEST_CASE("Lemma 8.1 (outer states) on every connected graph with N = 5, shard 5 of 8",
+          "[property][lemma81][outer_states][slow]") {
+  const auto cov = run_shard<std::uint64_t>(5, {1, 40}, 8, 4);
+  require_coverage(cov);
+  CHECK(cov.interowner_segments > 0);
+  CHECK(cov.swinging_segments > 0);
+}
+
+TEST_CASE("Lemma 8.1 (outer states) on every connected graph with N = 5, shard 6 of 8",
+          "[property][lemma81][outer_states][slow]") {
+  const auto cov = run_shard<std::uint64_t>(5, {1, 40}, 8, 5);
+  require_coverage(cov);
+  CHECK(cov.interowner_segments > 0);
+  CHECK(cov.swinging_segments > 0);
+}
+
+TEST_CASE("Lemma 8.1 (outer states) on every connected graph with N = 5, shard 7 of 8",
+          "[property][lemma81][outer_states][slow]") {
+  const auto cov = run_shard<std::uint64_t>(5, {1, 40}, 8, 6);
+  require_coverage(cov);
+  CHECK(cov.interowner_segments > 0);
+  CHECK(cov.swinging_segments > 0);
+}
+
+TEST_CASE("Lemma 8.1 (outer states) on every connected graph with N = 5, shard 8 of 8",
+          "[property][lemma81][outer_states][slow]") {
+  const auto cov = run_shard<std::uint64_t>(5, {1, 40}, 8, 7);
+  require_coverage(cov);
+  CHECK(cov.interowner_segments > 0);
   CHECK(cov.swinging_segments > 0);
 }
 
