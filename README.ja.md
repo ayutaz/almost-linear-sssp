@@ -7,7 +7,8 @@ Iman Gholami と MohammadTaghi Hajiaghayi の論文 **「Linear Single-Source Sh
 
 論文のアルゴリズムを C++20 で実装し、すべての結果を独立した参照実装で確かめます。そのうえで、よく調整した Dijkstra 法と比べて性能を測る予定です。著者とは関係のない、独立したプロジェクトです。
 
-> **状態: 作業の初期段階です。** グラフのライブラリ、Dijkstra 系のベースライン、検証の道具はできています。論文そのものの構成要素は実装中です。
+> **状態: 実装は完了、検証は進行中、計測はまだです。**
+> 論文の構成要素(Sec 2〜8)は、外側の構成も含めて、すべて論文に忠実なモードで実装しました。多くの構成要素は独立した差分テストを通っています。一部にはまだ既知の誤りがあり、修正中です。
 > **まだ何も計測していません。** そのため、この README には性能の数値を一切載せていません。
 
 ## 目次
@@ -28,18 +29,24 @@ Iman Gholami と MohammadTaghi Hajiaghayi の論文 **「Linear Single-Source Sh
 
 ## 現状
 
+2026-11-30 時点の `main` の状態です。
+
 | 項目 | 状態 |
 |---|---|
 | グラフのライブラリ: CSR、隣接リスト、辺リスト。辺リスト形式と DIMACS `.gr` の入出力 | 完了 |
 | 再現可能なグラフ生成器と、コマンドラインツール `sssp_gen` | 完了 |
 | ベースライン: Bellman–Ford。二分ヒープ、4-ary ヒープ、Fibonacci ヒープ、radix ヒープの Dijkstra | 完了 |
 | 検証: 最短路木の検証器、厳密な有理数の参照実装、演算回数を数える `Counted<W>` | 完了 |
-| 論文の構成要素、Sec 2〜5(基本部品、階層の評価、局所階層) | 実装中 |
-| 論文の構成要素、Sec 6〜8(ピボットの標本抽出、owner 座標、外側の階層) | 予定 |
-| 差分テストの仕組みとベンチマークのランナー | 実装中 |
+| 差分テストの仕組み、ベンチマークのランナー(`sssp_bench_runner`、`sssp_bench`)、スケーリングの当てはめの道具 | 完了 |
+| モード A(論文に忠実)、Sec 2〜8。外側の構成(Algorithm 8 l.8–17)を含む | 実装済み |
+| モード A の構成要素の検証 | 進行中: 多くの行は VERIFIED。既知の誤りのため GREEN にとどめている行がある([アルゴリズム](#アルゴリズム)を参照) |
+| モード A の構成要素の、独立した正しさのレビュー | [docs/reviews/](docs/reviews/) に 4 本の報告。見つかった誤りは修正中 |
+| モード B(論文の実験版): 閾値を設定で変えられる | 進行中: 入口は `main` にあり、小さな入力で外側の構成を強制的に動かせる。調整した閾値の組と、モード B の差分テスト一式は、まだ `main` に無い |
+| モード C(実用最適化) | 最初の版: `practical-local`([アルゴリズム](#アルゴリズム)を参照) |
+| CI(GitHub Actions の `ci` と `sanitizer`。shard に分けて実行) | `main` のコミット `b9a3f76` で GREEN |
 | ベンチマークの結果 | **未計測** |
 
-作業項目の一覧は [docs/TASKS.md](docs/TASKS.md)、現在の要約は [docs/PROGRESS.md](docs/PROGRESS.md) にあります。
+作業項目の一覧は [docs/TASKS.md](docs/TASKS.md)、現在の要約は [docs/PROGRESS.md](docs/PROGRESS.md) にあります。論文の項目ごとの状態は [docs/PAPER_MAPPING.ja.md](docs/PAPER_MAPPING.ja.md) にあります。
 
 ## 論文の要旨
 
@@ -49,17 +56,17 @@ Iman Gholami と MohammadTaghi Hajiaghayi の論文 **「Linear Single-Source Sh
 
 これがここまでで最も重要な発見で、プロジェクト全体の進め方を決めています。
 
-論文は、入力が十分に大きいときだけ本来の構成を使います。`N` 頂点の入力に対して `L_N = ⌈log2(N + 2)⌉` とおくと(Sec 2)、条件は次のとおりです。
+論文は、入力が十分に大きいときにだけ、構成の全体を使います。頂点数 `N` の入力に対して `L_N = ⌈log2(N + 2)⌉` とおくと(Section 2)、次の条件が要ります。
 
-- **外側の構成:** `N > L_N^64`。これより小さい入力は、Dijkstra 法を実行する基本ケースに回ります。
-- **局所の構成**(小さな部分に対して使う): `N > 2 · L_N^4`。これより小さい部分は、Kruskal 法に似た単純な基本ケースに回ります。
+- **外側の構成:** `N > L_N^64`。小さい入力は、Dijkstra 法を実行する基本ケースに回されます。
+- **局所の構成**(小さな部分に対して実行): `N > 2 · L_N^4`。小さい部分は、Kruskal 法に似た単純な基本ケースに回されます。
 
-多倍長整数で境界を厳密に計算しました([docs/research/thresholds.md](docs/research/thresholds.md))。
+正確な境界を多倍長整数で計算しました([docs/research/thresholds.ja.md](docs/research/thresholds.ja.md))。
 
 | 条件 | 初めて成り立つ `N` |
 |---|---|
-| 外側 `N > L_N^64` | `589^64 + 1` ≈ 1.9 × 10^177(そのすぐ上の短い区間で再び偽になる。`N ≥ 590^64 + 1` ≈ 2.2 × 10^177 からはすべて成り立つ) |
-| 局所 `N > 2 · L_N^4` | 209,953(`2 · 18^4 = 209,952`) |
+| 外側、`N > L_N^64` | `589^64 + 1` ≈ 1.9 × 10^177(そのすぐ上の短い区間で再び成り立たなくなり、`N ≥ 590^64 + 1` ≈ 2.2 × 10^177 ではつねに成り立つ) |
+| 局所、`N > 2 · L_N^4` | 209,953(`2 · 18^4 = 209,952`) |
 
 | `N` | `L_N` | 外側の構成は動くか | 局所の条件は成り立つか |
 |---|---|---|---|
@@ -67,54 +74,61 @@ Iman Gholami と MohammadTaghi Hajiaghayi の論文 **「Linear Single-Source Sh
 | 10^5 | 17 | いいえ(≈ 2^262) | いいえ(`N > 167,042` が必要) |
 | 10^6 | 20 | いいえ(≈ 2^277) | はい(`N > 320,000`) |
 | 10^8 | 27 | いいえ(≈ 2^304) | はい(`N > 1,062,882`) |
-| `N < 2^64` のすべて | ≤ 65 | **いいえ**。`L_N^64 ≥ 2^64 > N` のため | — |
+| `N < 2^64` のすべて | ≤ 65 | **いいえ**。`L_N^64 ≥ 2^64 > N` だから | — |
 
-つまり、論文をそのまま実装すると、**メモリに載るどの入力でも基本ケース(Dijkstra 法)しか実行されません**。局所の構成は外側の構成の中からしか呼ばれないので、これも動きません。論文どおりの実装の時間を測っても、それは Dijkstra 法といくつかの前処理の時間であって、論文の新しい考え方の時間ではありません。
+つまり、論文に忠実な実装は、**メモリに載るどの入力に対しても、基本ケース(Dijkstra 法)しか実行しません**。そのことは診断情報に記録されます。局所の構成は外側の構成の中からしか呼ばれないので、これも動きません。外側の構成は実装してありますが、論文の閾値のままでは、直接呼び出したときにしか通りません。論文に忠実な入口の時間を測っても、測れるのは Dijkstra 法と少しの前処理であって、論文の新しい考え方ではありません。
 
-構成そのものを誠実に調べるために、このプロジェクトでは 3 つのモードを分けています([ADR 0003](docs/adr/0003-three-implementation-modes.md))。
+構成を正直に調べるために、このプロジェクトでは 3 つのモードを分けています([ADR 0003](docs/adr/0003-three-implementation-modes.ja.md))。
 
 | モード | ディレクトリ | 中身 | 目的 |
 |---|---|---|---|
-| **A** paper-faithful(論文に忠実) | `src/paper/` | 閾値は論文に書かれたとおり。桁あふれしない整数演算で判定する。基本ケースに入るたびに記録する。 | 論文を書かれたとおりに再現する。現実の入力では基本ケースになる。変種 `paper-faithful-d1` は、基本ケースの走査型 Dijkstra を二分ヒープ版に替える(逸脱 D-1、[ADR 0008](docs/adr/0008-mode-a-outer-base-case-variants.md))。 |
-| **B** paper-experimental(実験版) | `src/experimental/paper_experimental/` | 論文の構造のまま、サイズの閾値を小さく、設定できるようにしたもの。正しさの証明が依存する定数は保つか、新しいサイズから導き直す([thresholds.md §6](docs/research/thresholds.md))。 | Sec 5〜8 を現実的な規模で実際に動かし、すべての結果を検証する。正しさを確かめられない入力は失敗として扱う。 |
-| **C** practical-optimized(実用最適化) | `src/experimental/practical/` | 正しく、かつ明示されていれば、どんな最適化でもよい。 | 実用上の速さ。 |
+| **A** 論文に忠実(paper-faithful) | `src/paper/` | 閾値は論文に書かれたとおり。オーバーフローしない整数演算で判定する。基本ケースに入るたびに記録する。 | 論文を書かれたとおりに再現する。実際の入力では基本ケースになる。変種 `paper-faithful-d1` は、走査による基本ケースの Dijkstra を二分ヒープの Dijkstra に置き換える(逸脱 D-1、[ADR 0008](docs/adr/0008-mode-a-outer-base-case-variants.ja.md))。 |
+| **B** 論文の実験版(paper-experimental) | `src/experimental/paper_experimental/` | 論文と同じ構造と同じ共有部品で、大きさの閾値をより小さく、設定で変えられるようにしたもの。正しさの証明が依存する定数は保つか、新しい大きさから導き直す([thresholds.ja.md §6](docs/research/thresholds.ja.md))。 | 論文の構成(Sec 5〜8)を、メモリに載る大きさで実際に動かし、すべての結果を検証する。正しさを確かめられない入力は失敗として数える。 |
+| **C** 実用最適化(practical-optimized) | `src/experimental/practical/` | 正しく、名前を付けて記録してある限り、どんな最適化でもよい。論文のアルゴリズムではない。 | 実用上の速さ。 |
 
-「論文のアルゴリズム」と呼ぶのはモード A だけです。報告する時間にはすべて、基本ケースで処理した頂点と辺の割合を並べて示します。
+「論文のアルゴリズム」と呼ぶのはモード A だけです。報告する時間にはすべて、基本ケースが処理した頂点と辺の割合を並べて示します。
 
 ## はじめかた
 
-必要なもの: macOS または Linux、C++20 のコンパイラ(開発とテストは Apple Clang と LLVM Clang で行っています)、CMake ≥ 3.24、Ninja、Python ≥ 3.12 を管理する [uv](https://docs.astral.sh/uv/)。CI と貢献者には clang-format と clang-tidy も必要です。
+必要なもの: macOS または Linux、C++20 のコンパイラ(Apple Clang と LLVM Clang で開発・試験しています)、CMake ≥ 3.24、Ninja、Python ≥ 3.12 のための [uv](https://docs.astral.sh/uv/)。CI と開発に参加する人は、clang-format と clang-tidy も必要です。
 
 ```bash
-make bootstrap                 # ツールを確かめ、足りないものを入れ、`uv sync` と debug プリセットの設定を実行
-                               # (./scripts/bootstrap.sh --check は報告だけで、何も入れない)
-make build                     # debug プリセットを build/debug/ に設定・ビルド
-make test                      # C++ のテスト(ctest)と Python のテスト(pytest)を実行
+make bootstrap                 # check the toolchain, install what is missing, run `uv sync`, configure the debug preset
+                               # (./scripts/bootstrap.sh --check only reports, installs nothing)
+make build                     # configure and build the debug preset into build/debug/
+make test                      # run the C++ tests (ctest) and the Python tests (pytest)
 
-./build/debug/sssp_gen --list  # グラフ生成器と重み分布の一覧
+./build/debug/sssp_gen --list  # list graph generators and weight distributions
 ./build/debug/sssp_gen --type er --n 1000 --avg-degree 4 --weights uniform_int --seed 1 --out g.txt
+./build/debug/sssp_run --graph g.txt --algorithm dijkstra_binary --source 0 --verify
 
-make fetch-paper               # 論文を .cache/paper/ に取得(コミットはしない)
+make fetch-paper               # download the paper into .cache/paper/ (never committed)
 ```
 
-同じシードからは、どのプラットフォームでも同じグラフが生成されます。ほかのビルドプリセット(`release`、`sanitizer`、`coverage`、`ci` など)は [CMakePresets.json](CMakePresets.json) にあります。たとえば `make build PRESET=release` です。貢献する前には `make verify` を通してください([CONTRIBUTING.ja.md](CONTRIBUTING.ja.md))。
+同じシードからは、どの環境でもつねに同じグラフが生成されます。`sssp_run` は 1 つのアルゴリズムをグラフに対して実行し、`--verify` を付けると最短路木の検証器で結果を確かめます。ほかのビルドのプリセット(`release`、`sanitizer`、`coverage`、`ci` など)は [CMakePresets.json](CMakePresets.json) にあります。たとえば `make build PRESET=release` です。開発に参加する前に `make verify` を実行してください([CONTRIBUTING.ja.md](CONTRIBUTING.ja.md) を参照)。
 
 ## アルゴリズム
 
-| アルゴリズム | 関数・場所 | 重み | 状態 |
+| アルゴリズム | 関数 / 場所 | 重み | 状態 |
 |---|---|---|---|
-| Bellman–Ford(ラウンド単位。参照実装として使う) | `sssp::baseline::bellman_ford` | `uint64_t`, `double` | 完了 |
-| Dijkstra、二分ヒープ(遅延削除) | `sssp::baseline::dijkstra_binary_heap` | `uint64_t`, `double` | 完了 |
-| Dijkstra、4-ary ヒープ(decrease-key) | `sssp::baseline::dijkstra_4ary_heap` | `uint64_t`, `double` | 完了 |
-| Dijkstra、Fibonacci ヒープ | `sssp::baseline::dijkstra_fibonacci_heap` | `uint64_t`, `double` | 完了 |
+| Bellman–Ford(ラウンド単位。参照実装として使う) | `sssp::baseline::bellman_ford` | `uint64_t`、`double` | 完了 |
+| Dijkstra、二分ヒープ(遅延削除) | `sssp::baseline::dijkstra_binary_heap` | `uint64_t`、`double` | 完了 |
+| Dijkstra、4-ary ヒープ(decrease-key) | `sssp::baseline::dijkstra_4ary_heap` | `uint64_t`、`double` | 完了 |
+| Dijkstra、Fibonacci ヒープ | `sssp::baseline::dijkstra_fibonacci_heap` | `uint64_t`、`double` | 完了 |
 | Dijkstra、radix ヒープ | `sssp::baseline::dijkstra_radix_heap` | `uint64_t` のみ | 完了 |
-| 論文 Sec 3: 基本部品(MST、順序付き union–find、LCA / level ancestor、split–findmin) | `src/paper/`(モード A) | — | 実装中 |
-| 論文 Sec 4: 順序付き階層の評価 | `src/paper/`(モード A) | — | 実装中 |
-| 論文 Sec 5: 局所階層 | `src/paper/`(モード A) | — | 実装中 |
-| 論文 Sec 6〜8: ピボット経路、owner 座標、外側の階層、主アルゴリズム | `src/paper/`(モード A) | — | 予定 |
-| 閾値の調整・実用的な最適化 | モード B / モード C | — | 予定 |
+| 論文、Sec 1〜3: 計算モデル、語演算、基本部品(MST、順序付き union–find、LCA / level ancestor、split–findmin) | `src/paper/model/`、`src/paper/primitives/`(モード A) | `uint64_t`、`double` | 実装済み。一部 VERIFIED |
+| 論文、Sec 4: 順序付き階層の評価 | `src/paper/hierarchy/`(モード A) | `uint64_t`、`double` | 実装済み。GREEN のみ。既知の誤り(`double` の丸め、`uint64_t` の origin の飽和)を修正中 |
+| 論文、Sec 5: 局所階層 | `src/paper/local/`(モード A) | `uint64_t`、`double` | 実装済み。大部分が VERIFIED |
+| 論文、Sec 6: ピボット間の経路の証明書 | `src/paper/pivots/`(モード A) | `uint64_t`、`double` | 実装済み。一部 VERIFIED |
+| 論文、Sec 7: owner ピボットまでの補助距離 | `src/paper/owner/`(モード A) | `uint64_t`、`double` | 実装済み。VERIFIED |
+| 論文、Sec 8: 外側の階層と主アルゴリズム(`paper-faithful`、`paper-faithful-d1`) | `src/paper/outer/`、`sssp::paper::paper_sssp`(モード A) | `uint64_t`、`double` | 実装済み。基本ケースの経路は VERIFIED。外側の構成は GREEN で、既知のオーバーフローの誤りを修正中 |
+| 閾値を設定で変えられる論文の実装 | `sssp::paper_experimental::paper_sssp`(モード B) | `uint64_t`、`double` | 進行中 |
+| `practical-local`: 局所階層と階層の評価をもとにした、論文に着想を得た SSSP。外側の構成は無く、論文の実行時間は主張しない | `sssp::practical::local_sssp`(モード C) | `uint64_t`(ベンチマークのランナーは `uint64_t` のみ受け付ける) | 完了 |
+| そのほかの実用的な最適化 | モード C | — | 予定 |
 
-ベースラインはすべて 1 つの走査ループを共有し、このリポジトリで書いたヒープを使い、同じ演算を数えます([docs/design/baselines.md](docs/design/baselines.md))。論文の各補題・各アルゴリズムとコード・テストの対応は [docs/PAPER_MAPPING.md](docs/PAPER_MAPPING.md) にあります。
+状態の言葉は [docs/PAPER_MAPPING.ja.md](docs/PAPER_MAPPING.ja.md) に従います。**VERIFIED** は、独立した参照実装との照合(SSSP 全体なら、最短路木の検証器による確認も)と性質テストを通ったことを指します。**GREEN** は、単体テストは通っているが、その条件をまだ満たしていないか、既知の誤りのためにとどめていることを指します。論文からの逸脱は、すべてそこに `D-<n>` として載せています。
+
+ベースラインはすべて 1 つの走査ループを共有し、このリポジトリで書いたヒープを使い、同じ演算を数えます([docs/design/baselines.ja.md](docs/design/baselines.ja.md))。
 
 ## 正しさの確かめかた
 
@@ -123,42 +137,44 @@ make fetch-paper               # 論文を .cache/paper/ に取得(コミット�
 - **独立した参照実装。** Bellman–Ford を使います。Bellman–Ford 自身も、頂点数の少ない重み付き単純グラフを*すべて*列挙し、すべての始点で Floyd–Warshall と照合しています。
 - **最短路木の検証器**(`sssp::verify_sssp`)。`dist[source] = 0` であること、距離をまだ縮められる辺が無いこと、木の辺がすべてぴったり(tight)であること、親をたどると始点に戻ること、到達不能な頂点がちょうど無限大になっていることを確かめます。これにより、アルゴリズムを信用せずに結果の正しさを証明できます。
 - **厳密な有理数の参照実装。** 浮動小数の入力に対しては、厳密な分数で計算する Python の参照実装(`tests/python/reference/`)と照合します。
-- **厳密な比較と、許容誤差つきの比較。** 整数の重みでは完全一致を求めます。`double` の結果は、[docs/design/numerics.md](docs/design/numerics.md) で導いた丸め誤差の上界で比べます。テストを通すために許容誤差を緩めることはせず、どのビルドでも fast-math を無効にしています。
+- **厳密な比較と、許容誤差つきの比較。** 整数の重みでは完全一致を求めます。`double` の結果は、[docs/design/numerics.ja.md](docs/design/numerics.ja.md) で導いた丸め誤差の上界で比べます。テストを通すために許容誤差を緩めることはせず、どのビルドでも fast-math を無効にしています。
 - **演算回数の計数。** `Counted<W>` は重みの型を包んで比較と加算の回数を数え、比較・加算モデルに従っているかを確かめられるようにします。
 - **回帰テスト。** 見つけた反例はすべて最小化して `tests/regression/` に残します。
+- **独立したレビュー。** コードを書いていないレビュー担当が、構成要素のまとまりごとに誤りを探し、その判定を [docs/reviews/](docs/reviews/) に記録します。
 - **黙った代替をしない。** 論文の構成の代わりに直接の探索で入力の一部を処理したときは、必ず `Diagnostics.fallbacks` に記録します。
 
 コードはテストを先に書き、失敗したテストの実行と通ったテストの実行を、タスクごとに `docs/tdd/tasks/` に記録しています。
 
 ## ベンチマーク
 
-**結果はまだありません。保存された計測で裏づけられるまで、性能の数値はすべて「未計測」です。**
+**結果はまだありません。保存された計測で裏づけられるまで、性能の数値はすべて「未計測」(not measured)です。**
 
-手順は前もって決めてあります([docs/design/benchmark_protocol.md](docs/design/benchmark_protocol.md))。診断機能を外した Release ビルドを使うこと。すべてのアルゴリズムで、同じ CSR グラフ、同じ入力、同じマシン、同じウォームアップと反復回数にすること。グラフの構築は計時に含めないこと。結果は検証を通ったものだけを数えること。環境の情報を結果と一緒に保存すること。中央値、平均、p95、標準偏差、標本数を報告すること。速度比は二分ヒープの Dijkstra を基準にすること。論文のアルゴリズムの時間には、基本ケースの割合を並べて示すこと。
+手順は前もって決めてあります([docs/design/benchmark_protocol.ja.md](docs/design/benchmark_protocol.ja.md))。診断機能を外した Release ビルドを使うこと。すべてのアルゴリズムで、同じ CSR グラフ、同じ入力、同じマシン、同じウォームアップと反復回数にすること。グラフの構築は計時に含めないこと。結果は検証を通ったものだけを数えること。環境の情報を結果と一緒に保存すること。中央値、平均、p95、標準偏差、標本数を報告すること。速度比は二分ヒープの Dijkstra を基準にすること。論文のアルゴリズムの時間には、基本ケースの割合を並べて示すこと。
 
-計測は `make benchmark-smoke`、`make benchmark`、`make benchmark-full` で行い、`make report` で集計する予定です。C++ のベンチマーク用ランナーをまだ書いているところなので、これらのターゲットはまだ結果を出しません。
+計測は `make benchmark-smoke`、`make benchmark`、`make benchmark-full` で行い、`make report` で集計し、`make scaling` でスケーリングを当てはめます。道具はそろっていますが、計測を実行して保存したことはまだありません。最終報告の草稿 [docs/reports/reproduction.md](docs/reports/reproduction.md) では、結果の欄はすべて「not measured」です。
 
 ## リポジトリの構成
 
 | パス | 中身 |
 |---|---|
-| `include/sssp/` | 公開ヘッダ: グラフの型(`CsrGraph`)、結果(`SsspResult`、`Diagnostics`)、ベースライン、生成器、入出力、検証 |
+| `include/sssp/` | 公開ヘッダ: グラフの型(`CsrGraph`)、結果(`SsspResult`、`Diagnostics`)、ベースライン、論文の入口、生成器、入出力、検証、ベンチマークのランナー |
 | `src/baseline/` | Bellman–Ford と Dijkstra の各版、およびそのヒープ |
 | `src/graph/`, `src/verify/` | グラフの入出力と生成器、最短路の検証 |
-| `src/paper/` | モード A、論文に忠実な実装(実装中) |
+| `src/paper/` | モード A、論文に忠実な実装: `model/`、`primitives/`、`hierarchy/`、`local/`、`pivots/`、`owner/`、`outer/` |
 | `src/experimental/` | モード B(`paper_experimental/`)とモード C(`practical/`) |
-| `tools/` | コマンドラインツール(`sssp_gen`) |
+| `src/bench_runner/` | `sssp_bench_runner` の中身になる、ベンチマークのランナーのライブラリ |
+| `tools/` | コマンドラインツール(`sssp_gen`、`sssp_run`、`sssp_bench_runner`) |
 | `tests/` | C++ のテスト(Catch2: unit、integration、differential、property、regression)と Python のテスト(pytest) |
-| `benchmarks/`, `scripts/` | ベンチマークのドライバとスクリプト(環境構築、論文の取得、ベンチマークの実行、集計) |
-| `docs/` | 研究ノート、設計文書、決定の記録、タスクの管理 |
+| `benchmarks/`, `scripts/` | ベンチマークのドライバとスクリプト(環境構築、論文の取得、ベンチマークの実行、集計、スケーリングの当てはめ) |
+| `docs/` | 研究ノート、論文とコードの対応表、設計文書、決定の記録、レビュー、報告、タスクの管理 |
 
 ## 文書
 
-まず [docs/README.ja.md](docs/README.ja.md) を読んでください。`docs/` の下の各文書が何で、誰のためのもので、どの順に読むとよいかを説明しています。一部の文書は、いまのところ日本語版しかありません。両方の言語がある文書では、日本語版は英語版と同じ場所にある `.ja.md` のファイルです。
+まず [docs/README.ja.md](docs/README.ja.md) を読んでください。`docs/` の下の各文書が何で、誰のためのもので、どの順に読むとよいかを説明しています。ほとんどの文書は、英語、日本語(`.ja.md`)、簡体字中国語(`.zh-CN.md`)の版が同じ場所に並んでいます。作業用のファイル(タスクの一覧、進捗の記録)、レビューの報告、報告の草稿は英語版だけです。
 
 ## 関連研究
 
-この問題設定(無向、非負の実数重み、比較・加算モデル)でのこれまでの最良の上界には、Duan, Mao, Shu, Yin(FOCS 2023、乱択で `O(m √(log n · log log n))`)、その脱乱択化である Yan(SOSA 2026)、Kadria と Roditty の 2026 年のプレプリントがあります。古典的な比較の基準は、Fibonacci ヒープの Dijkstra 法、整数重みに対する Thorup の線形時間アルゴリズム(1999)、Pettie と Ramachandran(2005)です。同じ論文の公開実装はほかにも少なくとも 1 つあります。[docs/research/prior_work_and_oss.md](docs/research/prior_work_and_oss.md) に、これらの研究と既存のオープンソースのコードを、ライセンスと比較可能性の注記つきでまとめています。
+この問題設定(無向、非負の実数重み、比較・加算モデル)でのこれまでの最良の上界には、Duan, Mao, Shu, Yin(FOCS 2023、乱択で `O(m √(log n · log log n))`)、その脱乱択化である Yan(SOSA 2026)、Kadria と Roditty の 2026 年のプレプリントがあります。古典的な比較の基準は、Fibonacci ヒープの Dijkstra 法、整数重みに対する Thorup の線形時間アルゴリズム(1999)、Pettie と Ramachandran(2005)です。同じ論文の公開実装はほかにも少なくとも 1 つあります。[docs/research/prior_work_and_oss.ja.md](docs/research/prior_work_and_oss.ja.md) に、これらの研究と既存のオープンソースのコードを、ライセンスと比較可能性の注記つきでまとめています。
 
 ## 引用
 
@@ -181,8 +197,8 @@ make fetch-paper               # 論文を .cache/paper/ に取得(コミット�
 
 このリポジトリのコードと文書は [MIT License](LICENSE) で公開しています。
 
-論文は**含めていません**。arXiv は再配布を認めないライセンスで論文を配布しているため、`make fetch-paper` で git の管理外の `.cache/paper/` に取得します([ADR 0005](docs/adr/0005-paper-not-redistributed.md))。このリポジトリの文書は、論文を引用・転載する代わりに、節・補題・アルゴリズムの番号で参照しています。
+論文は**含めていません**。arXiv は再配布を認めないライセンスで論文を配布しているため、`make fetch-paper` で git の管理外の `.cache/paper/` に取得します([ADR 0005](docs/adr/0005-paper-not-redistributed.ja.md))。このリポジトリの文書は、論文を引用・転載する代わりに、節・補題・アルゴリズムの番号で参照しています。
 
 ## 免責
 
-これは独立した再現です。論文の著者とは関係がなく、著者の承認も受けていません。実装や論文の読み方の誤りは、すべて私たちの責任です。ここでの結果が論文と食い違うときは、まずこちらの再現を疑います。そうした問題や論文からの逸脱は、[docs/PAPER_MAPPING.md](docs/PAPER_MAPPING.md) と [docs/adr/](docs/adr/) で公開して記録します。
+これは独立した再現です。論文の著者とは関係がなく、著者の承認も受けていません。実装や論文の読み方の誤りは、すべて私たちの責任です。ここでの結果が論文と食い違うときは、まずこちらの再現を疑います。そうした問題や論文からの逸脱は、[docs/PAPER_MAPPING.ja.md](docs/PAPER_MAPPING.ja.md) と [docs/adr/](docs/adr/) で公開して記録します。

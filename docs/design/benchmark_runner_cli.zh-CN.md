@@ -94,7 +94,7 @@ build/release/sssp_bench_runner \
 | 0 | 正常(包含验证失败的记录时也为 0;失败由记录的 `status=error` 表示) | 成功 |
 | 1 | 其他异常 | 追加 `status=error` 的失败记录,最后以退出码 1 结束 |
 | 2 | 参数错误 | 同上 |
-| 3 | 不支持的组合(如 radix × double)、尚未实现的保留名称(如 `paper`)、超过规模上限(§3 的第 7 条) | 同上(计划不会生成这种组合) |
+| 3 | 不支持的组合(如 radix × double)、尚未注册的保留名称(如 `paper`)、超过规模上限(§3 的第 7 条) | 同上(计划不会生成这种组合) |
 | 5 | `std::bad_alloc` 等内存不足 | `status=memory_limit` 的失败记录 |
 | 124 / 142 | 被外层 `timeout` / perl `alarm` 强制终止 | `status=timeout` 的失败记录 |
 | 137 | SIGKILL(Linux 的 OOM killer 等) | `status=error`(在原因中说明) |

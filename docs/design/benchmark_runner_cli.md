@@ -94,7 +94,7 @@ For families whose degree is fixed by the family (`grid`, `road`, `tree`, `adver
 | 0 | Normal (also 0 when records with failed verification are included; failure is expressed by the record's `status=error`) | Success |
 | 1 | Other abnormal termination | Append a failure record with `status=error` and finally exit with code 1 |
 | 2 | Invalid arguments | Same as above |
-| 3 | Unsupported combination (e.g. radix × double), reserved name that is not implemented (such as `paper`), size limit exceeded (§3, item 7) | Same as above (the plan never produces this combination) |
+| 3 | Unsupported combination (e.g. radix × double), reserved name that is not registered (such as `paper`), size limit exceeded (§3, item 7) | Same as above (the plan never produces this combination) |
 | 5 | Out of memory such as `std::bad_alloc` | Failure record with `status=memory_limit` |
 | 124 / 142 | Forced termination by the outer `timeout` / perl `alarm` | Failure record with `status=timeout` |
 | 137 | SIGKILL (e.g. the Linux OOM killer) | `status=error` (reason noted) |

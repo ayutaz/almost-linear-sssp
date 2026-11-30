@@ -94,7 +94,7 @@ build/release/sssp_bench_runner \
 | 0 | 正常(検証失敗のレコードを含む場合も 0。失敗はレコードの `status=error` で表す) | 成功 |
 | 1 | その他の異常 | `status=error` の失敗レコードを追記し、最後に終了コード 1 |
 | 2 | 引数の誤り | 同上 |
-| 3 | 未対応の組み合わせ(例 radix × double)、未実装の予約名(`paper` など)、規模の上限超え(§3 の 7) | 同上(プランはこの組を作らない) |
+| 3 | 未対応の組み合わせ(例 radix × double)、未登録の予約名(`paper` など)、規模の上限超え(§3 の 7) | 同上(プランはこの組を作らない) |
 | 5 | `std::bad_alloc` などメモリ不足 | `status=memory_limit` の失敗レコード |
 | 124 / 142 | 外側の `timeout` / perl `alarm` による強制終了 | `status=timeout` の失敗レコード |
 | 137 | SIGKILL(Linux の OOM killer など) | `status=error`(理由に記載) |

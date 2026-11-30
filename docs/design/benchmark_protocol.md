@@ -36,7 +36,7 @@ Implementation: `scripts/run_benchmarks.sh` (execution), `scripts/bench/plan.py`
 | `dijkstra-radix` | Radix-heap Dijkstra | `baseline` | **`uint64` only** |
 | `paper-faithful` | Entry point of Mode A (Alg 8). The outer threshold N > L_N^64 does not hold at practical sizes, so the base case (l.5) is solved by scan-based Dijkstra (Lemma 3.2). Recorded as a fallback | `paper-faithful` | `uint64`, `double` |
 | `paper-faithful-d1` | Same as above. The base case is solved by binary-heap Dijkstra (deviation D-1, ADR 0008) | `paper-faithful` | `uint64`, `double` |
-| `paper` | The outer construction of the paper's algorithm (Alg 8 l.8-15). Reserved name, not implemented | `paper-faithful` | `uint64`, `double` |
+| `paper` | The outer construction of the paper's algorithm (Alg 8 l.8-15). Reserved name, not yet registered in the runner; the outer construction exists in `src/paper/outer/`, but Mode A does not reach it for any N < 2^64 | `paper-faithful` | `uint64`, `double` |
 | `paper-experimental` | The paper's framework with components and parameters changed experimentally | `paper-experimental` | `uint64`, `double` |
 | `paper-optimized` | Optimised version aiming at practical speed. Reserved name, not implemented | `practical-optimized` | `uint64`, `double` |
 | `practical-local` | Mode C local SSSP (`practical::local_sssp`). A paper-inspired implementation. See below | `practical-optimized` | **`uint64` only** |
