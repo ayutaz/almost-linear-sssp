@@ -5,7 +5,7 @@
 **状态：任务 P6-REPORT 的草稿。** 结构和已确定的内容已经写好；所有测量结果都是
 `not measured`(未测量)。本报告中没有任何估计值。
 
-对象：`main` 的 e3dbbd7(2026-11-30)；代码为 8133b84 时的状态，之后只有文档的变更。
+对象：`main` 的 6a54f66(2026-11-30)，这也是最后一次代码变更；撰写时该次 push 的 CI 仍在运行。
 来源：`docs/PAPER_MAPPING.md`(Status 列和 D 表)、
 `docs/research/open-questions.md`、`docs/TASKS.md`、`docs/PROGRESS.md`、`docs/reviews/`、
 `docs/design/benchmark_protocol.md`。下面的状态抄自 `PAPER_MAPPING.md`；状态变化时，重新生成受影响的
@@ -32,7 +32,7 @@
 | 模式 | 目录 | 内容 | 外层构造(Alg 8 l.8–17) | 基准测试名称 |
 |---|---|---|---|---|
 | A，paper-faithful | `src/paper/` | 只实现论文的步骤，使用论文的阈值和常数。偏差均有记录(第 3 节) | 已实现，并以论文的常数接入(Q-04)，但 N < 2^64 时不会到达；每次调用都进入基本情形并记录 `FallbackRecord` | `paper-faithful`(扫描版基本情形)、`paper-faithful-d1`(D-1，二叉堆版基本情形) |
-| B，paper-experimental | `src/experimental/paper_experimental/` | 与 Mode A 相同的共享代码(只有一份实现，Q-04)，通过 `PaperParams` 改变只影响时间的常数：阈值和分隔规模(D-7)、NameRoutes 的系数(D-17)、重试上限(D-10)。局部变体 D-8 和 D-11。影响正确性的常数不能改变 | 通过 `PaperParams` 强制时运行。无法确立正确性的输入算作失败；不用其他搜索替代 | `paper-experimental` 是模式定义中的保留名；在 `main` 的基准测试 runner 中**未注册** |
+| B，paper-experimental | `src/experimental/paper_experimental/` | 与 Mode A 相同的共享代码(只有一份实现，Q-04)，通过 `PaperParams` 改变只影响时间的常数：阈值和分隔规模(D-7)、NameRoutes 的系数(D-17)、重试上限(D-10)。局部变体 D-8 和 D-11。影响正确性的常数不能改变 | 通过 `PaperParams` 强制时运行。Q-03 的命名阈值组合(`q03_threshold_settings`，P5-EXP-THRESHOLDS)使外层构造和局部 radial 构造在可行规模上运行；所走的分支记录在 Diagnostics 中(`mode_b.branch.*`、`mode_b.local.*`)。无法确立正确性的输入算作失败；不用其他搜索替代 | `paper-experimental` 是模式定义中的保留名；在 `main` 的基准测试 runner 中**未注册** |
 | C，practical-optimized | `src/experimental/practical/` | `practical-local`(`practical::local_sssp`)：建立在局部层次结构和 Evaluate 之上的实用 SSSP。不是论文的算法；没有外层构造，也不声称 Theorem 1 的复杂度 | 无 | `practical-local`(runner 中仅 uint64) |
 
 Mode B 的结果不是"论文算法"的结果：D-7 改变了阈值，在 D-7 下线性的主张不再成立
@@ -46,7 +46,9 @@ Mode B 的结果不是"论文算法"的结果：D-7 改变了阈值，在 D-7 �
 Mode A 与 Mode B 共享，ADR 0003)。
 
 2.5 中 92 行的合计：VERIFIED 53(含 2 行 "base branch only")、GREEN 38、DEVIATES 1、TODO 0。
-阈值表(`PAPER_MAPPING.md` 第 2 节)的行此处不再重复；除了那里标为 VERIFIED 的行，其余都是 GREEN。
+阈值表(`PAPER_MAPPING.md` 第 2 节)不在 2.5 中重复，而在下表的最后一行计数：共 16 行，包括
+P5-EXP-THRESHOLDS 中加入的 Mode B 阈值设置行(GREEN)。16 行中有 1 行状态是分开的(fib_heap 为
+GREEN，mst、forest_queries、split_findmin 为 VERIFIED)，不计入这两列。
 
 | 节 | 行数 | VERIFIED | GREEN | DEVIATES |
 |---|---|---|---|---|
@@ -57,6 +59,7 @@ Mode A 与 Mode B 共享，ADR 0003)。
 | Sec 6 | 12 | 7 | 5 | 0 |
 | Sec 7 | 13 | 13 | 0 | 0 |
 | Sec 8 | 12 | 6(其中 1 行 base branch only) | 5 | 1 |
+| 阈值表(`PAPER_MAPPING.md` 第 2 节) | 16 | 2 | 13 | 0 |
 
 独立审查(结论按审查者的记录；修复之后没有重新审查)：
 
@@ -65,7 +68,7 @@ Mode A 与 Mode B 共享，ADR 0003)。
 | Sec 1–2 | 无 | 不适用 | Sec 2 的条目由下面的 owner-model 审查覆盖 |
 | Sec 3 | `docs/reviews/P4-REVIEW-owner-model.md` | FAIL(一处契约违反，未发现错误值) | 见 Sec 6–7 行 |
 | Sec 4 | `docs/reviews/P4-REVIEW-hierarchy.md` | FAIL | F-1(double 间隙，距离错误)和 F-4(uint64 原点规则，有效输入上抛出 `logic_error`)未解决；F-2 和 F-3(仅无效输入)已在 P3-NORMALIZE-INVALID 中修复 |
-| Sec 5 | `docs/reviews/P4-REVIEW-local.md` | FAIL | 反例 1(`overflow_error`)：Q-83 已决定，修复 P3-EVAL-RANGE-COPIES 不在 `main` 上。反例 2(double 的 Evaluate 低于真实距离)：P3-EVAL-DOUBLE-ROUNDING 尚未开始 |
+| Sec 5 | `docs/reviews/P4-REVIEW-local.md` | FAIL | 反例 1(`overflow_error`)：Q-83 已决定，已在 P3-EVAL-RANGE-COPIES 中修复(`main` 的 e031252)。反例 2(double 的 Evaluate 低于真实距离)：P3-EVAL-DOUBLE-ROUNDING 尚未开始 |
 | Sec 6–7 | `docs/reviews/P4-REVIEW-owner-model.md` | FAIL(同一报告) | F-1(D-20 日历在声明的范围内抛出异常)：修复 P3-CALENDAR-SCALE-OVERFLOW 不在 `main` 上。F-2：由 Q-81 决定。F-3(double 半径判定)：已在 P3-ESTIMATE-RADIUS-DOUBLE 中修复 |
 | Sec 8 | `docs/reviews/P4-REVIEW-outer.md` | 公共入口和基本情形路径 PASS(在 552b3de 上审查) | 条目 10 和 12(Sec 8.1 的 double 删除判定)已在 P3-OUTER-DELETE-DOUBLE 中修复；条目 16 即 Q-82。外层流水线(Alg 8 l.8–17)和 Sec 8.2 的组装不在审查范围内，尚未独立审查 |
 
@@ -76,7 +79,7 @@ Mode A 与 Mode B 共享，ADR 0003)。
 | Sec 4.2，Lemma 4.4 与 Lemma 4.5 | double 间隙的舍入导致距离错误(P4-REVIEW-hierarchy F-1) | P3-EVAL-DOUBLE-ROUNDING |
 | Sec 4.3(l.781–832)槽位、期限、run | uint64 饱和后的原点比较在有效输入上抛出 `std::logic_error`(P4-REVIEW-hierarchy F-4) | P3-EVAL-ORIGIN-SATURATION |
 | Sec 4.3，Algorithm 2 Scan | 被怀疑是 P4-REVIEW-local 反例 2 中 double 错误的来源(根因待确认)；F-4 | P3-EVAL-DOUBLE-ROUNDING、P3-EVAL-ORIGIN-SATURATION |
-| Sec 4.3，Algorithm 3 Evaluate | 全精度 double 下返回错误值(低于真实距离)(P4-REVIEW-local 反例 2)；所有 d[u]+w 都能表示时，范围外的状态副本仍抛出 `overflow_error`(反例 1，Q-83)；F-4 | P3-EVAL-DOUBLE-ROUNDING、P3-EVAL-RANGE-COPIES、P3-EVAL-ORIGIN-SATURATION |
+| Sec 4.3，Algorithm 3 Evaluate | 全精度 double 下返回错误值(低于真实距离)(P4-REVIEW-local 反例 2)；F-4。因这两项，该行仍为 GREEN。(反例 1，即所有 d[u]+w 都能表示时范围外的状态副本仍抛出 `overflow_error`(Q-83)，已在 `main` 的 e031252 中修复) | P3-EVAL-DOUBLE-ROUNDING、P3-EVAL-ORIGIN-SATURATION |
 | Sec 4.3，Lemma 4.6 | double 间隙的舍入导致距离错误(F-1) | P3-EVAL-DOUBLE-ROUNDING |
 | Sec 8.2 与 Lemma 8.4 | 未对齐的输入上未做端到端的距离检查(Q-79，Open) | P4-SC14-UNALIGNED |
 | Sec 8.3，Algorithm 8 l.8–17 外层构造 | 距离能表示的输入上，D-20 仍因日历的辅助量抛出异常(最小反例：一条 2^55 的边，b = 3)，违反溢出规则(Q-85) | P3-CALENDAR-SCALE-OVERFLOW；max R ≥ 2^56 时为 P3-WIDE-SCALED-KEYS |
@@ -90,10 +93,13 @@ Mode A 与 Mode B 共享，ADR 0003)。
 |---|---|---|---|---|
 | P3-OUTER-PIPELINE | Alg 8 l.8–17 | 外层构造 `outer_construction`(`src/paper/outer/shortest_paths`)；Mode A 以论文常数接入(不可到达)，Mode B 通过 `PaperParams` 强制；差分测试 PL-4–PL-11 对照 Bellman–Ford 和基线 Dijkstra | TODO → GREEN(D-20，见 2.3) | DONE(b9a3f76；ci 45979821820 与 sanitizer 45979821739 通过) |
 | P4-SANITIZER | — | 在 sanitizer preset 下运行全部测试，包括 Mode B 强制外层的测试 `tests/differential/paper_experimental/test_outer_forced_vs_dijkstra.cpp` | — | DONE(b9a3f76 上的 sanitizer 45979821739：成功) |
-| P3-OUTER-DELETE-DOUBLE | Sec 8.1 l.1967 | double 的删除判定改为精确(无误差展开)，不再抛出 `overflow_error`；D-32 | Sec 8.1 与 Lemma 8.1：GREEN → VERIFIED | IN_PROGRESS(已在 09d7e58 合并；等待该次 push 的 CI) |
-| P3-ESTIMATE-RADIUS-DOUBLE | Sec 6.2，Alg 6 | double 半径判定以(值, 指数)对保存 2 的幂倍数；uint64 在达到 2^64 时抛出异常(Q-81)由测试固定 | Estimate 仍为 VERIFIED | IN_PROGRESS(已在 2d65d96 合并；等待该次 push 的 CI) |
-| P3-NORMALIZE-INVALID | Sec 4.1，Def 4.1 l.656 | `normalize` 以 `std::invalid_argument` 拒绝无效的弧长和链接长度；D-33、D-34；新增 Q-90、Q-91 | Lemma 4.3 仍为 GREEN | IN_PROGRESS(已在 8133b84 合并；等待该次 push 的 CI) |
-| P4-PROPERTY-EVAL | Sec 4.3 | 以固定种子的性质测试检查 Evaluate 的不变式 I1–I8，带收缩和 Scan 顺序检查(`tests/property/paper/test_evaluate_invariants_property.cpp`) | Sec 4 的行仍为 GREEN(2.3 的缺陷) | IN_PROGRESS(已在 d0bd0cf 合并；等待该次 push 的 CI) |
+| P3-OUTER-DELETE-DOUBLE | Sec 8.1 l.1967 | double 的删除判定改为精确(无误差展开)，不再抛出 `overflow_error`；D-32 | Sec 8.1 与 Lemma 8.1：GREEN → VERIFIED | DONE(09d7e58；`main` 8133b84：ci 46333107912、sanitizer 46333107955 通过) |
+| P3-ESTIMATE-RADIUS-DOUBLE | Sec 6.2，Alg 6 | double 半径判定以(值, 指数)对保存 2 的幂倍数；uint64 在达到 2^64 时抛出异常(Q-81)由测试固定 | Estimate 仍为 VERIFIED | DONE(2d65d96；`main` 8133b84：ci 46333107912、sanitizer 46333107955 通过) |
+| P3-NORMALIZE-INVALID | Sec 4.1，Def 4.1 l.656 | `normalize` 以 `std::invalid_argument` 拒绝无效的弧长和链接长度；D-33、D-34；新增 Q-90、Q-91 | Lemma 4.3 仍为 GREEN | DONE(8133b84；ci 46333107912、sanitizer 46333107955 通过) |
+| P4-PROPERTY-EVAL | Sec 4.3 | 以固定种子的性质测试检查 Evaluate 的不变式 I1–I8，带收缩和 Scan 顺序检查(`tests/property/paper/test_evaluate_invariants_property.cpp`) | Sec 4 的行仍为 GREEN(2.3 的缺陷) | DONE(d0bd0cf；`main` 8133b84：ci 46333107912、sanitizer 46333107955 通过) |
+| P5-EXP-THRESHOLDS | Sec 2 l.286、Alg 4 l.2、Alg 8 l.4、Sec 5.4 l.1206(Mode B) | Q-03 的命名阈值组合(`src/experimental/paper_experimental/thresholds.hpp: q03_threshold_settings`)使 Mode B 中的外层构造和局部 radial 构造运行；所走的分支记录在 Diagnostics 中；差分测试 `tests/differential/paper_experimental/test_thresholds_vs_bellman_ford.cpp` 对照 Bellman–Ford 和 `verify_sssp` | 阈值表新增 Mode B 阈值设置行：GREEN(尚无性质测试) | DONE(7214201；push 的 ci 46338916012 成功；sanitizer 证据为分支运行 46333261653) |
+| P3-EVAL-RANGE-COPIES | Sec 4.3、Alg 2 l.11、Alg 8 l.15 | 实现 Q-83 和 Q-84：只收到范围外报价的状态副本保持无值；只有当某顶点的所有副本都没有值时才抛出 `overflow_error`；回归测试 `tests/regression/test_evaluate_range_copies.cpp`(`20261127-evaluate-range-copies`) | Evaluate 仍为 GREEN(double 舍入和原点饱和仍在) | IN_PROGRESS(已在 e031252 合并；等待 `main` push 6a54f66 的 CI) |
+| P4-PROPERTY-OUTER | Sec 8.1、Lemma 8.1 与 Lemma 8.3 | Lemma 8.1 摆幅的性质测试，以及在小输入上穷举 SCC 相等来检查 Lemma 8.3(`tests/property/paper/test_lemma81_swing_property.cpp`、`tests/property/paper/test_lemma83_exhaustive_property.cpp`)；慢用例拆分为每项不超过 150 秒 | Lemma 8.1 与 Lemma 8.3 仍为 VERIFIED | IN_PROGRESS(已在 6a54f66 合并；等待该次 push 的 CI) |
 
 上一版草稿之后 `PAPER_MAPPING.md` 中的其他变化：Sec 4.3 槽位和 Lemma 4.6 从 VERIFIED 退回 GREEN
 (审查发现 F-1、F-4)。
@@ -153,7 +159,7 @@ Mode A 与 Mode B 共享，ADR 0003)。
 | Sec 4.2, Lemma 4.5 (l.758) | A, B | GREEN | 已知缺陷：同 Lemma 4.4。任务：P3-EVAL-DOUBLE-ROUNDING |
 | Sec 4.3 (l.781–832): 槽位、期限、run、补充报价 | A, B | GREEN | 已知缺陷：uint64 饱和后的原点比较(F-4)。任务：P3-EVAL-ORIGIN-SATURATION |
 | Sec 4.3, Algorithm 2 (l.834) Scan | A, B | GREEN | 被怀疑是 double 错误的来源(反例 2)；F-4。任务：P3-EVAL-DOUBLE-ROUNDING、P3-EVAL-ORIGIN-SATURATION |
-| Sec 4.3, Algorithm 3 (l.866) Evaluate | A, B | GREEN | 已知缺陷：double 错误值(反例 2)、范围外的副本(Q-83)、F-4。任务：P3-EVAL-DOUBLE-ROUNDING、P3-EVAL-RANGE-COPIES、P3-EVAL-ORIGIN-SATURATION |
+| Sec 4.3, Algorithm 3 (l.866) Evaluate | A, B | GREEN | 已知缺陷：double 错误值(反例 2)、F-4。因这两项仍为 GREEN；范围外的副本(Q-83)已在 e031252 中修复。任务：P3-EVAL-DOUBLE-ROUNDING、P3-EVAL-ORIGIN-SATURATION |
 | Sec 4.3, Lemma 4.6 (l.885) | A, B | GREEN | 已知缺陷：double 间隙的舍入(F-1)。任务：P3-EVAL-DOUBLE-ROUNDING |
 | Sec 4.3, Lemma 4.7 (l.922) | A, B | GREEN | 未满足(统计了工作量，未测量运行时间) |
 
@@ -288,12 +294,17 @@ Deviations 列中。
   顶点为无穷大。它也用于每次基准测试试验(`docs/design/benchmark_protocol.md` 第 5 节)。
 - **性质测试**(`tests/property/`)。用于组件：引理陈述的不变式(例如 Evaluate 的 I1–I8，现在在
   P4-PROPERTY-EVAL 中也有固定种子、带收缩的测试；Lemma 4.7 的上界；Estimate 的 Las Vegas 行为；
-  日历的性质；Lemma 8.1–8.3)。工作量上界在开启 diagnostics 时计数；这里不测量运行时间。
+  日历的性质；Lemma 8.1–8.3，P4-PROPERTY-OUTER 加入了 Lemma 8.1 摆幅和小输入上
+  Lemma 8.3 的穷举检查)。工作量上界在开启 diagnostics 时计数；这里不测量运行时间。
 - **回归测试**(`tests/regression/`)。每个最小化的反例都在修复之前加入，并在 `tests/regression/cases/`
-  中留有记录(例如 `20261127-outer-delete-double`、`20261127-normalize-invalid-lengths`)。
+  中留有记录(例如 `20261127-outer-delete-double`、`20261127-normalize-invalid-lengths`、
+  `20261127-evaluate-range-copies`)。
 - **Sanitizer。** `make sanitizer`(preset `sanitizer`)和 GitHub Actions 的 `sanitizer` workflow。
   P4-SANITIZER：`main` b9a3f76 上的 sanitizer 45979821739 在全部测试(包括 Mode B 强制外层的测试)
-  上成功。之后的合并(09d7e58、2d65d96、8133b84、d0bd0cf)的 CI 尚未记录在 `docs/TASKS.md` 中。
+  上成功。`main` 8133b84(包含 09d7e58、2d65d96 和 d0bd0cf)上 ci 46333107912 和
+  sanitizer 46333107955 通过。7214201：push 的 ci 46338916012 成功；其 sanitizer 证据为
+  分支运行 46333261653(push 的 sanitizer 运行被之后的 push 取消)。6a54f66(包含 e031252)的 push 的 CI
+  仍在运行。
 - **独立审查。** 由未编写代码的正确性审查者完成的四份审查(`docs/reviews/`，结论见 2.2)。尚未独立
   审查的内容：外层流水线(Alg 8 l.8–17)、Sec 8.2 的组装，以及完整的 Mode B 差分检查(P4-REVIEW 和
   P4-DIFF-MODE-B 为 TODO)。审查的 fuzz 次数见各报告，此处不再重复。
@@ -301,8 +312,8 @@ Deviations 列中。
   - **Q-81**(已决定)：在 Estimate 的样本搜索中，路径长度 d + w 达到 2^64 时抛出
     `std::overflow_error`；这是实际路径的长度，契约允许。已在 P3-ESTIMATE-RADIUS-DOUBLE 中由测试固定。
   - **Q-83、Q-84**(已决定)：契约中的 d[u] + w 是到该顶点本身的暂定路径长度。状态副本的受约束距离
-    是辅助量；只有当某顶点的所有副本都没有值时才抛出 `overflow_error`。实现(P3-EVAL-RANGE-COPIES)
-    尚不在 `main` 上，因此 `main` 在反例 1 上仍会抛出异常。
+    是辅助量；只有当某顶点的所有副本都没有值时才抛出 `overflow_error`。已在 P3-EVAL-RANGE-COPIES
+    中实现，并在 e031252 合并到 `main`(回归用例 `20261127-evaluate-range-copies`)。
   - **Q-85**(已决定)：D-20 的日历量是辅助量，不得抛出异常。实现(P3-CALENDAR-SCALE-OVERFLOW)尚不在
     `main` 上。
 - **不使用 fast-math。** `cmake/Warnings.cmake` 强制 `-fno-fast-math`(ADR 0007)。
@@ -394,7 +405,7 @@ P6-BENCH-STANDARD(拟合等待 P6-SCALING)。`not applicable` 表示不适用。
 - 声称的 O(m + n log log log n) **没有复现**，也没有测量。在论文的常数下，外层构造在可行的输入上
   从不运行；它只在 Mode B 中运行，而在那里 D-7 降低了阈值，线性的主张不再成立。
 - 使行保持 GREEN 的已知缺陷列在 2.3 中。已知的错误值只出现在 Sec 4 的 `double` 上(F-1、反例 2)；
-  uint64 的缺陷是有效输入上的异常(F-4、Q-83、D-20)。
+  uint64 的缺陷是有效输入上的异常(F-4、D-20)。
 - uint64 范围：Sec 7.3 的日历以 2^10·max R < 2^64 为充分条件(D-20)；更大的输入即使距离能表示，
   也可能抛出 `std::overflow_error`(Q-85；P3-CALENDAR-SCALE-OVERFLOW 和 P3-WIDE-SCALED-KEYS 不在
   `main` 上)。
@@ -407,15 +418,14 @@ P6-BENCH-STANDARD(拟合等待 P6-SCALING)。`not applicable` 表示不适用。
 
 ### 7.2 未解决的问题
 
-来自 `main` 上的 `docs/research/open-questions.md`。Q-92 是在 e3dbbd7 之后的纯文档提交 5e0804c
-中加入的。
+来自 `main` 上的 `docs/research/open-questions.md`。
 
 | ID | 内容 | 状态 |
 |---|---|---|
 | Q-79 | Sec 8.2 的未对齐块无法端到端运行(uint64 和 double 都受阻) | Open(P4-SC14-UNALIGNED) |
 | Q-81 | Estimate 样本搜索：d + w 达到 2^64 时抛出异常 | 已决定：允许(路径长度) |
 | Q-82 | fallback 比例的分母 | Open(P6-FALLBACK-SHARE-DENOM) |
-| Q-83 | 溢出规则中的 d[u] + w 是否包括状态副本的受约束距离 | 已决定：不包括(实现 P3-EVAL-RANGE-COPIES 不在 `main` 上) |
+| Q-83 | 溢出规则中的 d[u] + w 是否包括状态副本的受约束距离 | 已决定：不包括(已在 P3-EVAL-RANGE-COPIES 中实现，e031252) |
 | Q-84 | 取副本最小值时没有值的顶点如何处理 | 已决定 |
 | Q-85 | D-20 的日历量是路径长度还是辅助量 | 已决定：辅助量，不得抛出异常(实现不在 `main` 上) |
 | Q-86 | 数值原因导致的 Lemma 7.9 违反应为 `std::logic_error` 还是 `std::domain_error` | Open |
@@ -424,7 +434,7 @@ P6-BENCH-STANDARD(拟合等待 P6-SCALING)。`not applicable` 表示不适用。
 | Q-89 | Sec 8.1 没有库侧的检查器 `check_outer_states` | Open |
 | Q-90 | 是否为接受的 c0 设上限(c0 = 2^30 时 Evaluate 不返回) | Open |
 | Q-91 | `evaluate_normalized` 和 `PortionedEvaluator` 不检查手工构造的 `NormalizedHierarchy` | Open |
-| Q-92 | 原子规模与外层 b。可由论文推出：每个原子的顶点数少于 b(Sec 7.3 l.1708、Lemma 7.5)，而 Alg 4 的 radial 分支需要 N ≥ 32(Sec 5.4 l.1206)，因此 radial 原子需要外层 b ≥ 33。b ≥ 64 时 radial 原子出现的次数无法由论文预测。来源：P5-EXP-THRESHOLDS(降低了阈值的 Mode B；不在 `main` 上)中的观察 | Open |
+| Q-92 | 原子规模与外层 b。可由论文推出：每个原子的顶点数少于 b(Sec 7.3 l.1708、Lemma 7.5)，而 Alg 4 的 radial 分支需要 N ≥ 32(Sec 5.4 l.1206)，因此 radial 原子需要外层 b ≥ 33。b ≥ 64 时 radial 原子出现的次数无法由论文预测。来源：P5-EXP-THRESHOLDS(降低了阈值的 Mode B；`main` 7214201)中的观察 | Open |
 | Q-05 | 整数对数表还是 `bit_width`(D-2) | 需要协商 |
 | Q-43 | Estimate 中的多字整数 H 和 j | 需要协商 |
 | Q-45 | Mode B 中 NameRoutes 的上限(D-10) | 需要协商 |
@@ -432,17 +442,15 @@ P6-BENCH-STANDARD(拟合等待 P6-SCALING)。`not applicable` 表示不适用。
 
 ### 7.3 未合并的工作(不是结果)
 
-下列任务在分支上有不在 `main` 上的工作(`docs/PROGRESS.md` 的 "Resume here")。它们都不是本报告的
-结果；这里只列出状态。
+下列任务在 `wip/*` 分支上有不在 `main` 上的工作(`docs/PROGRESS.md` 的 "Resume here")。它们都不是
+本报告的结果；这里只列出状态。
 
-| 任务 | 状态 |
-|---|---|
-| P5-EXP-THRESHOLDS | 已在分支上完成并提交；已触发 CI；未合并 |
-| P3-EVAL-RANGE-COPIES | 已在分支上完成并提交；尚未送入 CI |
-| P3-EVAL-ORIGIN-SATURATION | 修复已提交到分支；证据到 GREEN 为止(缺少 REFACTOR 和 done) |
-| P3-EVAL-DOUBLE-ROUNDING | 尚未开始 |
-| P3-CALENDAR-SCALE-OVERFLOW | 修复和测试未提交；证据中有 RED 事件，没有 GREEN |
-| P4-PROPERTY-OUTER | 第一版在分支上；慢用例的拆分未提交 |
+| 任务 | 分支 | 状态 |
+|---|---|---|
+| P3-EVAL-ORIGIN-SATURATION | `wip/p3-eval-origin-saturation` | 修复已提交；证据到 GREEN 为止(缺少 REFACTOR 和 done)；已触发 CI |
+| P3-CALENDAR-SCALE-OVERFLOW | `wip/p3-calendar-scale-overflow` | 修复和测试以 WIP 提交；证据中有 RED 事件，没有 GREEN；已触发 CI |
+| P3-EVAL-DOUBLE-ROUNDING | `wip/handoff`(仅草稿) | 尚未开始(TODO) |
+| P4-COVERAGE | `wip/p4-coverage` | 已提交覆盖率 workflow(仅手动触发)；没有 TDD 证据(TODO) |
 
 ## 8. 复现步骤
 

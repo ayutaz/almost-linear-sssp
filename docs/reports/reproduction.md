@@ -5,8 +5,8 @@
 **Status: draft for task P6-REPORT.** The structure and the settled content are written; every
 measured result is `not measured`. Nothing in this report is an estimate.
 
-State: `main` at e3dbbd7 (2026-11-30); the code is as of 8133b84, and the later commits change
-documents only. Sources: `docs/PAPER_MAPPING.md` (Status column and the D
+State: `main` at 6a54f66 (2026-11-30), which is also the last code change; the CI of that push was
+still running when this was written. Sources: `docs/PAPER_MAPPING.md` (Status column and the D
 table), `docs/research/open-questions.md`, `docs/TASKS.md`, `docs/PROGRESS.md`, `docs/reviews/`,
 `docs/design/benchmark_protocol.md`. Statuses below are copied from `PAPER_MAPPING.md`; if they
 change, regenerate the affected sections. Work that exists only on task branches is not a result
@@ -35,7 +35,7 @@ of this report; it is listed with its state in 7.3.
 | Mode | Directory | What it is | Outer construction (Alg 8 l.8–17) | Benchmark name |
 |---|---|---|---|---|
 | A, paper-faithful | `src/paper/` | Only the paper's steps, with the paper's thresholds and constants. Deviations are recorded (section 3) | Implemented and wired with the paper's constants (Q-04), but not reached for N < 2^64; every call takes the base case and records a `FallbackRecord` | `paper-faithful` (scan base case), `paper-faithful-d1` (D-1, binary-heap base case) |
-| B, paper-experimental | `src/experimental/paper_experimental/` | The same shared code as Mode A (one implementation, Q-04) with time-only constants changed through `PaperParams`: thresholds and separator size (D-7), NameRoutes factors (D-17), retry cap (D-10). Local variants D-8 and D-11. Constants that affect correctness cannot be changed | Runs when forced through `PaperParams`. An input whose correctness cannot be established is a failure; no other search is substituted | `paper-experimental` is a reserved schema name; it is **not registered** in the benchmark runner on `main` |
+| B, paper-experimental | `src/experimental/paper_experimental/` | The same shared code as Mode A (one implementation, Q-04) with time-only constants changed through `PaperParams`: thresholds and separator size (D-7), NameRoutes factors (D-17), retry cap (D-10). Local variants D-8 and D-11. Constants that affect correctness cannot be changed | Runs when forced through `PaperParams`. The named Q-03 threshold settings (`q03_threshold_settings`, P5-EXP-THRESHOLDS) run the outer and the local radial constructions on feasible sizes; the branch taken is recorded in Diagnostics (`mode_b.branch.*`, `mode_b.local.*`). An input whose correctness cannot be established is a failure; no other search is substituted | `paper-experimental` is a reserved schema name; it is **not registered** in the benchmark runner on `main` |
 | C, practical-optimized | `src/experimental/practical/` | `practical-local` (`practical::local_sssp`): a practical SSSP built on the local hierarchy and Evaluate. Not the paper's algorithm; it has no outer construction and does not claim the complexity of Theorem 1 | None | `practical-local` (uint64 only in the runner) |
 
 Mode B results are not results of "the paper's algorithm": D-7 changes the thresholds, and the
@@ -51,8 +51,10 @@ GREEN = unit tests pass, but the VERIFIED condition is not met (sometimes becaus
 that contains the component ("A, B" = shared by Mode A and Mode B, ADR 0003).
 
 Totals over the 92 rows of 2.5: VERIFIED 53 (including 2 "base branch only"), GREEN 38, DEVIATES 1,
-TODO 0. Rows of the threshold table (`PAPER_MAPPING.md` section 2) are not repeated here; they are
-GREEN except those marked VERIFIED there.
+TODO 0. The threshold table (`PAPER_MAPPING.md` section 2) is not repeated in 2.5 and is counted in
+the last row of the table below: 16 rows, including the Mode B threshold-settings row added in
+P5-EXP-THRESHOLDS (GREEN). One of the 16 rows has a split status (GREEN for fib_heap, VERIFIED for
+mst, forest_queries and split_findmin) and is not counted in the two columns.
 
 | Section | Rows | VERIFIED | GREEN | DEVIATES |
 |---|---|---|---|---|
@@ -63,6 +65,7 @@ GREEN except those marked VERIFIED there.
 | Sec 6 | 12 | 7 | 5 | 0 |
 | Sec 7 | 13 | 13 | 0 | 0 |
 | Sec 8 | 12 | 6 (1 base branch only) | 5 | 1 |
+| Threshold table (`PAPER_MAPPING.md` section 2) | 16 | 2 | 13 | 0 |
 
 Independent reviews (verdicts as the reviewers recorded them; no re-review has been run after the
 fixes):
@@ -72,7 +75,7 @@ fixes):
 | Sec 1–2 | none | n/a | Sec 2 items are covered by the owner-model review below |
 | Sec 3 | `docs/reviews/P4-REVIEW-owner-model.md` | FAIL (one contract violation, no wrong value found) | see Sec 6–7 |
 | Sec 4 | `docs/reviews/P4-REVIEW-hierarchy.md` | FAIL | F-1 (double gaps, wrong distance) and F-4 (uint64 origin rule, `logic_error` on valid input) are open; F-2 and F-3 (invalid input only) fixed in P3-NORMALIZE-INVALID |
-| Sec 5 | `docs/reviews/P4-REVIEW-local.md` | FAIL | Counterexample 1 (`overflow_error`): Q-83 decided, the fix P3-EVAL-RANGE-COPIES is not on `main`. Counterexample 2 (double Evaluate below the true distance): P3-EVAL-DOUBLE-ROUNDING not started |
+| Sec 5 | `docs/reviews/P4-REVIEW-local.md` | FAIL | Counterexample 1 (`overflow_error`): Q-83 decided, fixed in P3-EVAL-RANGE-COPIES (on `main`, e031252). Counterexample 2 (double Evaluate below the true distance): P3-EVAL-DOUBLE-ROUNDING not started |
 | Sec 6–7 | `docs/reviews/P4-REVIEW-owner-model.md` | FAIL (same report) | F-1 (D-20 calendars throw inside the stated range): the fix P3-CALENDAR-SCALE-OVERFLOW is not on `main`. F-2: Q-81 decided. F-3 (double radius test): fixed in P3-ESTIMATE-RADIUS-DOUBLE |
 | Sec 8 | `docs/reviews/P4-REVIEW-outer.md` | PASS for the public entry and the base-case path (reviewed at 552b3de) | Items 10 and 12 (Sec 8.1 double deletion test) fixed in P3-OUTER-DELETE-DOUBLE; item 16 is Q-82. The outer pipeline (Alg 8 l.8–17) and the Sec 8.2 assembly were out of scope and have not been reviewed independently |
 
@@ -83,7 +86,7 @@ fixes):
 | Sec 4.2, Lemma 4.4 and Lemma 4.5 | double gap rounding gives a wrong distance (P4-REVIEW-hierarchy F-1) | P3-EVAL-DOUBLE-ROUNDING |
 | Sec 4.3 (l.781–832) slots, deadlines, runs | uint64 saturated origin comparison throws `std::logic_error` on a valid input (P4-REVIEW-hierarchy F-4) | P3-EVAL-ORIGIN-SATURATION |
 | Sec 4.3, Algorithm 2 Scan | suspected source of the double error of P4-REVIEW-local counterexample 2 (root cause to be confirmed); F-4 | P3-EVAL-DOUBLE-ROUNDING, P3-EVAL-ORIGIN-SATURATION |
-| Sec 4.3, Algorithm 3 Evaluate | wrong value (below the true distance) for full-precision double (P4-REVIEW-local counterexample 2); a state copy outside the range raises `overflow_error` although every d[u]+w fits (counterexample 1, Q-83); F-4 | P3-EVAL-DOUBLE-ROUNDING, P3-EVAL-RANGE-COPIES, P3-EVAL-ORIGIN-SATURATION |
+| Sec 4.3, Algorithm 3 Evaluate | wrong value (below the true distance) for full-precision double (P4-REVIEW-local counterexample 2); F-4. The row stays GREEN for these two. (Counterexample 1, a state copy outside the range raising `overflow_error` although every d[u]+w fits, Q-83, is fixed on `main` in e031252) | P3-EVAL-DOUBLE-ROUNDING, P3-EVAL-ORIGIN-SATURATION |
 | Sec 4.3, Lemma 4.6 | double gap rounding gives a wrong distance (F-1) | P3-EVAL-DOUBLE-ROUNDING |
 | Sec 8.2 and Lemma 8.4 | distances on unaligned inputs are not checked end to end (Q-79, Open) | P4-SC14-UNALIGNED |
 | Sec 8.3, Algorithm 8 l.8–17 outer construction | D-20 throws on auxiliary calendar quantities for inputs whose distances fit (minimal counterexample: one edge of 2^55, b = 3), against the overflow rule (Q-85) | P3-CALENDAR-SCALE-OVERFLOW; P3-WIDE-SCALED-KEYS for max R ≥ 2^56 |
@@ -98,10 +101,13 @@ reason is in the last column of 2.5.
 |---|---|---|---|---|
 | P3-OUTER-PIPELINE | Alg 8 l.8–17 | Outer construction `outer_construction` (`src/paper/outer/shortest_paths`); Mode A wired with the paper's constants (unreachable), Mode B forced through `PaperParams`; differential tests PL-4–PL-11 against Bellman–Ford and baseline Dijkstra | TODO → GREEN (D-20, 2.3) | DONE (b9a3f76; ci 45979821820, sanitizer 45979821739 green) |
 | P4-SANITIZER | — | Full suite under the sanitizer preset, including the Mode B forced-outer test `tests/differential/paper_experimental/test_outer_forced_vs_dijkstra.cpp` | — | DONE (sanitizer run 45979821739 on b9a3f76: success) |
-| P3-OUTER-DELETE-DOUBLE | Sec 8.1 l.1967 | Exact deletion test for double (error-free expansion), no `overflow_error`; D-32 | Sec 8.1 and Lemma 8.1: GREEN → VERIFIED | IN_PROGRESS (merged in 09d7e58; waits for the CI of that push) |
-| P3-ESTIMATE-RADIUS-DOUBLE | Sec 6.2, Alg 6 | double radius test holds power-of-two multiples as (value, exponent) pairs; the uint64 throw at 2^64 (Q-81) is pinned by a test | Estimate stays VERIFIED | IN_PROGRESS (merged in 2d65d96; waits for the CI of that push) |
-| P3-NORMALIZE-INVALID | Sec 4.1, Def 4.1 l.656 | `normalize` rejects invalid arc and link lengths with `std::invalid_argument`; D-33, D-34; opened Q-90, Q-91 | Lemma 4.3 stays GREEN | IN_PROGRESS (merged in 8133b84; waits for the CI of that push) |
-| P4-PROPERTY-EVAL | Sec 4.3 | Seeded property tests of the Evaluate invariants I1–I8 with shrinking and Scan-order checks (`tests/property/paper/test_evaluate_invariants_property.cpp`) | Sec 4 rows stay GREEN (defects of 2.3) | IN_PROGRESS (merged in d0bd0cf; waits for the CI of that push) |
+| P3-OUTER-DELETE-DOUBLE | Sec 8.1 l.1967 | Exact deletion test for double (error-free expansion), no `overflow_error`; D-32 | Sec 8.1 and Lemma 8.1: GREEN → VERIFIED | DONE (09d7e58; `main` 8133b84: ci 46333107912, sanitizer 46333107955 green) |
+| P3-ESTIMATE-RADIUS-DOUBLE | Sec 6.2, Alg 6 | double radius test holds power-of-two multiples as (value, exponent) pairs; the uint64 throw at 2^64 (Q-81) is pinned by a test | Estimate stays VERIFIED | DONE (2d65d96; `main` 8133b84: ci 46333107912, sanitizer 46333107955 green) |
+| P3-NORMALIZE-INVALID | Sec 4.1, Def 4.1 l.656 | `normalize` rejects invalid arc and link lengths with `std::invalid_argument`; D-33, D-34; opened Q-90, Q-91 | Lemma 4.3 stays GREEN | DONE (8133b84; ci 46333107912, sanitizer 46333107955 green) |
+| P4-PROPERTY-EVAL | Sec 4.3 | Seeded property tests of the Evaluate invariants I1–I8 with shrinking and Scan-order checks (`tests/property/paper/test_evaluate_invariants_property.cpp`) | Sec 4 rows stay GREEN (defects of 2.3) | DONE (d0bd0cf; `main` 8133b84: ci 46333107912, sanitizer 46333107955 green) |
+| P5-EXP-THRESHOLDS | Sec 2 l.286, Alg 4 l.2, Alg 8 l.4, Sec 5.4 l.1206 (Mode B) | Named Q-03 threshold settings (`src/experimental/paper_experimental/thresholds.hpp: q03_threshold_settings`) run the outer construction and the local radial construction in Mode B; the branch taken is recorded in Diagnostics; differential test `tests/differential/paper_experimental/test_thresholds_vs_bellman_ford.cpp` against Bellman–Ford and `verify_sssp` | New Mode B threshold-settings row in the threshold table: GREEN (no property test yet) | DONE (7214201; push ci 46338916012 success; sanitizer evidence: branch run 46333261653) |
+| P3-EVAL-RANGE-COPIES | Sec 4.3, Alg 2 l.11, Alg 8 l.15 | Implements Q-83 and Q-84: a state copy that received only offers outside the range stays without a value; `overflow_error` only for a vertex none of whose copies has a value; regression test `tests/regression/test_evaluate_range_copies.cpp` (`20261127-evaluate-range-copies`) | Evaluate stays GREEN (double rounding and origin saturation remain) | IN_PROGRESS (merged in e031252; waits for the CI of the `main` push 6a54f66) |
+| P4-PROPERTY-OUTER | Sec 8.1, Lemma 8.1 and Lemma 8.3 | Property tests of the Lemma 8.1 swing and of Lemma 8.3 by exhaustive SCC equality on small inputs (`tests/property/paper/test_lemma81_swing_property.cpp`, `tests/property/paper/test_lemma83_exhaustive_property.cpp`); slow cases split into items under 150 s | Lemma 8.1 and Lemma 8.3 stay VERIFIED | IN_PROGRESS (merged in 6a54f66; waits for the CI of that push) |
 
 Also changed in `PAPER_MAPPING.md` since the previous draft: Sec 4.3 slots and Lemma 4.6 went from
 VERIFIED back to GREEN (review findings F-1, F-4).
@@ -161,7 +167,7 @@ Tests: unit (hand traces), differential against Dijkstra / Floyd–Warshall, pro
 | Sec 4.2, Lemma 4.5 (l.758) | A, B | GREEN | Known defect: as Lemma 4.4. Task: P3-EVAL-DOUBLE-ROUNDING |
 | Sec 4.3 (l.781–832): slots, deadlines, runs, supplemental offers | A, B | GREEN | Known defect: uint64 saturated origin comparison (F-4). Task: P3-EVAL-ORIGIN-SATURATION |
 | Sec 4.3, Algorithm 2 (l.834) Scan | A, B | GREEN | Suspected source of the double error (counterexample 2); F-4. Tasks: P3-EVAL-DOUBLE-ROUNDING, P3-EVAL-ORIGIN-SATURATION |
-| Sec 4.3, Algorithm 3 (l.866) Evaluate | A, B | GREEN | Known defects: double wrong value (counterexample 2); copies outside the range (Q-83); F-4. Tasks: P3-EVAL-DOUBLE-ROUNDING, P3-EVAL-RANGE-COPIES, P3-EVAL-ORIGIN-SATURATION |
+| Sec 4.3, Algorithm 3 (l.866) Evaluate | A, B | GREEN | Known defects: double wrong value (counterexample 2); F-4. Stays GREEN for these two; copies outside the range (Q-83) fixed in e031252. Tasks: P3-EVAL-DOUBLE-ROUNDING, P3-EVAL-ORIGIN-SATURATION |
 | Sec 4.3, Lemma 4.6 (l.885) | A, B | GREEN | Known defect: double gap rounding (F-1). Task: P3-EVAL-DOUBLE-ROUNDING |
 | Sec 4.3, Lemma 4.7 (l.922) | A, B | GREEN | Not met (work counted, running time not measured) |
 
@@ -298,15 +304,18 @@ Rules: `CLAUDE.md` (correctness rules, TDD), `.claude/skills/correctness-review/
   (`docs/design/benchmark_protocol.md` section 5).
 - **Property tests** (`tests/property/`). Used for components: invariants stated by the lemmas
   (e.g. I1–I8 of Evaluate, now also as seeded tests with shrinking in P4-PROPERTY-EVAL; Lemma 4.7
-  bounds; Las Vegas behaviour of Estimate; calendar properties; Lemmas 8.1–8.3). Work bounds are
+  bounds; Las Vegas behaviour of Estimate; calendar properties; Lemmas 8.1–8.3, with the Lemma 8.1 swing and an exhaustive Lemma 8.3 check on
+  small inputs added in P4-PROPERTY-OUTER). Work bounds are
   counted with diagnostics on; running times are not measured here.
 - **Regression tests** (`tests/regression/`). Every minimised counterexample is added before its fix,
   with a record in `tests/regression/cases/` (for example `20261127-outer-delete-double`,
-  `20261127-normalize-invalid-lengths`).
+  `20261127-normalize-invalid-lengths`, `20261127-evaluate-range-copies`).
 - **Sanitizers.** `make sanitizer` (preset `sanitizer`) and the `sanitizer` GitHub Actions workflow.
   P4-SANITIZER: sanitizer run 45979821739 on `main` b9a3f76 succeeded on the full suite, including
-  the Mode B forced-outer test. The CI of the later merges (09d7e58, 2d65d96, 8133b84, d0bd0cf) is
-  not yet recorded in `docs/TASKS.md`.
+  the Mode B forced-outer test. `main` 8133b84 (with 09d7e58, 2d65d96 and d0bd0cf): ci 46333107912 and
+  sanitizer 46333107955 green. 7214201: push ci 46338916012 succeeded; its sanitizer evidence is the branch
+  run 46333261653 (the push sanitizer run was cancelled by a later push). The CI of the push 6a54f66
+  (with e031252) is still running.
 - **Independent review.** Four reviews by a correctness reviewer who did not write the code
   (`docs/reviews/`, verdicts in 2.2). Not yet reviewed independently: the outer pipeline
   (Alg 8 l.8–17), the Sec 8.2 assembly, and the full Mode B differential check (P4-REVIEW and
@@ -318,8 +327,8 @@ Rules: `CLAUDE.md` (correctness rules, TDD), `.claude/skills/correctness-review/
     test in P3-ESTIMATE-RADIUS-DOUBLE.
   - **Q-83, Q-84** (decided): the d[u] + w of the contract is a tentative path length to the vertex
     itself. The constrained distance of a state copy is an auxiliary quantity; `overflow_error` is
-    thrown only for a vertex none of whose copies has a value. The implementation
-    (P3-EVAL-RANGE-COPIES) is not on `main` yet, so `main` still throws in counterexample 1.
+    thrown only for a vertex none of whose copies has a value. Implemented in P3-EVAL-RANGE-COPIES,
+    merged into `main` in e031252 (regression case `20261127-evaluate-range-copies`).
   - **Q-85** (decided): the D-20 calendar quantities are auxiliary and must not throw. The
     implementation (P3-CALENDAR-SCALE-OVERFLOW) is not on `main` yet.
 - **No fast-math.** `cmake/Warnings.cmake` forces `-fno-fast-math` (ADR 0007).
@@ -421,7 +430,7 @@ Facts of `main` today:
   constants the outer construction never runs on a feasible input; it runs only in Mode B, where
   D-7 lowers the thresholds and the linearity claim no longer holds.
 - Known defects that keep rows GREEN are listed in 2.3. Wrong values are known only for `double` in
-  Sec 4 (F-1, counterexample 2); the uint64 defects are exceptions on valid inputs (F-4, Q-83, D-20).
+  Sec 4 (F-1, counterexample 2); the uint64 defects are exceptions on valid inputs (F-4, D-20).
 - uint64 range: the Sec 7.3 calendars need 2^10·max R < 2^64 as a sufficient condition (D-20);
   larger inputs can raise `std::overflow_error` although their distances fit (Q-85;
   P3-CALENDAR-SCALE-OVERFLOW and P3-WIDE-SCALED-KEYS are not on `main`).
@@ -435,15 +444,14 @@ Facts of `main` today:
 
 ### 7.2 Open questions
 
-From `docs/research/open-questions.md` on `main`. Q-92 was added in 5e0804c, a documents-only
-commit after e3dbbd7.
+From `docs/research/open-questions.md` on `main`.
 
 | ID | Subject | State |
 |---|---|---|
 | Q-79 | Sec 8.2 unaligned blocks cannot be run end to end (uint64 and double both blocked) | Open (P4-SC14-UNALIGNED) |
 | Q-81 | Estimate sample search: d + w reaching 2^64 throws | Decided: allowed (path length) |
 | Q-82 | Denominator of the fallback share | Open (P6-FALLBACK-SHARE-DENOM) |
-| Q-83 | Does d[u] + w of the overflow rule include constrained distances of state copies? | Decided: no (implementation P3-EVAL-RANGE-COPIES not on `main`) |
+| Q-83 | Does d[u] + w of the overflow rule include constrained distances of state copies? | Decided: no (implemented in P3-EVAL-RANGE-COPIES, e031252) |
 | Q-84 | Vertices without a value when the minimum over copies is taken | Decided |
 | Q-85 | D-20 calendar quantities: path lengths or auxiliary quantities? | Decided: auxiliary, must not throw (implementation not on `main`) |
 | Q-86 | Numeric violations of Lemma 7.9 as `std::logic_error` or `std::domain_error` | Open |
@@ -452,7 +460,7 @@ commit after e3dbbd7.
 | Q-89 | No library-side checker `check_outer_states` for Sec 8.1 | Open |
 | Q-90 | Upper bound on the accepted c0 (Evaluate does not return for c0 = 2^30) | Open |
 | Q-91 | `evaluate_normalized` and `PortionedEvaluator` do not check a hand-built `NormalizedHierarchy` | Open |
-| Q-92 | Atom size versus the outer b. From the paper: every atom has fewer than b vertices (Sec 7.3 l.1708, Lemma 7.5) and Alg 4's radial branch needs N ≥ 32 (Sec 5.4 l.1206), so a radial atom needs outer b ≥ 33. How often radial atoms occur at b ≥ 64 cannot be predicted from the paper. Source: an observation in P5-EXP-THRESHOLDS (Mode B with lowered thresholds; not on `main`) | Open |
+| Q-92 | Atom size versus the outer b. From the paper: every atom has fewer than b vertices (Sec 7.3 l.1708, Lemma 7.5) and Alg 4's radial branch needs N ≥ 32 (Sec 5.4 l.1206), so a radial atom needs outer b ≥ 33. How often radial atoms occur at b ≥ 64 cannot be predicted from the paper. Source: an observation in P5-EXP-THRESHOLDS (Mode B with lowered thresholds; `main` 7214201) | Open |
 | Q-05 | Integer log table or `bit_width` (D-2) | Needs agreement |
 | Q-43 | Multi-word integers H and j in Estimate | Needs agreement |
 | Q-45 | Capping NameRoutes in Mode B (D-10) | Needs agreement |
@@ -460,17 +468,15 @@ commit after e3dbbd7.
 
 ### 7.3 Unmerged work (not results)
 
-These tasks have work on branches that is not on `main` (`docs/PROGRESS.md`, "Resume here"). None
-of it is a result of this report; only the state is listed.
+These tasks have work on `wip/*` branches that is not on `main` (`docs/PROGRESS.md`, "Resume
+here"). None of it is a result of this report; only the state is listed.
 
-| Task | State |
-|---|---|
-| P5-EXP-THRESHOLDS | Done and committed on a branch; CI dispatched; not merged |
-| P3-EVAL-RANGE-COPIES | Done and committed on a branch; not yet sent to CI |
-| P3-EVAL-ORIGIN-SATURATION | Fix committed on a branch; evidence at GREEN (REFACTOR and done missing) |
-| P3-EVAL-DOUBLE-ROUNDING | Not started |
-| P3-CALENDAR-SCALE-OVERFLOW | Fix and tests not committed; evidence has RED events and no GREEN |
-| P4-PROPERTY-OUTER | First version on a branch; splitting of slow cases not committed |
+| Task | Branch | State |
+|---|---|---|
+| P3-EVAL-ORIGIN-SATURATION | `wip/p3-eval-origin-saturation` | Fix committed; evidence at GREEN (REFACTOR and done missing); CI dispatched |
+| P3-CALENDAR-SCALE-OVERFLOW | `wip/p3-calendar-scale-overflow` | Fix and tests committed as WIP; evidence has RED events and no GREEN; CI dispatched |
+| P3-EVAL-DOUBLE-ROUNDING | `wip/handoff` (drafts only) | Not started (TODO) |
+| P4-COVERAGE | `wip/p4-coverage` | Coverage workflow (dispatch only) committed; no TDD evidence (TODO) |
 
 ## 8. How to reproduce
 

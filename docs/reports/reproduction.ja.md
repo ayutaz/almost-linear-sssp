@@ -5,7 +5,8 @@
 **状態：タスク P6-REPORT の下書き。** 構成と、確定した内容は書いてあります。計測の結果は、すべて
 `not measured`(未計測)です。この報告書には推定の数値はありません。
 
-対象：`main` の e3dbbd7(2026-11-30)。コードは 8133b84 の時点で、そのあとは文書だけの変更です。
+対象：`main` の 6a54f66(2026-11-30)。コードの最後の変更も 6a54f66 です。書いた時点では、その push の
+CI はまだ回っている途中でした。
 出どころ：`docs/PAPER_MAPPING.md`(Status の列と D の表)、
 `docs/research/open-questions.md`、`docs/TASKS.md`、`docs/PROGRESS.md`、`docs/reviews/`、
 `docs/design/benchmark_protocol.md`。以下の状態は `PAPER_MAPPING.md` から写したものです。状態が
@@ -35,7 +36,7 @@
 | モード | ディレクトリ | 中身 | 外側の構成(Alg 8 l.8–17) | ベンチマークの名前 |
 |---|---|---|---|---|
 | A、paper-faithful | `src/paper/` | 論文の手順だけを、論文の閾値と定数のまま実装。逸脱は記録する(3 節) | 実装済みで、論文の定数のまま組み込まれている(Q-04)。ただし N < 2^64 では入らない。どの呼び出しも基本の場合に進み、`FallbackRecord` を残す | `paper-faithful`(走査版の基本の場合)、`paper-faithful-d1`(D-1、二分ヒープ版の基本の場合) |
-| B、paper-experimental | `src/experimental/paper_experimental/` | Mode A と同じ共有のコード(実装は1つ、Q-04)。時間にだけ効く定数を `PaperParams` で変える：閾値と区切りの大きさ(D-7)、NameRoutes の係数(D-17)、再試行の上限(D-10)。局所の変種 D-8 と D-11。正しさに効く定数は変えられない | `PaperParams` で強制したときに動く。正しさを確かめられない入力は失敗とし、ほかの探索で置き換えない | `paper-experimental` はスキーマ上の予約名。`main` のベンチマークの runner には**登録されていない** |
+| B、paper-experimental | `src/experimental/paper_experimental/` | Mode A と同じ共有のコード(実装は1つ、Q-04)。時間にだけ効く定数を `PaperParams` で変える：閾値と区切りの大きさ(D-7)、NameRoutes の係数(D-17)、再試行の上限(D-10)。局所の変種 D-8 と D-11。正しさに効く定数は変えられない | `PaperParams` で強制したときに動く。Q-03 の名前つきの閾値の組(`q03_threshold_settings`、P5-EXP-THRESHOLDS)で、現実的な大きさでも外側の構成と局所の radial の構成が動く。通った分岐は Diagnostics に記録する(`mode_b.branch.*`、`mode_b.local.*`)。正しさを確かめられない入力は失敗とし、ほかの探索で置き換えない | `paper-experimental` はスキーマ上の予約名。`main` のベンチマークの runner には**登録されていない** |
 | C、practical-optimized | `src/experimental/practical/` | `practical-local`(`practical::local_sssp`)：局所の階層と Evaluate の上に作った実用の SSSP。論文のアルゴリズムではない。外側の構成を持たず、Theorem 1 の計算量も主張しない | なし | `practical-local`(runner では uint64 のみ) |
 
 Mode B の結果は「論文のアルゴリズム」の結果ではありません。D-7 は閾値を変え、D-7 のもとでは
@@ -50,8 +51,10 @@ Mode B の結果は「論文のアルゴリズム」の結果ではありませ�
 「Mode」は部品を含むモード(「A, B」は Mode A と Mode B で共有、ADR 0003)。
 
 2.5 の 92 行の合計：VERIFIED 53(「base branch only」の 2 を含む)、GREEN 38、DEVIATES 1、
-TODO 0。閾値の表(`PAPER_MAPPING.md` の 2 節)の行はここでは繰り返しません。そこで VERIFIED と
-した行を除き、GREEN です。
+TODO 0。閾値の表(`PAPER_MAPPING.md` の 2 節)は 2.5 では繰り返さず、下の表の最後の行で数えます：
+16 行で、P5-EXP-THRESHOLDS で加わった Mode B の閾値の設定の行(GREEN)を含みます。16 行のうち1行は
+状態が分かれている(fib_heap は GREEN、mst、forest_queries、split_findmin は VERIFIED)ので、2つの
+列には数えていません。
 
 | 節 | 行数 | VERIFIED | GREEN | DEVIATES |
 |---|---|---|---|---|
@@ -62,6 +65,7 @@ TODO 0。閾値の表(`PAPER_MAPPING.md` の 2 節)の行はここでは繰り�
 | Sec 6 | 12 | 7 | 5 | 0 |
 | Sec 7 | 13 | 13 | 0 | 0 |
 | Sec 8 | 12 | 6(うち 1 は base branch only) | 5 | 1 |
+| 閾値の表(`PAPER_MAPPING.md` の 2 節) | 16 | 2 | 13 | 0 |
 
 独立のレビュー(判定はレビュー担当が記録したとおり。修正の後に、レビューはやり直していません)：
 
@@ -70,7 +74,7 @@ TODO 0。閾値の表(`PAPER_MAPPING.md` の 2 節)の行はここでは繰り�
 | Sec 1–2 | なし | 該当なし | Sec 2 の項目は、下の owner-model のレビューが扱っている |
 | Sec 3 | `docs/reviews/P4-REVIEW-owner-model.md` | FAIL(契約の違反が1件、誤った値は見つからず) | Sec 6–7 の行を見る |
 | Sec 4 | `docs/reviews/P4-REVIEW-hierarchy.md` | FAIL | F-1(double の隙間、誤った距離)と F-4(uint64 の原点の規則、正しい入力で `logic_error`)は未解決。F-2 と F-3(不正な入力のみ)は P3-NORMALIZE-INVALID で修正 |
-| Sec 5 | `docs/reviews/P4-REVIEW-local.md` | FAIL | 反例 1(`overflow_error`)：Q-83 は決定済み、修正の P3-EVAL-RANGE-COPIES は `main` に無い。反例 2(double の Evaluate が真の距離より小さい)：P3-EVAL-DOUBLE-ROUNDING は未着手 |
+| Sec 5 | `docs/reviews/P4-REVIEW-local.md` | FAIL | 反例 1(`overflow_error`)：Q-83 は決定済み、P3-EVAL-RANGE-COPIES で修正(`main` の e031252)。反例 2(double の Evaluate が真の距離より小さい)：P3-EVAL-DOUBLE-ROUNDING は未着手 |
 | Sec 6–7 | `docs/reviews/P4-REVIEW-owner-model.md` | FAIL(同じ報告) | F-1(D-20 のカレンダーが、示した範囲の中で例外を投げる)：修正の P3-CALENDAR-SCALE-OVERFLOW は `main` に無い。F-2：Q-81 で決定。F-3(double の半径の判定)：P3-ESTIMATE-RADIUS-DOUBLE で修正 |
 | Sec 8 | `docs/reviews/P4-REVIEW-outer.md` | 公開の入口と基本の場合の経路は PASS(552b3de でレビュー) | 項目 10 と 12(Sec 8.1 の double の削除の判定)は P3-OUTER-DELETE-DOUBLE で修正。項目 16 は Q-82。外側のパイプライン(Alg 8 l.8–17)と Sec 8.2 の組み立ては範囲外で、独立のレビューはまだ無い |
 
@@ -81,7 +85,7 @@ TODO 0。閾値の表(`PAPER_MAPPING.md` の 2 節)の行はここでは繰り�
 | Sec 4.2、Lemma 4.4 と Lemma 4.5 | double の隙間の丸めで、誤った距離が出る(P4-REVIEW-hierarchy F-1) | P3-EVAL-DOUBLE-ROUNDING |
 | Sec 4.3(l.781–832)スロット、期限、run | uint64 で飽和した原点の比較が、正しい入力で `std::logic_error` を投げる(P4-REVIEW-hierarchy F-4) | P3-EVAL-ORIGIN-SATURATION |
 | Sec 4.3、Algorithm 2 Scan | P4-REVIEW-local 反例 2 の double の誤りの出どころと疑われる(根本の原因は未確認)。F-4 | P3-EVAL-DOUBLE-ROUNDING、P3-EVAL-ORIGIN-SATURATION |
-| Sec 4.3、Algorithm 3 Evaluate | 精度いっぱいの double で誤った値(真の距離より小さい)を返す(P4-REVIEW-local 反例 2)。どの d[u]+w も収まるのに、範囲の外の状態の複製が `overflow_error` を出す(反例 1、Q-83)。F-4 | P3-EVAL-DOUBLE-ROUNDING、P3-EVAL-RANGE-COPIES、P3-EVAL-ORIGIN-SATURATION |
+| Sec 4.3、Algorithm 3 Evaluate | 精度いっぱいの double で誤った値(真の距離より小さい)を返す(P4-REVIEW-local 反例 2)。F-4。この2つのため、行は GREEN のまま。(反例 1、つまりどの d[u]+w も収まるのに範囲の外の状態の複製が `overflow_error` を出す件(Q-83)は、`main` の e031252 で修正済み) | P3-EVAL-DOUBLE-ROUNDING、P3-EVAL-ORIGIN-SATURATION |
 | Sec 4.3、Lemma 4.6 | double の隙間の丸めで、誤った距離が出る(F-1) | P3-EVAL-DOUBLE-ROUNDING |
 | Sec 8.2 と Lemma 8.4 | 揃っていない入力では、距離を端から端まで確かめていない(Q-79、Open) | P4-SC14-UNALIGNED |
 | Sec 8.3、Algorithm 8 l.8–17 外側の構成 | 距離が収まる入力でも、D-20 がカレンダーの補助の量で例外を投げる(最小の反例：2^55 の辺1本、b = 3)。オーバーフローの規則に反する(Q-85) | P3-CALENDAR-SCALE-OVERFLOW。max R ≥ 2^56 には P3-WIDE-SCALED-KEYS |
@@ -96,10 +100,13 @@ uint64 の誤りは、正しい入力での例外です。ほかの GREEN の行
 |---|---|---|---|---|
 | P3-OUTER-PIPELINE | Alg 8 l.8–17 | 外側の構成 `outer_construction`(`src/paper/outer/shortest_paths`)。Mode A は論文の定数で組み込み(到達しない)、Mode B は `PaperParams` で強制。差分テスト PL-4–PL-11 を Bellman–Ford と基準の Dijkstra に対して実施 | TODO → GREEN(D-20、2.3) | DONE(b9a3f76、ci 45979821820 と sanitizer 45979821739 は成功) |
 | P4-SANITIZER | — | sanitizer の preset で全テストを実行。Mode B で外側を強制するテスト `tests/differential/paper_experimental/test_outer_forced_vs_dijkstra.cpp` を含む | — | DONE(b9a3f76 の sanitizer 45979821739：成功) |
-| P3-OUTER-DELETE-DOUBLE | Sec 8.1 l.1967 | double の削除の判定を厳密に(誤差の無い展開)。`overflow_error` を出さない。D-32 | Sec 8.1 と Lemma 8.1：GREEN → VERIFIED | IN_PROGRESS(09d7e58 で統合、その push の CI 待ち) |
-| P3-ESTIMATE-RADIUS-DOUBLE | Sec 6.2、Alg 6 | double の半径の判定で、2 のべきの倍数を(値, 指数)の組で持つ。uint64 で 2^64 に達したときの例外(Q-81)はテストで固定 | Estimate は VERIFIED のまま | IN_PROGRESS(2d65d96 で統合、その push の CI 待ち) |
-| P3-NORMALIZE-INVALID | Sec 4.1、Def 4.1 l.656 | `normalize` が不正な弧とリンクの長さを `std::invalid_argument` で拒む。D-33、D-34。Q-90、Q-91 を新設 | Lemma 4.3 は GREEN のまま | IN_PROGRESS(8133b84 で統合、その push の CI 待ち) |
-| P4-PROPERTY-EVAL | Sec 4.3 | Evaluate の不変条件 I1–I8 を、種を固定した性質テストで確かめる。縮小と Scan の順序の確認つき(`tests/property/paper/test_evaluate_invariants_property.cpp`) | Sec 4 の行は GREEN のまま(2.3 の誤り) | IN_PROGRESS(d0bd0cf で統合、その push の CI 待ち) |
+| P3-OUTER-DELETE-DOUBLE | Sec 8.1 l.1967 | double の削除の判定を厳密に(誤差の無い展開)。`overflow_error` を出さない。D-32 | Sec 8.1 と Lemma 8.1：GREEN → VERIFIED | DONE(09d7e58。`main` 8133b84 の ci 46333107912 と sanitizer 46333107955 は成功) |
+| P3-ESTIMATE-RADIUS-DOUBLE | Sec 6.2、Alg 6 | double の半径の判定で、2 のべきの倍数を(値, 指数)の組で持つ。uint64 で 2^64 に達したときの例外(Q-81)はテストで固定 | Estimate は VERIFIED のまま | DONE(2d65d96。`main` 8133b84 の ci 46333107912 と sanitizer 46333107955 は成功) |
+| P3-NORMALIZE-INVALID | Sec 4.1、Def 4.1 l.656 | `normalize` が不正な弧とリンクの長さを `std::invalid_argument` で拒む。D-33、D-34。Q-90、Q-91 を新設 | Lemma 4.3 は GREEN のまま | DONE(8133b84。ci 46333107912 と sanitizer 46333107955 は成功) |
+| P4-PROPERTY-EVAL | Sec 4.3 | Evaluate の不変条件 I1–I8 を、種を固定した性質テストで確かめる。縮小と Scan の順序の確認つき(`tests/property/paper/test_evaluate_invariants_property.cpp`) | Sec 4 の行は GREEN のまま(2.3 の誤り) | DONE(d0bd0cf。`main` 8133b84 の ci 46333107912 と sanitizer 46333107955 は成功) |
+| P5-EXP-THRESHOLDS | Sec 2 l.286、Alg 4 l.2、Alg 8 l.4、Sec 5.4 l.1206(Mode B) | Q-03 の名前つきの閾値の組(`src/experimental/paper_experimental/thresholds.hpp: q03_threshold_settings`)で、Mode B の外側の構成と局所の radial の構成が動く。通った分岐は Diagnostics に記録する。差分テスト `tests/differential/paper_experimental/test_thresholds_vs_bellman_ford.cpp` で Bellman–Ford と `verify_sssp` に対して確かめる | 閾値の表に Mode B の閾値の設定の行を追加：GREEN(性質テストはまだ無い) | DONE(7214201。push の ci 46338916012 は成功。sanitizer の証跡はブランチの 46333261653) |
+| P3-EVAL-RANGE-COPIES | Sec 4.3、Alg 2 l.11、Alg 8 l.15 | Q-83 と Q-84 の実装：範囲の外の申し出だけを受けた状態の複製は、値の無いままにする。`overflow_error` は、どの複製にも値が無い頂点だけに出す。回帰テスト `tests/regression/test_evaluate_range_copies.cpp`(`20261127-evaluate-range-copies`) | Evaluate は GREEN のまま(double の丸めと原点の飽和が残る) | IN_PROGRESS(e031252 で統合、`main` の push 6a54f66 の CI 待ち) |
+| P4-PROPERTY-OUTER | Sec 8.1、Lemma 8.1 と Lemma 8.3 | Lemma 8.1 の振れ幅と、小さな入力すべてでの SCC の一致による Lemma 8.3 の性質テスト(`tests/property/paper/test_lemma81_swing_property.cpp`、`tests/property/paper/test_lemma83_exhaustive_property.cpp`)。遅いケースは 150 秒未満の項目に分割 | Lemma 8.1 と Lemma 8.3 は VERIFIED のまま | IN_PROGRESS(6a54f66 で統合、その push の CI 待ち) |
 
 前の下書きの後に `PAPER_MAPPING.md` で変わったこと：Sec 4.3 のスロットと Lemma 4.6 は、VERIFIED
 から GREEN に戻りました(レビューの指摘 F-1、F-4)。
@@ -159,7 +166,7 @@ uint64 の誤りは、正しい入力での例外です。ほかの GREEN の行
 | Sec 4.2, Lemma 4.5 (l.758) | A, B | GREEN | 既知の誤り：Lemma 4.4 と同じ。タスク：P3-EVAL-DOUBLE-ROUNDING |
 | Sec 4.3 (l.781–832): スロット、期限、run、補いの申し出 | A, B | GREEN | 既知の誤り：uint64 で飽和した原点の比較(F-4)。タスク：P3-EVAL-ORIGIN-SATURATION |
 | Sec 4.3, Algorithm 2 (l.834) Scan | A, B | GREEN | double の誤りの出どころと疑われる(反例 2)。F-4。タスク：P3-EVAL-DOUBLE-ROUNDING、P3-EVAL-ORIGIN-SATURATION |
-| Sec 4.3, Algorithm 3 (l.866) Evaluate | A, B | GREEN | 既知の誤り：double の誤った値(反例 2)、範囲の外の複製(Q-83)、F-4。タスク：P3-EVAL-DOUBLE-ROUNDING、P3-EVAL-RANGE-COPIES、P3-EVAL-ORIGIN-SATURATION |
+| Sec 4.3, Algorithm 3 (l.866) Evaluate | A, B | GREEN | 既知の誤り：double の誤った値(反例 2)、F-4。この2つのため GREEN のまま。範囲の外の複製(Q-83)は e031252 で修正済み。タスク：P3-EVAL-DOUBLE-ROUNDING、P3-EVAL-ORIGIN-SATURATION |
 | Sec 4.3, Lemma 4.6 (l.885) | A, B | GREEN | 既知の誤り：double の隙間の丸め(F-1)。タスク：P3-EVAL-DOUBLE-ROUNDING |
 | Sec 4.3, Lemma 4.7 (l.922) | A, B | GREEN | 未達(仕事量は数えるが、実行時間は未計測) |
 
@@ -295,14 +302,18 @@ uint64 の誤りは、正しい入力での例外です。ほかの GREEN の行
   (`docs/design/benchmark_protocol.md` の 5 節)。
 - **性質テスト**(`tests/property/`)。部品に使います。補題が述べる不変条件(たとえば Evaluate の
   I1–I8。P4-PROPERTY-EVAL で、種を固定し縮小つきのテストにもした。Lemma 4.7 の上界。Estimate の
-  Las Vegas の振る舞い。カレンダーの性質。Lemma 8.1–8.3)。仕事量の上界は diagnostics を有効にして
+  Las Vegas の振る舞い。カレンダーの性質。Lemma 8.1–8.3。P4-PROPERTY-OUTER で、Lemma 8.1 の振れ幅と、小さな入力すべてでの
+  Lemma 8.3 の確認を加えた)。仕事量の上界は diagnostics を有効にして
   数えます。ここでは実行時間を計りません。
 - **回帰テスト**(`tests/regression/`)。最小にした反例は、修正の前に、`tests/regression/cases/` の
-  記録とともに加えます(たとえば `20261127-outer-delete-double`、`20261127-normalize-invalid-lengths`)。
+  記録とともに加えます(たとえば `20261127-outer-delete-double`、`20261127-normalize-invalid-lengths`、
+  `20261127-evaluate-range-copies`)。
 - **Sanitizer。** `make sanitizer`(preset `sanitizer`)と、GitHub Actions の `sanitizer` の
   workflow。P4-SANITIZER：`main` の b9a3f76 での sanitizer 45979821739 は、Mode B で外側を強制する
-  テストを含む全テストで成功しました。その後の統合(09d7e58、2d65d96、8133b84、d0bd0cf)の CI は、
-  `docs/TASKS.md` にまだ記録されていません。
+  テストを含む全テストで成功しました。`main` の 8133b84(09d7e58、2d65d96、d0bd0cf を含む)では、
+  ci 46333107912 と sanitizer 46333107955 が成功しました。7214201 では、push の ci 46338916012 が
+  成功しました。sanitizer の証跡はブランチの 46333261653 です(push の sanitizer は、後の push で取り消され
+  ました)。6a54f66(e031252 を含む)の push の CI は、まだ実行中です。
 - **独立のレビュー。** コードを書いていない正しさのレビュー担当による4件のレビュー
   (`docs/reviews/`、判定は 2.2)。まだ独立にレビューしていないもの：外側のパイプライン
   (Alg 8 l.8–17)、Sec 8.2 の組み立て、Mode B の差分の確認の全体(P4-REVIEW と P4-DIFF-MODE-B は
@@ -314,7 +325,8 @@ uint64 の誤りは、正しい入力での例外です。ほかの GREEN の行
     P3-ESTIMATE-RADIUS-DOUBLE のテストで固定しました。
   - **Q-83、Q-84**(決定済み)：契約の d[u] + w は、その頂点そのものへの仮の経路の長さです。状態の
     複製の制約つきの距離は補助の量です。`overflow_error` を投げるのは、どの複製にも値が無い頂点だけ
-    です。実装(P3-EVAL-RANGE-COPIES)はまだ `main` に無いので、`main` は反例 1 でまだ例外を投げます。
+    です。P3-EVAL-RANGE-COPIES で実装し、e031252 で `main` に入りました(回帰の例
+    `20261127-evaluate-range-copies`)。
   - **Q-85**(決定済み)：D-20 のカレンダーの量は補助の量で、例外を投げてはいけません。実装
     (P3-CALENDAR-SCALE-OVERFLOW)はまだ `main` にありません。
 - **fast-math を使わない。** `cmake/Warnings.cmake` が `-fno-fast-math` を強制します(ADR 0007)。
@@ -414,7 +426,7 @@ P6-BENCH-STANDARD(当てはめは P6-SCALING)を待っています。`not applic
   現実的な入力で外側の構成は動きません。動くのは Mode B だけで、そこでは D-7 が閾値を下げ、
   線形の主張は成り立たなくなります。
 - GREEN の行を残している既知の誤りは 2.3 にあります。誤った値が知られているのは、Sec 4 の `double`
-  だけです(F-1、反例 2)。uint64 の誤りは、正しい入力での例外です(F-4、Q-83、D-20)。
+  だけです(F-1、反例 2)。uint64 の誤りは、正しい入力での例外です(F-4、D-20)。
 - uint64 の範囲：Sec 7.3 のカレンダーは、十分条件として 2^10·max R < 2^64 を要します(D-20)。
   それより大きい入力は、距離が収まっていても `std::overflow_error` を出すことがあります(Q-85。
   P3-CALENDAR-SCALE-OVERFLOW と P3-WIDE-SCALED-KEYS は `main` に無い)。
@@ -428,15 +440,14 @@ P6-BENCH-STANDARD(当てはめは P6-SCALING)を待っています。`not applic
 
 ### 7.2 未解決の問い
 
-`main` の `docs/research/open-questions.md` から。Q-92 は、e3dbbd7 のあとの文書だけのコミット
-5e0804c で加わりました。
+`main` の `docs/research/open-questions.md` から。
 
 | ID | 内容 | 状態 |
 |---|---|---|
 | Q-79 | Sec 8.2 の揃っていない区画を端から端まで動かせない(uint64 も double も止まる) | Open(P4-SC14-UNALIGNED) |
 | Q-81 | Estimate の標本の探索：d + w が 2^64 に達すると例外 | 決定：許す(経路の長さ) |
 | Q-82 | fallback の割合の分母 | Open(P6-FALLBACK-SHARE-DENOM) |
-| Q-83 | オーバーフローの規則の d[u] + w は、状態の複製の制約つきの距離を含むか | 決定：含まない(実装の P3-EVAL-RANGE-COPIES は `main` に無い) |
+| Q-83 | オーバーフローの規則の d[u] + w は、状態の複製の制約つきの距離を含むか | 決定：含まない(P3-EVAL-RANGE-COPIES で実装、e031252) |
 | Q-84 | 複製の最小をとるときに、値の無い頂点をどう扱うか | 決定 |
 | Q-85 | D-20 のカレンダーの量は経路の長さか、補助の量か | 決定：補助の量で、例外を投げない(実装は `main` に無い) |
 | Q-86 | 数値による Lemma 7.9 の違反を `std::logic_error` とするか `std::domain_error` とするか | Open |
@@ -445,7 +456,7 @@ P6-BENCH-STANDARD(当てはめは P6-SCALING)を待っています。`not applic
 | Q-89 | Sec 8.1 に、ライブラリ側の検査器 `check_outer_states` が無い | Open |
 | Q-90 | 受け付ける c0 に上限を設けるか(c0 = 2^30 で Evaluate が返らない) | Open |
 | Q-91 | `evaluate_normalized` と `PortionedEvaluator` が、手で作った `NormalizedHierarchy` を検査しない | Open |
-| Q-92 | 原子の大きさと外側の b。論文から導けること：どの原子も頂点は b 個より少なく(Sec 7.3 l.1708、Lemma 7.5)、Alg 4 の radial の分岐には N ≥ 32 が要る(Sec 5.4 l.1206)。よって radial の原子には外側の b ≥ 33 が要る。b ≥ 64 で radial の原子が出る回数は、論文からは予測できない。出どころ：P5-EXP-THRESHOLDS(閾値を下げた Mode B。`main` に無い)での観察 | Open |
+| Q-92 | 原子の大きさと外側の b。論文から導けること：どの原子も頂点は b 個より少なく(Sec 7.3 l.1708、Lemma 7.5)、Alg 4 の radial の分岐には N ≥ 32 が要る(Sec 5.4 l.1206)。よって radial の原子には外側の b ≥ 33 が要る。b ≥ 64 で radial の原子が出る回数は、論文からは予測できない。出どころ：P5-EXP-THRESHOLDS(閾値を下げた Mode B。`main` の 7214201)での観察 | Open |
 | Q-05 | 整数の対数の表か `bit_width` か(D-2) | 要合意 |
 | Q-43 | Estimate の多語の整数 H と j | 要合意 |
 | Q-45 | Mode B での NameRoutes の上限(D-10) | 要合意 |
@@ -453,17 +464,15 @@ P6-BENCH-STANDARD(当てはめは P6-SCALING)を待っています。`not applic
 
 ### 7.3 未統合の作業(結果ではない)
 
-次のタスクには、ブランチの上に `main` に無い作業があります(`docs/PROGRESS.md` の「Resume here」)。
-どれもこの報告書の結果ではありません。状態だけを載せます。
+次のタスクには、`wip/*` のブランチの上に、`main` に無い作業があります(`docs/PROGRESS.md` の
+「Resume here」)。どれもこの報告書の結果ではありません。状態だけを載せます。
 
-| タスク | 状態 |
-|---|---|
-| P5-EXP-THRESHOLDS | ブランチで完了しコミット済み。CI を起動済み。未統合 |
-| P3-EVAL-RANGE-COPIES | ブランチで完了しコミット済み。まだ CI に送っていない |
-| P3-EVAL-ORIGIN-SATURATION | 修正はブランチにコミット済み。証跡は GREEN まで(REFACTOR と done が無い) |
-| P3-EVAL-DOUBLE-ROUNDING | 未着手 |
-| P3-CALENDAR-SCALE-OVERFLOW | 修正とテストは未コミット。証跡には RED があり、GREEN が無い |
-| P4-PROPERTY-OUTER | 最初の版がブランチにある。遅いケースの分割は未コミット |
+| タスク | ブランチ | 状態 |
+|---|---|---|
+| P3-EVAL-ORIGIN-SATURATION | `wip/p3-eval-origin-saturation` | 修正はコミット済み。証跡は GREEN まで(REFACTOR と done が無い)。CI を起動済み |
+| P3-CALENDAR-SCALE-OVERFLOW | `wip/p3-calendar-scale-overflow` | 修正とテストを WIP としてコミット済み。証跡には RED があり、GREEN が無い。CI を起動済み |
+| P3-EVAL-DOUBLE-ROUNDING | `wip/handoff`(下書きのみ) | 未着手(TODO) |
+| P4-COVERAGE | `wip/p4-coverage` | 網羅率の workflow(手動起動のみ)をコミット済み。TDD の証跡は無い(TODO) |
 
 ## 8. 再現の手順
 
