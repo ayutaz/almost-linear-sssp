@@ -1,0 +1,57 @@
+{
+  "id": "P6-BENCH-STANDARD",
+  "spec": "Run a bounded GitHub Actions standard suite with every algorithm/setting and all sizes of each input curve on one VM, exact checked-binary hashes, complete process receipts and explicit complete/failed/partial/missing/excluded inventory; never aggregate partial timing samples as successful measurements.",
+  "paper_ref": "none; benchmark protocol and authorised stages 5-6",
+  "files": {
+    "impl": [
+      "scripts/bench/plan.py",
+      "scripts/bench/inventory.py",
+      "scripts/ci/bench_binaries.py",
+      "scripts/run_benchmarks.sh",
+      ".github/workflows/benchmark-standard.yml"
+    ],
+    "tests": [
+      "tests/python/test_bench_standard.py",
+      "tests/python/test_bench_binaries.py",
+      "tests/python/test_bench_plan.py",
+      "tests/python/test_bench_run_script.py"
+    ]
+  },
+  "phase": "REFACTOR",
+  "events": [
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_bench_standard.py tests/python/test_bench_binaries.py -q --basetemp .cache/pytest-standard-red",
+      "exit_code": 2,
+      "reason": "There is no complete-attempt inventory or checked-binary artifact validation; current plans also leave scan Mode A with only three feasible standard sizes.",
+      "timestamp": "2026-12-02T03:37:40+09:00",
+      "output_tail": "~/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\python\\test_bench_standard.py:5: in <module>\n    from bench.inventory import audit_jobs, job_hash, verify_plan\nE   ModuleNotFoundError: No module named 'bench.inventory'\n____________ ERROR collecting tests/python/test_bench_binaries.py _____________\nImportError while importing test module '.\\tests\\python\\test_bench_binaries.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n~/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\python\\test_bench_binaries.py:5: in <module>\n    from ci.bench_binaries import create_manifest, verify_manifest, stamp_env, FILES\nE   ModuleNotFoundError: No module named 'ci.bench_binaries'\n=========================== short test summary info ===========================\nERROR tests/python/test_bench_standard.py\nERROR tests/python/test_bench_binaries.py\n!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_bench_standard.py tests/python/test_bench_binaries.py tests/python/test_bench_plan.py tests/python/test_bench_schema.py tests/python/test_bench_analyze.py tests/python/test_scaling_fit.py -q --basetemp .cache/pytest-standard-portable-green",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T03:50:45+09:00",
+      "output_tail": "........................................................................ [ 43%]\n........................................................................ [ 87%]\n....................                                                     [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_bench_standard.py tests/python/test_bench_binaries.py tests/python/test_bench_plan.py -q --basetemp .cache/pytest-standard-portable-refactor",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T03:50:48+09:00",
+      "output_tail": "..................................                                       [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_bench_standard.py tests/python/test_bench_binaries.py tests/python/test_bench_plan.py -q --basetemp .cache/pytest-standard-report-refactor",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T03:55:20+09:00",
+      "output_tail": "..................................                                       [100%]\n============================== warnings summary ===============================\n..\\venv-windows\\Lib\\site-packages\\_pytest\\cacheprovider.py:487\n  ~/cacheprovider.py:487: PytestCacheWarning: could not create cache path .\\.pytest_cache\\v\\cache\\nodeids: [WinError 5] アクセスが拒否されました。: '.\\\\.pytest_cache\\\\v\\\\cache'\n    config.cache.set(\"cache/nodeids\", sorted(str(n) for n in self.cached_nodeids))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html"
+    }
+  ],
+  "commit": null
+}

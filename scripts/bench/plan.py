@@ -10,6 +10,7 @@ A job is one runner process: one build x one graph configuration x ONE algorithm
 from __future__ import annotations
 
 import argparse
+import json
 import random
 import sys
 from collections.abc import Sequence
@@ -113,7 +114,7 @@ PROFILES = {
         timeout_sec=60,
     ),
     "standard": Profile(
-        sizes=(1_000, 10_000, 100_000, 1_000_000),
+        sizes=(100, 1_000, 10_000, 100_000, 1_000_000),
         degrees=(4, 16),
         graph_types=GRAPH_TYPES,
         weight_dists=("constant", "uniform_int", "wide_range"),
@@ -174,6 +175,24 @@ def _exclusion(job: Job) -> str | None:
     return None
 
 
+def curve_id(job: Job) -> str:
+    degree = "fixed" if job.avg_degree == NONE else job.avg_degree
+    return f"{job.graph_type}--{job.weight_dist}--d{degree}"
+
+
+def _filter_curve(jobs: list[Job], curve: str | None) -> list[Job]:
+    if curve is None:
+        return jobs
+    selected = [j for j in jobs if curve_id(j) == curve]
+    if not selected:
+        raise ValueError(f"unknown or empty input curve {curve!r}")
+    return selected
+
+
+def curve_catalog(profile: str) -> list[str]:
+    return sorted({curve_id(j) for j in _all_jobs(profile, 0, None, None, None, None)})
+
+
 def build_jobs(
     profile: str,
     *,
@@ -182,9 +201,12 @@ def build_jobs(
     graph_types: Sequence[str] | None = None,
     sizes: Sequence[int] | None = None,
     builds: Sequence[str] | None = None,
+    curve: str | None = None,
 ) -> list[Job]:
     """Runnable jobs of the profile, shuffled with `order_seed`."""
-    jobs = _all_jobs(profile, order_seed, algorithms, graph_types, sizes, builds)
+    jobs = _filter_curve(
+        _all_jobs(profile, order_seed, algorithms, graph_types, sizes, builds), curve
+    )
     return [j for j in jobs if _exclusion(j) is None]
 
 
@@ -196,9 +218,12 @@ def excluded_jobs(
     graph_types: Sequence[str] | None = None,
     sizes: Sequence[int] | None = None,
     builds: Sequence[str] | None = None,
+    curve: str | None = None,
 ) -> list[tuple[Job, str]]:
     """Jobs of the profile that build_jobs leaves out, each with the reason (VERTEX_LIMITS)."""
-    jobs = _all_jobs(profile, order_seed, algorithms, graph_types, sizes, builds)
+    jobs = _filter_curve(
+        _all_jobs(profile, order_seed, algorithms, graph_types, sizes, builds), curve
+    )
     return [(j, why) for j in jobs if (why := _exclusion(j)) is not None]
 
 
@@ -271,8 +296,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--graph-types", help="comma-separated subset")
     ap.add_argument("--sizes", help="comma-separated vertex counts")
     ap.add_argument("--builds", help="comma-separated subset of release,release-diag")
+    ap.add_argument("--curve", help="one complete input curve on one VM")
+    ap.add_argument("--list-curves-json", action="store_true")
     ap.add_argument("--timeout-sec", action="store_true", help="print the profile timeout only")
     args = ap.parse_args(argv)
+    if args.list_curves_json:
+        print(json.dumps(curve_catalog(args.profile)))
+        return 0
     if args.timeout_sec:
         print(PROFILES[args.profile].timeout_sec)
         return 0
@@ -286,6 +316,7 @@ def main(argv: list[str] | None = None) -> int:
         "graph_types": split(args.graph_types),
         "sizes": [int(x) for x in split(args.sizes) or []] or None,
         "builds": split(args.builds),
+        "curve": args.curve,
     }
     try:
         jobs = build_jobs(args.profile, **selection)
