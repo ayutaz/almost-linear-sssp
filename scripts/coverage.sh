@@ -28,7 +28,7 @@ for arg in "$@"; do
 done
 
 cd "$ROOT"
-cmake --preset "$PRESET"
+cmake --preset "$PRESET" -DSSSP_WERROR=ON
 cmake --build --preset "$PRESET"
 
 cache_get() { sed -n "s/^$1:[A-Z]*=//p" "$BUILD/CMakeCache.txt" | head -n1; }
@@ -80,7 +80,7 @@ echo "llvm-cov: $COV"
 rm -rf "$OUT"
 mkdir -p "$OUT/profraw"
 # %p = pid, %m = binary signature: parallel ctest processes never clobber each other.
-LLVM_PROFILE_FILE="$OUT/profraw/%p-%m.profraw" ctest --preset "$PRESET" --no-tests=ignore
+LLVM_PROFILE_FILE="$OUT/profraw/%p-%m.profraw" ctest --preset "$PRESET" --no-tests=error
 
 shopt -s nullglob
 raws=("$OUT"/profraw/*.profraw)

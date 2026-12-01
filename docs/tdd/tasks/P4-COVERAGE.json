@@ -1,0 +1,44 @@
+{
+  "id": "P4-COVERAGE",
+  "spec": "Measure unique executable lines in src/paper from a fully passing Linux suite, reject malformed or incomplete LCOV, union duplicate source records, enforce an exact 90 percent gate and expose missed lines and source SHA.",
+  "paper_ref": "none; repository coverage acceptance criterion",
+  "files": {
+    "impl": [
+      "scripts/ci/coverage_report.py",
+      "scripts/coverage.sh",
+      ".github/workflows/coverage.yml"
+    ],
+    "tests": [
+      "tests/python/test_coverage_report.py"
+    ]
+  },
+  "phase": "REFACTOR",
+  "events": [
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_coverage_report.py -q --basetemp .cache/pytest-coverage-red",
+      "exit_code": 2,
+      "reason": "The strict LCOV accounting and exact 90 percent gate are not implemented; the former workflow only prints a rounded percentage without enforcing the target.",
+      "timestamp": "2026-12-02T02:29:53+09:00",
+      "output_tail": "\n=================================== ERRORS ====================================\n____________ ERROR collecting tests/python/test_coverage_report.py ____________\nImportError while importing test module '.\\tests\\python\\test_coverage_report.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n~/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\python\\test_coverage_report.py:4: in <module>\n    from ci.coverage_report import summarize, meets_threshold, main\nE   ModuleNotFoundError: No module named 'ci.coverage_report'\n=========================== short test summary info ===========================\nERROR tests/python/test_coverage_report.py\n!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_coverage_report.py -q --basetemp .cache/pytest-coverage-green-2",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T02:30:57+09:00",
+      "output_tail": "..........                                                               [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_coverage_report.py -q --basetemp .cache/pytest-coverage-refactor-2",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T02:30:59+09:00",
+      "output_tail": "..........                                                               [100%]"
+    }
+  ],
+  "commit": null
+}

@@ -260,3 +260,11 @@ Where the module proposals in the three analysis documents disagreed on names or
   returns and 6 rejected non-dyadic inputs (3 invalid_argument, 3 logic_error); these rejects
   remain failures of that input, never replacement successes. Standard benchmarking,
   coverage, SC-14 end-to-end expansion and the wide-key integration remain pending.
+
+- P4-COVERAGE accounting preparation: a strict LCOV reader now unions duplicate source/line
+  hits, validates each LF/LH against DA, rejects truncation or missing src/paper translation
+  units, retains missed line IDs, and checks 90% before rounding. Ten synthetic-fixture
+  tests passed through official RED/GREEN/REFACTOR; this is not measured project coverage.
+  The Linux coverage workflow preserves exact source SHA, uses four CTest processes,
+  keeps Werror, and permits no empty suite. Final coverage must be measured after the
+  wide-key and other test changes; no project percentage or DONE claim exists yet.
