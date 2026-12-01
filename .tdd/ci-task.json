@@ -4,8 +4,11 @@
     "GREEN",
     "REFACTOR"
   ],
-  "test_regex": "wide scaled keys:",
+  "test_regex": "wide scaled keys:|PL-7:|PL-11|D-20 versus",
   "targets": [
-    "sssp_regression_tests"
+    "sssp_regression_tests",
+    "sssp_unit_tests",
+    "sssp_differential_tests",
+    "sssp_property_tests"
   ]
 }

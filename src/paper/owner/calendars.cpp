@@ -532,7 +532,7 @@ namespace {
 /// chain of M markers (double, see calendars.hpp).
 template <class W>
 bool sum_matches(W x, W a, W b, std::size_t chain) {
-  if constexpr (std::is_integral_v<W>) {
+  if constexpr (sssp::detail::is_unsigned_integer_v<W>) {
     return a <= WeightTraits<W>::infinity() - b && x == static_cast<W>(a + b);
   } else {
     const W s = a + b;
