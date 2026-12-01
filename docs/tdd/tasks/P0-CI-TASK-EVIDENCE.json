@@ -1,0 +1,113 @@
+{
+  "id": "P0-CI-TASK-EVIDENCE",
+  "spec": "Remote task evidence is recorded only after configure, build and a nonempty CTest discovery succeed; malformed configuration or setup failures never produce a RED event; test commands are passed as argument arrays.",
+  "paper_ref": "none",
+  "files": {
+    "impl": [
+      "scripts/ci/task_evidence.py",
+      ".github/workflows/task-evidence.yml",
+      "scripts/tdd.py"
+    ],
+    "tests": [
+      "tests/python/test_ci_task_evidence.py",
+      "tests/python/test_ci_evidence_redaction.py",
+      ".tdd/ci-task.json"
+    ]
+  },
+  "phase": "REFACTOR",
+  "events": [
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_ci_task_evidence.py --basetemp .cache/pytest-ci-evidence-red --tb=short",
+      "exit_code": 1,
+      "reason": "The remote task-evidence orchestrator does not exist; the tests cannot load scripts/ci/task_evidence.py.",
+      "timestamp": "2026-12-02T00:01:03+09:00",
+      "output_tail": "<frozen importlib._bootstrap_external>:1190: in get_data\n    ???\nE   FileNotFoundError: [Errno 2] No such file or directory: '.\\\\scripts\\\\ci\\\\task_evidence.py'\n=========================== short test summary info ===========================\nERROR tests/python/test_ci_task_evidence.py::test_setup_failure_never_records_red[configure]\nERROR tests/python/test_ci_task_evidence.py::test_setup_failure_never_records_red[build]\nERROR tests/python/test_ci_task_evidence.py::test_empty_selection_fails_without_creating_an_event\nERROR tests/python/test_ci_task_evidence.py::test_recording_passes_the_actual_test_command_and_literal_filter\nERROR tests/python/test_ci_task_evidence.py::test_failed_green_stops_before_refactor\nERROR tests/python/test_ci_task_evidence.py::test_invalid_configuration_starts_no_process[overrides0]\nERROR tests/python/test_ci_task_evidence.py::test_invalid_configuration_starts_no_process[overrides1]\nERROR tests/python/test_ci_task_evidence.py::test_invalid_configuration_starts_no_process[overrides2]\nERROR tests/python/test_ci_task_evidence.py::test_invalid_configuration_starts_no_process[overrides3]\nERROR tests/python/test_ci_task_evidence.py::test_invalid_configuration_starts_no_process[overrides4]\nERROR tests/python/test_ci_task_evidence.py::test_invalid_configuration_starts_no_process[overrides5]\nERROR tests/python/test_ci_task_evidence.py::test_invalid_configuration_starts_no_process[overrides6]\nERROR tests/python/test_ci_task_evidence.py::test_invalid_configuration_starts_no_process[overrides7]\nERROR tests/python/test_ci_task_evidence.py::test_invalid_configuration_starts_no_process[overrides8]\nERROR tests/python/test_ci_task_evidence.py::test_invalid_configuration_starts_no_process[overrides9]\n15 errors in 0.70s"
+    },
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_ci_evidence_redaction.py --basetemp .cache/pytest-ci-redaction-red --tb=short",
+      "exit_code": 1,
+      "reason": "Publication preparation exposed a Windows-specific defect: escaped profile paths survive evidence redaction. The manager also lacks an audited redaction command that preserves test outcomes while removing those paths.",
+      "timestamp": "2026-12-02T00:02:42+09:00",
+      "output_tail": "~/argparse.py:1914: in parse_known_args\n    return self._parse_known_args2(args, namespace, intermixed=False)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n~/argparse.py:1945: in _parse_known_args2\n    self.error(str(err))\n~/argparse.py:2650: in error\n    self.exit(2, _('%(prog)s: error: %(message)s\\n') % args)\n~/argparse.py:2637: in exit\n    _sys.exit(status)\nE   SystemExit: 2\n---------------------------- Captured stderr call -----------------------------\nusage: tdd.py [-h]\n              {start,red,green,refactor,allow-test-change,done,check,status,log}\n              ...\ntdd.py: error: argument command: invalid choice: 'redact-task' (choose from start, red, green, refactor, allow-test-change, done, check, status, log)\n=========================== short test summary info ===========================\nFAILED tests/python/test_ci_evidence_redaction.py::test_windows_profile_paths_are_removed_before_recording[~/test.cpp]\nFAILED tests/python/test_ci_evidence_redaction.py::test_windows_profile_paths_are_removed_before_recording[~/test.cpp]\nFAILED tests/python/test_ci_evidence_redaction.py::test_redact_task_preserves_outcomes_and_is_idempotent\n3 failed, 1 passed in 0.65s"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_ci_task_evidence.py tests/python/test_ci_evidence_redaction.py --basetemp .cache/pytest-ci-evidence-green --tb=short",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T00:04:00+09:00",
+      "output_tail": "...................                                                      [100%]\n19 passed in 1.40s"
+    },
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_ci_evidence_redaction.py -k escaped_repository --tb=short --basetemp .cache/pytest-ci-root-red",
+      "exit_code": 1,
+      "reason": "Escaped repository-root paths also need exact root replacement; removing only the profile prefix still exposes the local checkout location.",
+      "timestamp": "2026-12-02T00:04:59+09:00",
+      "output_tail": "F                                                                        [100%]\n================================== FAILURES ===================================\n________________ test_escaped_repository_root_becomes_relative ________________\ntests\\python\\test_ci_evidence_redaction.py:40: in test_escaped_repository_root_becomes_relative\n    assert manager.redact(escaped) == \".\"\nE   AssertionError: assert '~/...itory_root_b0' == '.'\nE     \nE     - .\nE     + .\\\\.cache\\\\pytest-ci-root-red\\\\test_escaped_repository_root_b0\n=========================== short test summary info ===========================\nFAILED tests/python/test_ci_evidence_redaction.py::test_escaped_repository_root_becomes_relative\n1 failed, 4 deselected in 1.88s"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_ci_task_evidence.py tests/python/test_ci_evidence_redaction.py --basetemp .cache/pytest-ci-root-green --tb=short",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T00:06:05+09:00",
+      "output_tail": "....................                                                     [100%]\n20 passed in 1.97s"
+    },
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_ci_evidence_redaction.py -k 'previously_redacted or windows_temp_separator' --tb=short --basetemp .cache/pytest-ci-path-red",
+      "exit_code": 1,
+      "reason": "Legacy partially redacted paths still reveal checkout directories, and Windows temporary paths retain a platform-specific separator. Both text-only privacy transformations must preserve the diagnostic filename and outcome.",
+      "timestamp": "2026-12-02T00:11:23+09:00",
+      "output_tail": "_________ test_previously_redacted_home_paths_keep_only_the_filename __________\ntests\\python\\test_ci_evidence_redaction.py:44: in test_previously_redacted_home_paths_keep_only_the_filename\n    assert manager.redact(r\"~/test.cpp\") == \"~/test.cpp\"\nE   AssertionError: assert '~/test.cpp' == '~/test.cpp'\nE     \nE     - ~/test.cpp\nE     + ~/test.cpp\n__________________ test_windows_temp_separator_is_normalized __________________\ntests\\python\\test_ci_evidence_redaction.py:49: in test_windows_temp_separator_is_normalized\n    assert manager.redact(r\"D:\\Temp\\case.log\") == \"$TMPDIR/case.log\"\nE   AssertionError: assert '$TMPDIR/case.log' == '$TMPDIR/case.log'\nE     \nE     - $TMPDIR/case.log\nE     ?        ^\nE     + $TMPDIR/case.log\nE     ?        ^\n=========================== short test summary info ===========================\nFAILED tests/python/test_ci_evidence_redaction.py::test_previously_redacted_home_paths_keep_only_the_filename\nFAILED tests/python/test_ci_evidence_redaction.py::test_windows_temp_separator_is_normalized\n2 failed, 5 deselected in 4.83s"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_ci_task_evidence.py tests/python/test_ci_evidence_redaction.py tests/harness/test_tdd_cli.py::test_log_regenerates_tdd_log tests/harness/test_tdd_cli.py::test_recorded_output_hides_temp_dirs --basetemp .cache/pytest-env-tmp/green --tb=short",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T00:13:44+09:00",
+      "output_tail": "........................                                                 [100%]\n24 passed in 19.98s"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_ci_task_evidence.py tests/python/test_ci_evidence_redaction.py tests/python/test_ci_wait.py --basetemp .cache/pytest-env-tmp/refactor --tb=short",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T00:13:57+09:00",
+      "output_tail": ".......................................                                  [100%]\n39 passed in 2.70s"
+    }
+  ],
+  "commit": null,
+  "redactions": [
+    {
+      "timestamp": "2026-12-02T00:04:01+09:00",
+      "fields": [
+        "events.0.output_tail",
+        "events.1.output_tail"
+      ]
+    },
+    {
+      "timestamp": "2026-12-02T00:06:06+09:00",
+      "fields": [
+        "events.0.output_tail",
+        "events.3.output_tail"
+      ]
+    },
+    {
+      "timestamp": "2026-12-02T00:13:48+09:00",
+      "fields": [
+        "events.1.output_tail",
+        "events.3.output_tail",
+        "events.5.output_tail"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "task_id": "P0-CI-TASK-EVIDENCE",
+  "phases": ["GREEN", "REFACTOR"],
+  "test_regex": "version",
+  "targets": ["sssp_unit_tests"]
+}

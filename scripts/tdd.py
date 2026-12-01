@@ -195,6 +195,12 @@ def redact(text: str) -> str:
     The repository root becomes ``.``, the temp dir ``$TMPDIR`` and the home ``~``.
     """
     roots = {str(ROOT), os.path.realpath(ROOT)}
+    roots.update(_WINDOWS_HOME_PATH.sub("~/", root) for root in list(roots))
+    roots = {
+        form
+        for root in roots
+        for form in (root, root.replace("\\", "/"), root.replace("\\", "\\\\"))
+    }
     for r in sorted(roots, key=len, reverse=True):
         text = text.replace(r, ".")
     tmp = tempfile.gettempdir()
@@ -216,11 +222,23 @@ def redact(text: str) -> str:
     # path rules of scripts/check_public_safety.py.
     for pat, repl in _REDACT_PATTERNS:
         text = pat.sub(repl, text)
+    text = re.sub(r"\$TMPDIR\\+", "$TMPDIR/", text)
+    text = re.sub(
+        r"~[/\\]+([^\s'\"]+)",
+        lambda match: "~/" + re.split(r"[/\\]+", match.group(1))[-1],
+        text,
+    )
     return text
 
 
 _PATH_TAIL = r"[^\s'\"\\]*"  # up to whitespace, a quote or a backslash
+_WINDOWS_HOME_PATH = re.compile(
+    r"[A-Za-z]:(?:\\+|/)(?:Users|Documents and Settings)(?:\\+|/)"
+    r"[^\\/\r\n'\" ]+(?:\\+|/)",
+    re.IGNORECASE,
+)
 _REDACT_PATTERNS = [
+    (_WINDOWS_HOME_PATH, "~/"),
     (re.compile(r"(?:/private)?/var/folders/" + _PATH_TAIL), "$TMPDIR"),  # public-safety: allow
     (
         re.compile(r"/private/(?:tmp|var)(?:/" + _PATH_TAIL + r"|\.\.\." + _PATH_TAIL + ")"),
@@ -696,6 +714,23 @@ def cmd_log(_args: argparse.Namespace, _cmd: list[str]) -> int:
     return 0
 
 
+def cmd_redact_task(args: argparse.Namespace, _cmd: list[str]) -> int:
+    """Remove machine paths from event text without changing validation evidence."""
+    task = load_task(args.id)
+    changed = []
+    for index, event in enumerate(task.get("events", [])):
+        for key in ("command", "reason", "output_tail"):
+            value = event.get(key)
+            if isinstance(value, str) and (clean := redact(value)) != value:
+                event[key] = clean
+                changed.append(f"events.{index}.{key}")
+    if changed:
+        task.setdefault("redactions", []).append({"timestamp": now(), "fields": changed})
+        save_task(task)
+    print(f"{args.id}: redacted machine paths in {len(changed)} field(s); outcomes unchanged")
+    return 0
+
+
 # -------------------------------------------------------------------------- main
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="tdd.py", description=__doc__.split("\n\n")[0])
@@ -736,6 +771,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("id")
     p.add_argument("--commit", default=None)
     p.set_defaults(func=cmd_done)
+
+    p = sub.add_parser("redact-task", help="remove machine paths; preserve event outcomes")
+    p.add_argument("id")
+    p.set_defaults(func=cmd_redact_task)
 
     p = sub.add_parser("check", help="validate every evidence file")
     p.add_argument(
