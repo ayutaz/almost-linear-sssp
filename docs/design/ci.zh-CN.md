@@ -211,3 +211,18 @@ self-hosted-runner:
 ```
 
 - 如果安装了 shellcheck,actionlint 也会检查 `run:` 中的内容。
+
+## Python 中的已构建工具验证
+
+`ci.yml` 通过 `SSSP_BUILD_DIR` 提供实际 preset 目录，真实 benchmark runner/schema
+检查与精确跨语言检查共同使用。显式指定的可执行文件缺失即失败；本地默认 debug 未构建
+仍可跳过。标准工作流归档已验证二进制前检查真实 release CLI/schema 和跨语言互操作，
+包括两种权重类型的常量权输入下四种 Mode B 设置。这些是测试，不是报告的测量数据。
+
+修改 CI 定义时须从 WIP ref 的定义 dispatch 才能验证修改。`wait.py` 跨定义 ref 查询
+全部 dispatch，仍按标题源码 SHA 与 `--since` 选择，对全部 SHA 保持每 workflow/poll
+一次查询。之前合并源码 (2c44d5d，job 142925675988) 的 Python 日志为880通过/16跳过，
+其中13个 runner 案例与跨语言模块选择了未构建的 debug 目录。这些跳过不计为通过。
+修复的实际 Linux 证据见 P0-CI-BUILT-TOOLS。
+
+真实工具检查在 Debug `ci` 与 Release `ci-release` 均执行。schema 测试要求 diagnostics ON 时 ops/counters 非 null，OFF 时均为 null，且含 diagnostics_enabled 的全部环境字段必须匹配实际采集构建。这样替代原 Debug 专用假设，不削弱任一模式。

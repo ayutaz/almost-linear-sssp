@@ -64,8 +64,9 @@ def resolve_repo(run: Runner) -> str | None:
 
 def list_runs(run: Runner, repo: str, workflow: str) -> list[dict] | None:
     p = run(
-        # -b main: offload.sh dispatches with `--ref main` (main's workflow definition)
-        ["gh", "run", "list", "-R", repo, "-w", workflow, "-b", "main"]
+        # CI-definition changes are dispatched from a WIP ref; identify the tested
+        # source by title/SHA and --since, not by the branch of the workflow definition.
+        ["gh", "run", "list", "-R", repo, "-w", workflow]
         + ["-e", "workflow_dispatch", "-L", LIST_LIMIT]
         + ["--json", "databaseId,displayTitle,status,conclusion,createdAt"],
         capture_output=True,

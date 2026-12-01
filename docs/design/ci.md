@@ -210,3 +210,21 @@ self-hosted-runner:
 ```
 
 - If shellcheck is installed, actionlint also checks the contents of `run:`.
+
+## Built-tool verification in Python
+
+`ci.yml` passes its actual preset directory through `SSSP_BUILD_DIR`. Both the real
+benchmark-runner/schema tests and exact cross-language tests use it. An explicitly
+requested missing executable is a failure; the unbuilt local debug default can still skip.
+The standard workflow checks real release CLI/schema and cross-language interoperability
+before archiving its verified binaries, including all four Mode B settings for both weight
+types on constant-weight test inputs. Those checks are tests, not report measurements.
+
+A CI-definition change must be dispatched from its WIP ref to exercise the changed workflow.
+`wait.py` lists dispatches across workflow-definition refs, still selecting only the tested
+SHA in the title after `--since`. It retains one list call per workflow/poll for all SHAs.
+The earlier combined-source Python log (2c44d5d, job 142925675988) had 880 passed / 16 skipped;
+13 runner cases and the cross-language module selected an unbuilt debug path. Those skips
+were not successful checks. See P0-CI-BUILT-TOOLS for the repair's actual Linux evidence.
+
+Real-tool checks run in both Debug `ci` and Release `ci-release`. The schema test requires non-null ops/counters when diagnostics are ON and null fields when OFF, while every environment field (including diagnostics_enabled) must match the actual captured build. This replaces a Debug-only test assumption without weakening either mode.

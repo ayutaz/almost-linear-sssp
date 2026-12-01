@@ -71,6 +71,10 @@ jobs:
             cmake --build --preset "$preset"
             ctest --test-dir "build/$preset" --output-on-failure --timeout 900 -j 4 --no-tests=error
           done
+      - name: Check real release CLI/schema and exact cross-language interoperability
+        env:
+          SSSP_BUILD_DIR: ${{ github.workspace }}/build/release
+        run: uv run pytest -ra tests/python/test_bench_runner_integration.py tests/python/test_cross_language.py
       - name: Pin actual compiler, flags and executable bytes
         env:
           SOURCE: ${{ github.sha }}

@@ -1,0 +1,64 @@
+{
+  "id": "P0-CI-BUILT-TOOLS",
+  "spec": "Explicit SSSP_BUILD_DIR selects the actually built CI preset for Python runner/schema and exact cross-language checks; missing explicitly requested tools fail instead of skip. Standard preflight checks the real release tools, and exact-SHA gate discovery supports WIP workflow definitions.",
+  "paper_ref": "none; CI verification gap found in combined source 2c44d5d job 142925675988",
+  "files": {
+    "impl": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/benchmark-standard.yml",
+      "scripts/ci/wait.py"
+    ],
+    "tests": [
+      "tests/python/test_ci_built_tools.py",
+      "tests/python/test_ci_wait.py",
+      "tests/python/test_bench_runner_integration.py",
+      "tests/python/test_cross_language.py"
+    ]
+  },
+  "phase": "REFACTOR",
+  "events": [
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_ci_built_tools.py tests/python/test_ci_wait.py -q --basetemp .cache/pytest-ci-built-tools-red",
+      "exit_code": 1,
+      "reason": "Actual combined Linux log has 13 skipped real-runner checks and an entirely skipped cross-language module: build/debug is selected instead of built build/ci. Gate discovery also filters out WIP workflow definitions.",
+      "timestamp": "2026-12-02T04:48:37+09:00",
+      "output_tail": "04:48 bbbbbbb ci run 1: success\n04:48 ccccccc ci run 2: success\n04:48 ddddddd ci run 3: success\n04:48 eeeeeee ci run 4: success\n04:48 fffffff ci run 5: success\n04:48 aaaaaaa sanitizer run 100: success\n04:48 bbbbbbb sanitizer run 101: success\n04:48 ccccccc sanitizer run 102: success\n04:48 ddddddd sanitizer run 103: success\n04:48 eeeeeee sanitizer run 104: success\n04:48 fffffff sanitizer run 105: success\naaaaaaa GREEN\nbbbbbbb GREEN\nccccccc GREEN\nddddddd GREEN\neeeeeee GREEN\nfffffff GREEN\n=========================== short test summary info ===========================\nFAILED tests/python/test_ci_built_tools.py::test_selected_ci_binary_is_the_one_actually_invoked\nFAILED tests/python/test_ci_wait.py::test_one_run_list_per_workflow_per_poll_for_all_shas"
+    },
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_ci_built_tools.py tests/python/test_ci_wait.py -q --basetemp .cache/pytest-ci-built-tools-red-explicit",
+      "exit_code": 1,
+      "reason": "Selecting an explicit missing CI build must fail collection rather than silently skip real schema or cross-language verification; retain the ordinary unbuilt-local-debug skip.",
+      "timestamp": "2026-12-02T04:49:25+09:00",
+      "output_tail": "04:49 ddddddd ci run 3: success\n04:49 eeeeeee ci run 4: success\n04:49 fffffff ci run 5: success\n04:49 aaaaaaa sanitizer run 100: success\n04:49 bbbbbbb sanitizer run 101: success\n04:49 ccccccc sanitizer run 102: success\n04:49 ddddddd sanitizer run 103: success\n04:49 eeeeeee sanitizer run 104: success\n04:49 fffffff sanitizer run 105: success\naaaaaaa GREEN\nbbbbbbb GREEN\nccccccc GREEN\nddddddd GREEN\neeeeeee GREEN\nfffffff GREEN\n=========================== short test summary info ===========================\nFAILED tests/python/test_ci_built_tools.py::test_selected_ci_binary_is_the_one_actually_invoked\nFAILED tests/python/test_ci_built_tools.py::test_missing_explicit_build_is_a_failure_instead_of_a_skip[test_bench_runner_integration.py]\nFAILED tests/python/test_ci_built_tools.py::test_missing_explicit_build_is_a_failure_instead_of_a_skip[test_cross_language.py]\nFAILED tests/python/test_ci_wait.py::test_one_run_list_per_workflow_per_poll_for_all_shas"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_ci_built_tools.py tests/python/test_ci_wait.py -q --basetemp .cache/pytest-ci-built-tools-green",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T04:50:38+09:00",
+      "output_tail": ".....................                                                    [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_ci_built_tools.py tests/python/test_ci_wait.py tests/python/test_bench_standard.py tests/python/test_bench_binaries.py tests/python/test_bench_plan.py -q --basetemp .cache/pytest-ci-built-tools-refactor",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T04:51:17+09:00",
+      "output_tail": ".......................................................                  [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_ci_built_tools.py tests/python/test_ci_wait.py tests/python/test_bench_standard.py tests/python/test_bench_binaries.py tests/python/test_bench_plan.py -q --basetemp .cache/pytest-ci-built-tools-release-refactor",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T05:05:36+09:00",
+      "output_tail": ".......................................................                  [100%]"
+    }
+  ],
+  "commit": null
+}

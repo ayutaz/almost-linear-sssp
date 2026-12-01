@@ -1,7 +1,7 @@
-"""The real C++ runner (build/debug/sssp_bench_runner) against the Python schema validator.
+"""The real C++ runner against the Python schema validator.
 
 Runs tiny graphs only; nothing here is a performance measurement. Skipped (with the reason)
-when the debug build has not been made.
+when the default debug build has not been made. An explicit SSSP_BUILD_DIR must exist.
 """
 
 from __future__ import annotations
@@ -10,17 +10,20 @@ import json
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 from bench import plan, schema
 from bench_fixtures import ROOT, SCRIPTS
 
-BUILD_DIR = ROOT / "build" / "debug"
+BUILD_DIR = Path(os.environ.get("SSSP_BUILD_DIR", ROOT / "build" / "debug"))
 RUNNER = BUILD_DIR / "sssp_bench_runner"
+if "SSSP_BUILD_DIR" in os.environ and not (RUNNER.is_file() and os.access(RUNNER, os.X_OK)):
+    raise RuntimeError("explicitly requested C++ benchmark runner is not built")
 
 pytestmark = pytest.mark.skipif(
     not (RUNNER.is_file() and os.access(RUNNER, os.X_OK)),
-    reason=f"{RUNNER.relative_to(ROOT)} is not built (cmake --preset debug && cmake --build "
+    reason="build/debug/sssp_bench_runner is not built (cmake --preset debug && cmake --build "
     "--preset debug)",
 )
 
@@ -142,9 +145,13 @@ def test_baselines_on_small_graphs_pass_schema_validation(env_json, tmp_path):
         for key in schema.ENV_FIELDS:
             assert rec[key] == env[key]
         assert rec["status"] == "ok"
-        # The debug build compiles the counters in.
-        assert rec["diagnostics_enabled"] is True
-        assert rec["ops"] is not None
+        # Follow the selected compiled mode, including the timing build's OFF contract.
+        if env["diagnostics_enabled"]:
+            assert rec["ops"] is not None
+            assert rec["counters"] is not None
+        else:
+            assert rec["ops"] is None
+            assert rec["counters"] is None
     assert {r["algorithm"] for r in records} == set(schema.BASELINE_ALGORITHMS)
     isolated = [r for r in records if r["isolated"]]
     assert isolated and all(r["peak_rss_bytes"] for r in isolated)
@@ -351,3 +358,27 @@ def test_practical_local_records_fallback_and_refuses_double(env_json, tmp_path)
     assert res.returncode == 3
     assert "practical-local" in res.stderr and "double" in res.stderr
     assert not out3.exists()
+
+
+@pytest.mark.parametrize("weight_type", ["uint64", "double"])
+def test_mode_b_real_records_keep_each_setting_and_seed(env_json, tmp_path, weight_type):
+    """Real CLI/schema interoperability, not timing data for a report."""
+    for setting in plan.MODE_B_SETTINGS:
+        out = tmp_path / f"SYNTHETIC-TEST-DATA-{setting}-{weight_type}.jsonl"
+        result = _runner(
+            "--type", "tree", "--n", "1600", "--weights", "constant",
+            "--weight-type", weight_type, "--algorithms", "paper-experimental",
+            "--sources", "1", "--trials", "1", "--warmup", "0", "--verify", "reference",
+            "--param", f"setting={setting}", "--param", "rng_seed=19",
+            "--env-json", env_json, "--run-id", "SYNTHETIC-TEST-DATA-run", "--out", out,
+        )  # fmt: skip
+        assert result.returncode == 0, result.stderr
+        records, errors = schema.load_jsonl(out)
+        assert errors == []
+        assert len(records) == 1
+        record = records[0]
+        assert record["status"] == "ok"
+        assert record["correctness"]["verified"] is True
+        assert record["correctness"]["ok"] is True
+        assert record["mode"] == "paper-experimental"
+        assert record["params"] == {"setting": setting, "rng_seed": 19}
