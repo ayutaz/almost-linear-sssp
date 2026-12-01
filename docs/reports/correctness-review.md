@@ -21,7 +21,7 @@ The PDF/text are local research inputs and are not redistributed here.
 | Sec 7/8 wide keys | Scaled R/U+ and radial coordinates can exceed 64 bits while physical distances fit | d328081: both 55-item phases in 46718600103; ci 46718598483 / sanitizer 46718603875; integrated 747e769 | Repair verified at valid-AuxGraph boundary |
 | Mode B | Four named Q-03 settings, all ten families, 20 seeds, two weight types, local clusters | ddb6b3e; ci 46691984229 / sanitizer 46691992397; distance/parent/branch mutants detected 3/3 | Verification task DONE |
 | Sec 8.2 SC-14 | Exact distances and trees on at least 300 actual unaligned inputs | f7a91f7 / 46707293822: 395 candidates, 300 qualifying, 1185 BF/tree checks; mutants detected 2/2 | Full ci 46708286668 / sanitizer 46708293153 passed; integrated c0f9abf |
-| Coverage | At least 90% of unique executable lines in src/paper; explain gaps | 2c44d5d / 46726451195: 1650 CTest passed; accounting failed. 68277c2 / 46743115824: strict HTML/DA + full mapping denominator rerun | Final percentage not accepted |
+| Coverage | At least 90% of unique executable lines in src/paper; explain gaps | 68277c2 / 46743115824: 1650 CTest; 10268/10791 = 95.15%; full mapping universe | Accepted; 523 unhit lines retained |
 
 ## Combined-source validation
 
@@ -31,10 +31,9 @@ ci 46733989041 and sanitizer 46733996187. Its actual Debug Python suite recorded
 passes / 2 conditional skips; Release interoperability recorded 104 passes / no skips.
 These are separate compiled modes, not additional benchmark samples.
 
-Coverage 46726451195 on 2c44d5d passed every one of 1650 CTest items and exported its
-profile. Its accounting gate failed; no final percentage is accepted. Strict HTML/DA
-cross-checking and a mapping-only denominator that retains omitted profile lines are
-being validated at 68277c2 / coverage 46743115824. The 90% criterion is unchanged.
+Earlier coverage 46726451195 passed all 1650 CTest items but failed accounting.
+Replacement 68277c2 / 46743115824 passed the full suite, normalization and mapping-universe
+90% gate; the accepted result and retained gaps are detailed below.
 
 Q-79 now records the finite uint64 SC-14/PL-11 closure. Q-82 records the implemented
 original/contracted per-reason fallback policy. Q-87 explicitly documents the double
@@ -44,6 +43,56 @@ caveats include Q-05/43 (word-model choices), Q-45 (small-P acceptance), Q-50
 Q-89 (test-side outer checker), Q-90 (large caller-supplied c0), Q-91 (mutated normalized
 inputs), and Q-92 (large atoms are necessary, not guaranteed). See the current
 [question register](../research/open-questions.md); none is silently resolved by a green CI.
+
+## Accepted unique-line coverage
+
+Source 68277c2 / [coverage 46743115824](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46743115824)
+passed all 1650 CTest items and the exact 90% gate: **10268 / 10791 unique executable
+src/paper lines, 95.15%**, with 523 unhit lines in 27 files. The same binaries supplied a
+zero-hit mapping universe. No additional src/paper line was absent from the measured
+profile; the 214 global function-hash warnings remain in the raw log and were not hidden.
+This is unique source-line coverage, not branch coverage or coverage of every template
+instantiation. Four hash-pinned instantiation-only CPP files have no executable CPP lines;
+their paired executable headers are included. Zero-line files are n/a, not 100%.
+
+| Area | Lines | Hit | Unhit |
+|---|---:|---:|---:|
+| hierarchy | 2336 | 2193 | 143 |
+| local | 1867 | 1803 | 64 |
+| model | 272 | 272 | 0 |
+| outer | 1517 | 1414 | 103 |
+| owner | 1758 | 1617 | 141 |
+| pivots | 868 | 827 | 41 |
+| primitives | 2147 | 2116 | 31 |
+| entry (`sssp.*`) | 26 | 26 | 0 |
+| **total** | **10791** | **10268** | **523** |
+
+The area totals regroup the saved per-file summary. All missed line IDs remain in
+[the measured summary](../../results/summary/paper_line_coverage.json), with source,
+workflow, artifact, normalization and member hashes in
+[the provenance](../../results/summary/paper_line_coverage_provenance.json).
+
+- **hierarchy (143):** invalid structure/link/offer and normalization guards, violation
+  diagnostics, floating origin rejection, empty/portion scheduling boundaries, and
+  move/emission accessors. These are not all asserted unreachable.
+- **local (64):** inconsistent atom replacement/capping, size/index/cycle limits,
+  incompatible decomposition/coordinates, and internal assembly/quotient consistency guards.
+- **outer (103):** malformed auxiliary data and negative scale-checker reports, numeric
+  helper boundaries, and rejection when an evaluated vertex has no finite value.
+- **owner (141):** malformed classification/T' metadata and calendar-checker failures,
+  scaled-distance/family-cell guards, the direct wide-family overload, and invalid
+  promotion order/parent/edge/R/radius guards. End-to-end promotion coverage does not
+  imply every standalone overload or invalid-input branch was exercised.
+- **pivots (41):** parameter/range/table boundaries, internal certificate consistency,
+  and malformed-reference checker reports.
+- **primitives (31):** size/index/forest guards, Fibonacci-heap generation wrap after
+  2^32 discards and an unobserved root-list branch, plus query-inspection accessors.
+
+Every one of these lines remains in the denominator; additional targeted tests would
+be needed to cover them. The **Mode A outer condition N > L_N^64 is unreachable for
+native N < 2^64**. Shared construction lines can still be covered by Mode B or direct
+component calls. Neither the 95.15% figure nor the entry's fully hit lines establish that
+the public Mode A call executed its outer construction.
 
 ## Scope of the recorded observations
 
@@ -87,8 +136,8 @@ The live mapping and API comments are synchronized in the closure documentation.
 
 ## Remaining closure and limits
 
-Combined-source gates have passed at the snapshots above. The final >=90% coverage
-report remains required. D-35's outward-rounded gaps may increase evaluator work. D-36 is a
+Combined-source gates and the final >=90% line-coverage requirement have passed.
+A fresh independent-person review of later repairs/full construction is still not recorded. D-35's outward-rounded gaps may increase evaluator work. D-36 is a
 numeric-representation deviation; its valid-AuxGraph boundary does not establish every
 upstream projected-routing representation limit. Existing double rejection conditions and
 open questions remain explicit caveats. Finite differential samples and operation counters

@@ -1,0 +1,707 @@
+{
+  "measured_source": "68277c255155b987975346675cd02f90f2c71ebd",
+  "src_paper_tree": "f9ecb00daa78610776a341931ccefa60127f1247",
+  "coverage_run": 46743115824,
+  "coverage_job": 142985354481,
+  "artifact_id": 15542394307,
+  "github_reported_archive_digest": "sha256:1f3bee59a632b87e0124a17ae844e1fe5fd398dcfac3d991e9842f5775ee5080",
+  "whole_archive_digest_verified": false,
+  "retrieval": "Selected ZIP members via authenticated HTTP ranges; each member CRC checked, source member matched.",
+  "selected_member_sha256": {
+    "coverage-lines.lcov": "17c4174f14501caaed06989036f60e9dbb03be15acd201bb2cbf7c8cc2cb28a9",
+    "coverage-normalization.json": "31d579be1fb1a755e0d9633f2b897d88f5a513f8557b0196244da5b58187820b",
+    "coverage.lcov": "10b3e29ee19091ecbed93dad494aabaf9ee67f98bf9a1563d0041f00c2936b9b",
+    "html/index.html": "befac066675567d3bb3a63a1cde94a325b9c64c959214cac8fa11445925d56c2",
+    "html-universe/index.html": "eaeef3c18b735d9b80d6d24d2725b10842141f8545879d275696a6bca32184e9",
+    "paper-lines.json": "2aef9ae62bbc14034f4b61e661b0ead04613a64094de0e626bbc0148af1f63c4",
+    "paper-lines.md": "c797f4cac38f402ea23820fc13f1eedd9da4e87a475f9d0e9c2b4e15494283fc",
+    "source-sha.txt": "d69fbbf0d4d8f7ba709a87b9acfd1a1096bf9e9adaa7f19074ac88e8404897f4",
+    "summary.txt": "447000f2c8a914c39a834948406b0b883ccdb0b0c866d8274d19ba6c4c44510c",
+    "universe-lines.lcov": "a093d7382b21fa580d5c25bd833dc866262ae28b9bdbed365d5c04baa652ca0f",
+    "universe-normalization.json": "dfdb3d91cbbd198f330e260a51da7832885e7f7c8d5118d9f57de232690cfdfd",
+    "universe.lcov": "3351898cb4aeef106539bc534a577182c623b59dc9eb9863b9d7936e03077d20"
+  },
+  "ctest_items": 1650,
+  "ctest_all_passed": true,
+  "ctest_elapsed_seconds": 2733.83,
+  "ci_run": 46743114683,
+  "sanitizer_run": 46743120428,
+  "ci_and_sanitizer": "success on exact measured source",
+  "llvm_profile_hash_mismatch_warnings": 214,
+  "missing_paper_lines_after_mapping_universe_check": 0,
+  "normalization": {
+    "coverage-normalization.json": {
+      "summary_adjustments": [
+        {
+          "file": "include/sssp/bench_runner.hpp",
+          "llvm_lines": 23,
+          "llvm_hit": 23,
+          "unique_lines": 25,
+          "unique_hit": 25
+        },
+        {
+          "file": "include/sssp/generators.hpp",
+          "llvm_lines": 189,
+          "llvm_hit": 189,
+          "unique_lines": 191,
+          "unique_hit": 191
+        },
+        {
+          "file": "include/sssp/result.hpp",
+          "llvm_lines": 0,
+          "llvm_hit": 0,
+          "unique_lines": 3,
+          "unique_hit": 3
+        },
+        {
+          "file": "src/baseline/bellman_ford.cpp",
+          "llvm_lines": 67,
+          "llvm_hit": 65,
+          "unique_lines": 71,
+          "unique_hit": 69
+        },
+        {
+          "file": "src/bench_runner/cli.cpp",
+          "llvm_lines": 279,
+          "llvm_hit": 272,
+          "unique_lines": 270,
+          "unique_hit": 263
+        },
+        {
+          "file": "src/bench_runner/json.cpp",
+          "llvm_lines": 403,
+          "llvm_hit": 367,
+          "unique_lines": 402,
+          "unique_hit": 366
+        },
+        {
+          "file": "src/bench_runner/registry.cpp",
+          "llvm_lines": 74,
+          "llvm_hit": 74,
+          "unique_lines": 68,
+          "unique_hit": 68
+        },
+        {
+          "file": "src/bench_runner/runner.cpp",
+          "llvm_lines": 293,
+          "llvm_hit": 253,
+          "unique_lines": 292,
+          "unique_hit": 252
+        },
+        {
+          "file": "src/experimental/paper_experimental/local_assembly.cpp",
+          "llvm_lines": 120,
+          "llvm_hit": 118,
+          "unique_lines": 106,
+          "unique_hit": 104
+        },
+        {
+          "file": "src/experimental/paper_experimental/sssp.cpp",
+          "llvm_lines": 87,
+          "llvm_hit": 84,
+          "unique_lines": 86,
+          "unique_hit": 83
+        },
+        {
+          "file": "src/experimental/paper_experimental/thresholds.cpp",
+          "llvm_lines": 83,
+          "llvm_hit": 83,
+          "unique_lines": 68,
+          "unique_hit": 68
+        },
+        {
+          "file": "src/experimental/practical/local_sssp.cpp",
+          "llvm_lines": 136,
+          "llvm_hit": 133,
+          "unique_lines": 128,
+          "unique_hit": 125
+        },
+        {
+          "file": "src/graph/edge_list.cpp",
+          "llvm_lines": 151,
+          "llvm_hit": 151,
+          "unique_lines": 142,
+          "unique_hit": 142
+        },
+        {
+          "file": "src/graph/generators.cpp",
+          "llvm_lines": 647,
+          "llvm_hit": 639,
+          "unique_lines": 639,
+          "unique_hit": 631
+        },
+        {
+          "file": "src/graph/io.cpp",
+          "llvm_lines": 310,
+          "llvm_hit": 304,
+          "unique_lines": 307,
+          "unique_hit": 301
+        },
+        {
+          "file": "src/paper/hierarchy/child_order.cpp",
+          "llvm_lines": 371,
+          "llvm_hit": 363,
+          "unique_lines": 362,
+          "unique_hit": 352
+        },
+        {
+          "file": "src/paper/hierarchy/evaluate.cpp",
+          "llvm_lines": 835,
+          "llvm_hit": 795,
+          "unique_lines": 836,
+          "unique_hit": 794
+        },
+        {
+          "file": "src/paper/hierarchy/normalize.cpp",
+          "llvm_lines": 286,
+          "llvm_hit": 279,
+          "unique_lines": 280,
+          "unique_hit": 273
+        },
+        {
+          "file": "src/paper/hierarchy/ordered_hierarchy.cpp",
+          "llvm_lines": 670,
+          "llvm_hit": 589,
+          "unique_lines": 673,
+          "unique_hit": 593
+        },
+        {
+          "file": "src/paper/hierarchy/reference_hierarchy.cpp",
+          "llvm_lines": 173,
+          "llvm_hit": 169,
+          "unique_lines": 164,
+          "unique_hit": 160
+        },
+        {
+          "file": "src/paper/local/assembly_core.cpp",
+          "llvm_lines": 536,
+          "llvm_hit": 521,
+          "unique_lines": 492,
+          "unique_hit": 477
+        },
+        {
+          "file": "src/paper/local/atom_replacement.cpp",
+          "llvm_lines": 395,
+          "llvm_hit": 358,
+          "unique_lines": 394,
+          "unique_hit": 357
+        },
+        {
+          "file": "src/paper/local/local_hierarchy.cpp",
+          "llvm_lines": 43,
+          "llvm_hit": 39,
+          "unique_lines": 43,
+          "unique_hit": 43
+        },
+        {
+          "file": "src/paper/local/owner_decomposition.cpp",
+          "llvm_lines": 226,
+          "llvm_hit": 223,
+          "unique_lines": 222,
+          "unique_hit": 219
+        },
+        {
+          "file": "src/paper/local/radial_states.cpp",
+          "llvm_lines": 305,
+          "llvm_hit": 298,
+          "unique_lines": 296,
+          "unique_hit": 289
+        },
+        {
+          "file": "src/paper/local/saturating.hpp",
+          "llvm_lines": 22,
+          "llvm_hit": 22,
+          "unique_lines": 25,
+          "unique_hit": 25
+        },
+        {
+          "file": "src/paper/local/threshold_joins.cpp",
+          "llvm_lines": 208,
+          "llvm_hit": 206,
+          "unique_lines": 192,
+          "unique_hit": 190
+        },
+        {
+          "file": "src/paper/model/length.hpp",
+          "llvm_lines": 103,
+          "llvm_hit": 103,
+          "unique_lines": 112,
+          "unique_hit": 112
+        },
+        {
+          "file": "src/paper/outer/outer_states.cpp",
+          "llvm_lines": 193,
+          "llvm_hit": 187,
+          "unique_lines": 187,
+          "unique_hit": 181
+        },
+        {
+          "file": "src/paper/outer/scales.cpp",
+          "llvm_lines": 907,
+          "llvm_hit": 813,
+          "unique_lines": 857,
+          "unique_hit": 765
+        },
+        {
+          "file": "src/paper/outer/scales_numeric.cpp",
+          "llvm_lines": 188,
+          "llvm_hit": 185,
+          "unique_lines": 183,
+          "unique_hit": 180
+        },
+        {
+          "file": "src/paper/outer/shortest_paths.cpp",
+          "llvm_lines": 94,
+          "llvm_hit": 92,
+          "unique_lines": 93,
+          "unique_hit": 91
+        },
+        {
+          "file": "src/paper/owner/aux_metric.cpp",
+          "llvm_lines": 379,
+          "llvm_hit": 337,
+          "unique_lines": 378,
+          "unique_hit": 336
+        },
+        {
+          "file": "src/paper/owner/calendars.cpp",
+          "llvm_lines": 853,
+          "llvm_hit": 778,
+          "unique_lines": 823,
+          "unique_hit": 744
+        },
+        {
+          "file": "src/paper/owner/owner_distances.cpp",
+          "llvm_lines": 464,
+          "llvm_hit": 456,
+          "unique_lines": 476,
+          "unique_hit": 467
+        },
+        {
+          "file": "src/paper/pivots/estimate.cpp",
+          "llvm_lines": 606,
+          "llvm_hit": 579,
+          "unique_lines": 573,
+          "unique_hit": 546
+        },
+        {
+          "file": "src/paper/pivots/name_routes.cpp",
+          "llvm_lines": 275,
+          "llvm_hit": 261,
+          "unique_lines": 265,
+          "unique_hit": 251
+        },
+        {
+          "file": "src/paper/primitives/dijkstra.hpp",
+          "llvm_lines": 242,
+          "llvm_hit": 237,
+          "unique_lines": 229,
+          "unique_hit": 226
+        },
+        {
+          "file": "src/paper/primitives/edge_pairs.cpp",
+          "llvm_lines": 51,
+          "llvm_hit": 51,
+          "unique_lines": 42,
+          "unique_hit": 42
+        },
+        {
+          "file": "src/paper/primitives/forest_queries.cpp",
+          "llvm_lines": 491,
+          "llvm_hit": 485,
+          "unique_lines": 468,
+          "unique_hit": 462
+        },
+        {
+          "file": "src/paper/primitives/merge_events.cpp",
+          "llvm_lines": 95,
+          "llvm_hit": 95,
+          "unique_lines": 90,
+          "unique_hit": 90
+        },
+        {
+          "file": "src/paper/primitives/mst.cpp",
+          "llvm_lines": 258,
+          "llvm_hit": 254,
+          "unique_lines": 248,
+          "unique_hit": 244
+        },
+        {
+          "file": "src/paper/primitives/search.hpp",
+          "llvm_lines": 101,
+          "llvm_hit": 98,
+          "unique_lines": 100,
+          "unique_hit": 100
+        },
+        {
+          "file": "src/paper/primitives/split_findmin.hpp",
+          "llvm_lines": 462,
+          "llvm_hit": 461,
+          "unique_lines": 458,
+          "unique_hit": 457
+        },
+        {
+          "file": "src/verify/verify.cpp",
+          "llvm_lines": 321,
+          "llvm_hit": 270,
+          "unique_lines": 330,
+          "unique_hit": 286
+        },
+        {
+          "file": "tools/sssp_gen.cpp",
+          "llvm_lines": 139,
+          "llvm_hit": 0,
+          "unique_lines": 128,
+          "unique_hit": 0
+        },
+        {
+          "file": "tools/sssp_run.cpp",
+          "llvm_lines": 146,
+          "llvm_hit": 0,
+          "unique_lines": 144,
+          "unique_hit": 0
+        }
+      ],
+      "inline_only_units": [
+        "src/paper/model/length.cpp",
+        "src/paper/model/random.cpp",
+        "src/paper/primitives/dijkstra.cpp",
+        "src/paper/primitives/split_findmin.cpp"
+      ],
+      "html_cross_checked_files": 105
+    },
+    "universe-normalization.json": {
+      "summary_adjustments": [
+        {
+          "file": "include/sssp/bench_runner.hpp",
+          "llvm_lines": 23,
+          "llvm_hit": 0,
+          "unique_lines": 25,
+          "unique_hit": 0
+        },
+        {
+          "file": "include/sssp/generators.hpp",
+          "llvm_lines": 189,
+          "llvm_hit": 0,
+          "unique_lines": 191,
+          "unique_hit": 0
+        },
+        {
+          "file": "include/sssp/result.hpp",
+          "llvm_lines": 0,
+          "llvm_hit": 0,
+          "unique_lines": 3,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/baseline/bellman_ford.cpp",
+          "llvm_lines": 67,
+          "llvm_hit": 0,
+          "unique_lines": 71,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/bench_runner/cli.cpp",
+          "llvm_lines": 279,
+          "llvm_hit": 0,
+          "unique_lines": 270,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/bench_runner/json.cpp",
+          "llvm_lines": 403,
+          "llvm_hit": 0,
+          "unique_lines": 402,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/bench_runner/registry.cpp",
+          "llvm_lines": 74,
+          "llvm_hit": 0,
+          "unique_lines": 68,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/bench_runner/runner.cpp",
+          "llvm_lines": 293,
+          "llvm_hit": 0,
+          "unique_lines": 292,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/experimental/paper_experimental/local_assembly.cpp",
+          "llvm_lines": 120,
+          "llvm_hit": 0,
+          "unique_lines": 106,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/experimental/paper_experimental/sssp.cpp",
+          "llvm_lines": 87,
+          "llvm_hit": 0,
+          "unique_lines": 86,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/experimental/paper_experimental/thresholds.cpp",
+          "llvm_lines": 83,
+          "llvm_hit": 0,
+          "unique_lines": 68,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/experimental/practical/local_sssp.cpp",
+          "llvm_lines": 136,
+          "llvm_hit": 0,
+          "unique_lines": 128,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/graph/edge_list.cpp",
+          "llvm_lines": 151,
+          "llvm_hit": 0,
+          "unique_lines": 142,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/graph/generators.cpp",
+          "llvm_lines": 647,
+          "llvm_hit": 0,
+          "unique_lines": 639,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/graph/io.cpp",
+          "llvm_lines": 310,
+          "llvm_hit": 0,
+          "unique_lines": 307,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/hierarchy/child_order.cpp",
+          "llvm_lines": 371,
+          "llvm_hit": 0,
+          "unique_lines": 362,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/hierarchy/evaluate.cpp",
+          "llvm_lines": 835,
+          "llvm_hit": 0,
+          "unique_lines": 836,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/hierarchy/normalize.cpp",
+          "llvm_lines": 286,
+          "llvm_hit": 0,
+          "unique_lines": 280,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/hierarchy/ordered_hierarchy.cpp",
+          "llvm_lines": 670,
+          "llvm_hit": 0,
+          "unique_lines": 673,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/hierarchy/reference_hierarchy.cpp",
+          "llvm_lines": 173,
+          "llvm_hit": 0,
+          "unique_lines": 164,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/local/assembly_core.cpp",
+          "llvm_lines": 536,
+          "llvm_hit": 0,
+          "unique_lines": 492,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/local/atom_replacement.cpp",
+          "llvm_lines": 395,
+          "llvm_hit": 0,
+          "unique_lines": 394,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/local/owner_decomposition.cpp",
+          "llvm_lines": 226,
+          "llvm_hit": 0,
+          "unique_lines": 222,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/local/radial_states.cpp",
+          "llvm_lines": 305,
+          "llvm_hit": 0,
+          "unique_lines": 296,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/local/saturating.hpp",
+          "llvm_lines": 22,
+          "llvm_hit": 0,
+          "unique_lines": 25,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/local/threshold_joins.cpp",
+          "llvm_lines": 208,
+          "llvm_hit": 0,
+          "unique_lines": 192,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/model/length.hpp",
+          "llvm_lines": 103,
+          "llvm_hit": 0,
+          "unique_lines": 112,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/outer/outer_states.cpp",
+          "llvm_lines": 193,
+          "llvm_hit": 0,
+          "unique_lines": 187,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/outer/scales.cpp",
+          "llvm_lines": 907,
+          "llvm_hit": 0,
+          "unique_lines": 857,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/outer/scales_numeric.cpp",
+          "llvm_lines": 188,
+          "llvm_hit": 0,
+          "unique_lines": 183,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/outer/shortest_paths.cpp",
+          "llvm_lines": 94,
+          "llvm_hit": 0,
+          "unique_lines": 93,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/owner/aux_metric.cpp",
+          "llvm_lines": 379,
+          "llvm_hit": 0,
+          "unique_lines": 378,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/owner/calendars.cpp",
+          "llvm_lines": 853,
+          "llvm_hit": 0,
+          "unique_lines": 823,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/owner/owner_distances.cpp",
+          "llvm_lines": 464,
+          "llvm_hit": 0,
+          "unique_lines": 476,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/pivots/estimate.cpp",
+          "llvm_lines": 606,
+          "llvm_hit": 0,
+          "unique_lines": 573,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/pivots/name_routes.cpp",
+          "llvm_lines": 275,
+          "llvm_hit": 0,
+          "unique_lines": 265,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/primitives/dijkstra.hpp",
+          "llvm_lines": 242,
+          "llvm_hit": 0,
+          "unique_lines": 229,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/primitives/edge_pairs.cpp",
+          "llvm_lines": 51,
+          "llvm_hit": 0,
+          "unique_lines": 42,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/primitives/forest_queries.cpp",
+          "llvm_lines": 491,
+          "llvm_hit": 0,
+          "unique_lines": 468,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/primitives/merge_events.cpp",
+          "llvm_lines": 95,
+          "llvm_hit": 0,
+          "unique_lines": 90,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/primitives/mst.cpp",
+          "llvm_lines": 258,
+          "llvm_hit": 0,
+          "unique_lines": 248,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/primitives/search.hpp",
+          "llvm_lines": 101,
+          "llvm_hit": 0,
+          "unique_lines": 100,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/paper/primitives/split_findmin.hpp",
+          "llvm_lines": 462,
+          "llvm_hit": 0,
+          "unique_lines": 458,
+          "unique_hit": 0
+        },
+        {
+          "file": "src/verify/verify.cpp",
+          "llvm_lines": 321,
+          "llvm_hit": 0,
+          "unique_lines": 330,
+          "unique_hit": 0
+        },
+        {
+          "file": "tools/sssp_gen.cpp",
+          "llvm_lines": 160,
+          "llvm_hit": 0,
+          "unique_lines": 149,
+          "unique_hit": 0
+        },
+        {
+          "file": "tools/sssp_run.cpp",
+          "llvm_lines": 158,
+          "llvm_hit": 0,
+          "unique_lines": 156,
+          "unique_hit": 0
+        }
+      ],
+      "inline_only_units": [
+        "src/paper/model/length.cpp",
+        "src/paper/model/random.cpp",
+        "src/paper/primitives/dijkstra.cpp",
+        "src/paper/primitives/split_findmin.cpp"
+      ],
+      "html_cross_checked_files": 106
+    }
+  }
+}

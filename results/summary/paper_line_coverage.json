@@ -1,0 +1,967 @@
+{
+  "lines": 10791,
+  "hit": 10268,
+  "percent": 95.15336854786396,
+  "files": [
+    {
+      "file": "src/paper/hierarchy/child_order.cpp",
+      "lines": 362,
+      "hit": 352,
+      "missed_lines": [
+        59,
+        60,
+        63,
+        64,
+        214,
+        215,
+        222,
+        223,
+        438,
+        439
+      ]
+    },
+    {
+      "file": "src/paper/hierarchy/evaluate.cpp",
+      "lines": 836,
+      "hit": 794,
+      "missed_lines": [
+        83,
+        84,
+        150,
+        151,
+        152,
+        199,
+        200,
+        201,
+        256,
+        257,
+        366,
+        367,
+        368,
+        369,
+        446,
+        447,
+        569,
+        570,
+        571,
+        572,
+        573,
+        668,
+        669,
+        670,
+        686,
+        687,
+        689,
+        912,
+        955,
+        956,
+        967,
+        968,
+        969,
+        970,
+        1073,
+        1074,
+        1086,
+        1087,
+        1197,
+        1239,
+        1240,
+        1241
+      ]
+    },
+    {
+      "file": "src/paper/hierarchy/evaluate.hpp",
+      "lines": 12,
+      "hit": 12,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/hierarchy/normalize.cpp",
+      "lines": 280,
+      "hit": 273,
+      "missed_lines": [
+        105,
+        106,
+        118,
+        119,
+        145,
+        146,
+        147
+      ]
+    },
+    {
+      "file": "src/paper/hierarchy/normalize.hpp",
+      "lines": 5,
+      "hit": 5,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/hierarchy/ordered_hierarchy.cpp",
+      "lines": 673,
+      "hit": 593,
+      "missed_lines": [
+        103,
+        209,
+        210,
+        211,
+        212,
+        234,
+        235,
+        236,
+        237,
+        240,
+        241,
+        242,
+        243,
+        244,
+        255,
+        256,
+        261,
+        262,
+        263,
+        268,
+        269,
+        270,
+        271,
+        272,
+        277,
+        278,
+        279,
+        468,
+        469,
+        470,
+        537,
+        538,
+        560,
+        561,
+        604,
+        616,
+        617,
+        618,
+        619,
+        623,
+        628,
+        629,
+        645,
+        650,
+        651,
+        652,
+        653,
+        654,
+        655,
+        656,
+        657,
+        658,
+        659,
+        660,
+        661,
+        662,
+        663,
+        664,
+        665,
+        680,
+        681,
+        700,
+        701,
+        702,
+        703,
+        704,
+        705,
+        706,
+        707,
+        711,
+        724,
+        725,
+        726,
+        727,
+        728,
+        768,
+        769,
+        770,
+        791,
+        792
+      ]
+    },
+    {
+      "file": "src/paper/hierarchy/ordered_hierarchy.hpp",
+      "lines": 4,
+      "hit": 4,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/hierarchy/reference_hierarchy.cpp",
+      "lines": 164,
+      "hit": 160,
+      "missed_lines": [
+        196,
+        197,
+        202,
+        203
+      ]
+    },
+    {
+      "file": "src/paper/local/assemble.cpp",
+      "lines": 11,
+      "hit": 11,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/local/assemble.hpp",
+      "lines": 3,
+      "hit": 3,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/local/assembly_core.cpp",
+      "lines": 492,
+      "hit": 477,
+      "missed_lines": [
+        18,
+        19,
+        20,
+        163,
+        164,
+        269,
+        270,
+        287,
+        288,
+        480,
+        481,
+        489,
+        490,
+        510,
+        511
+      ]
+    },
+    {
+      "file": "src/paper/local/assembly_core.hpp",
+      "lines": 115,
+      "hit": 115,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/local/atom_replacement.cpp",
+      "lines": 394,
+      "hit": 357,
+      "missed_lines": [
+        102,
+        103,
+        104,
+        105,
+        145,
+        146,
+        147,
+        148,
+        159,
+        160,
+        183,
+        184,
+        199,
+        200,
+        201,
+        211,
+        212,
+        222,
+        223,
+        230,
+        231,
+        232,
+        246,
+        247,
+        259,
+        260,
+        275,
+        276,
+        288,
+        289,
+        351,
+        352,
+        401,
+        402,
+        452,
+        454,
+        455
+      ]
+    },
+    {
+      "file": "src/paper/local/base_case.cpp",
+      "lines": 52,
+      "hit": 52,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/local/local_hierarchy.cpp",
+      "lines": 43,
+      "hit": 43,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/local/local_hierarchy.hpp",
+      "lines": 4,
+      "hit": 4,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/local/owner_decomposition.cpp",
+      "lines": 222,
+      "hit": 219,
+      "missed_lines": [
+        235,
+        245,
+        246
+      ]
+    },
+    {
+      "file": "src/paper/local/owner_decomposition.hpp",
+      "lines": 12,
+      "hit": 12,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/local/radial_states.cpp",
+      "lines": 296,
+      "hit": 289,
+      "missed_lines": [
+        133,
+        134,
+        329,
+        330,
+        331,
+        350,
+        351
+      ]
+    },
+    {
+      "file": "src/paper/local/radial_states.hpp",
+      "lines": 2,
+      "hit": 2,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/local/saturating.hpp",
+      "lines": 25,
+      "hit": 25,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/local/threshold_joins.cpp",
+      "lines": 192,
+      "hit": 190,
+      "missed_lines": [
+        137,
+        138
+      ]
+    },
+    {
+      "file": "src/paper/local/threshold_joins.hpp",
+      "lines": 4,
+      "hit": 4,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/model/ilog.cpp",
+      "lines": 9,
+      "hit": 9,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/model/ilog.hpp",
+      "lines": 26,
+      "hit": 26,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/model/length.cpp",
+      "lines": 0,
+      "hit": 0,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/model/length.hpp",
+      "lines": 112,
+      "hit": 112,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/model/params.hpp",
+      "lines": 36,
+      "hit": 36,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/model/random.cpp",
+      "lines": 0,
+      "hit": 0,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/model/random.hpp",
+      "lines": 44,
+      "hit": 44,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/model/word_ops.cpp",
+      "lines": 20,
+      "hit": 20,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/model/word_ops.hpp",
+      "lines": 25,
+      "hit": 25,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/outer/base_case.cpp",
+      "lines": 41,
+      "hit": 41,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/outer/contract_restore.cpp",
+      "lines": 153,
+      "hit": 153,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/outer/outer_states.cpp",
+      "lines": 187,
+      "hit": 181,
+      "missed_lines": [
+        143,
+        144,
+        159,
+        160,
+        211,
+        212
+      ]
+    },
+    {
+      "file": "src/paper/outer/outer_states.hpp",
+      "lines": 1,
+      "hit": 1,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/outer/scales.cpp",
+      "lines": 857,
+      "hit": 765,
+      "missed_lines": [
+        25,
+        26,
+        27,
+        126,
+        127,
+        150,
+        151,
+        327,
+        328,
+        336,
+        337,
+        395,
+        396,
+        422,
+        423,
+        428,
+        429,
+        482,
+        483,
+        486,
+        487,
+        548,
+        549,
+        550,
+        552,
+        553,
+        563,
+        564,
+        565,
+        580,
+        581,
+        589,
+        590,
+        591,
+        611,
+        612,
+        613,
+        616,
+        617,
+        621,
+        622,
+        637,
+        638,
+        639,
+        662,
+        663,
+        664,
+        668,
+        669,
+        670,
+        681,
+        682,
+        686,
+        687,
+        692,
+        693,
+        704,
+        705,
+        706,
+        709,
+        710,
+        718,
+        719,
+        724,
+        725,
+        737,
+        738,
+        751,
+        752,
+        761,
+        762,
+        769,
+        770,
+        771,
+        793,
+        794,
+        801,
+        802,
+        803,
+        806,
+        807,
+        825,
+        826,
+        829,
+        830,
+        833,
+        834,
+        856,
+        857,
+        986,
+        987,
+        988
+      ]
+    },
+    {
+      "file": "src/paper/outer/scales_numeric.cpp",
+      "lines": 183,
+      "hit": 180,
+      "missed_lines": [
+        64,
+        256,
+        257
+      ]
+    },
+    {
+      "file": "src/paper/outer/scales_numeric.hpp",
+      "lines": 1,
+      "hit": 1,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/outer/shortest_paths.cpp",
+      "lines": 93,
+      "hit": 91,
+      "missed_lines": [
+        127,
+        128
+      ]
+    },
+    {
+      "file": "src/paper/outer/shortest_paths.hpp",
+      "lines": 1,
+      "hit": 1,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/owner/aux_metric.cpp",
+      "lines": 378,
+      "hit": 336,
+      "missed_lines": [
+        29,
+        30,
+        38,
+        39,
+        119,
+        120,
+        170,
+        171,
+        248,
+        287,
+        288,
+        322,
+        323,
+        324,
+        341,
+        342,
+        346,
+        347,
+        348,
+        375,
+        376,
+        377,
+        386,
+        387,
+        411,
+        412,
+        413,
+        417,
+        418,
+        419,
+        425,
+        426,
+        427,
+        433,
+        434,
+        435,
+        442,
+        443,
+        448,
+        449,
+        463,
+        464
+      ]
+    },
+    {
+      "file": "src/paper/owner/aux_metric.hpp",
+      "lines": 1,
+      "hit": 1,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/owner/calendars.cpp",
+      "lines": 823,
+      "hit": 744,
+      "missed_lines": [
+        62,
+        63,
+        265,
+        266,
+        273,
+        274,
+        400,
+        401,
+        461,
+        462,
+        560,
+        561,
+        575,
+        576,
+        577,
+        594,
+        595,
+        605,
+        606,
+        607,
+        611,
+        612,
+        613,
+        624,
+        625,
+        647,
+        648,
+        668,
+        669,
+        678,
+        679,
+        681,
+        682,
+        700,
+        721,
+        722,
+        723,
+        743,
+        744,
+        745,
+        761,
+        762,
+        763,
+        773,
+        774,
+        803,
+        804,
+        805,
+        819,
+        820,
+        827,
+        828,
+        829,
+        834,
+        835,
+        836,
+        861,
+        862,
+        875,
+        876,
+        877,
+        892,
+        893,
+        894,
+        907,
+        908,
+        923,
+        924,
+        935,
+        936,
+        937,
+        945,
+        946,
+        947,
+        951,
+        952,
+        953,
+        959,
+        960
+      ]
+    },
+    {
+      "file": "src/paper/owner/calendars.hpp",
+      "lines": 17,
+      "hit": 17,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/owner/owner_distances.cpp",
+      "lines": 476,
+      "hit": 467,
+      "missed_lines": [
+        53,
+        54,
+        387,
+        388,
+        389,
+        390,
+        540,
+        545,
+        546
+      ]
+    },
+    {
+      "file": "src/paper/owner/owner_distances.hpp",
+      "lines": 1,
+      "hit": 1,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/owner/wide_aux.hpp",
+      "lines": 62,
+      "hit": 51,
+      "missed_lines": [
+        46,
+        47,
+        50,
+        51,
+        56,
+        57,
+        60,
+        61,
+        72,
+        73,
+        74
+      ]
+    },
+    {
+      "file": "src/paper/pivots/estimate.cpp",
+      "lines": 573,
+      "hit": 546,
+      "missed_lines": [
+        115,
+        116,
+        215,
+        269,
+        270,
+        645,
+        646,
+        711,
+        712,
+        736,
+        737,
+        767,
+        768,
+        769,
+        770,
+        772,
+        773,
+        774,
+        787,
+        788,
+        789,
+        800,
+        801,
+        802,
+        804,
+        805,
+        806
+      ]
+    },
+    {
+      "file": "src/paper/pivots/name_routes.cpp",
+      "lines": 265,
+      "hit": 251,
+      "missed_lines": [
+        62,
+        63,
+        310,
+        311,
+        312,
+        313,
+        315,
+        316,
+        317,
+        327,
+        328,
+        342,
+        343,
+        344
+      ]
+    },
+    {
+      "file": "src/paper/pivots/name_routes.hpp",
+      "lines": 30,
+      "hit": 30,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/primitives/dijkstra.cpp",
+      "lines": 0,
+      "hit": 0,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/primitives/dijkstra.hpp",
+      "lines": 229,
+      "hit": 226,
+      "missed_lines": [
+        62,
+        145,
+        181
+      ]
+    },
+    {
+      "file": "src/paper/primitives/dsu.hpp",
+      "lines": 48,
+      "hit": 46,
+      "missed_lines": [
+        31,
+        32
+      ]
+    },
+    {
+      "file": "src/paper/primitives/edge_pairs.cpp",
+      "lines": 42,
+      "hit": 42,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/primitives/fib_heap.hpp",
+      "lines": 262,
+      "hit": 252,
+      "missed_lines": [
+        43,
+        44,
+        156,
+        157,
+        158,
+        240,
+        241,
+        242,
+        277,
+        278
+      ]
+    },
+    {
+      "file": "src/paper/primitives/forest_queries.cpp",
+      "lines": 468,
+      "hit": 462,
+      "missed_lines": [
+        35,
+        36,
+        443,
+        444,
+        452,
+        453
+      ]
+    },
+    {
+      "file": "src/paper/primitives/forest_queries.hpp",
+      "lines": 37,
+      "hit": 32,
+      "missed_lines": [
+        80,
+        82,
+        124,
+        177,
+        178
+      ]
+    },
+    {
+      "file": "src/paper/primitives/merge_events.cpp",
+      "lines": 90,
+      "hit": 90,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/primitives/merge_events.hpp",
+      "lines": 1,
+      "hit": 1,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/primitives/mst.cpp",
+      "lines": 248,
+      "hit": 244,
+      "missed_lines": [
+        53,
+        54,
+        56,
+        57
+      ]
+    },
+    {
+      "file": "src/paper/primitives/mst.hpp",
+      "lines": 5,
+      "hit": 5,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/primitives/search.cpp",
+      "lines": 159,
+      "hit": 159,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/primitives/search.hpp",
+      "lines": 100,
+      "hit": 100,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/primitives/split_findmin.cpp",
+      "lines": 0,
+      "hit": 0,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/primitives/split_findmin.hpp",
+      "lines": 458,
+      "hit": 457,
+      "missed_lines": [
+        281
+      ]
+    },
+    {
+      "file": "src/paper/sssp.cpp",
+      "lines": 23,
+      "hit": 23,
+      "missed_lines": []
+    },
+    {
+      "file": "src/paper/sssp.hpp",
+      "lines": 3,
+      "hit": 3,
+      "missed_lines": []
+    }
+  ],
+  "unprofiled_lines": {},
+  "mapping_universe_checked": true
+}

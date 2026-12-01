@@ -38,10 +38,11 @@ expected-runtime experiment over randomized seeds.
 
 Full-standard timing and scaling summaries are still pending. GitHub-hosted observations will be labelled exploratory
 shared-VM results, without dedicated-machine performance decisions or theorem claims.
-Coverage 46726451195 passed all 1650 CTest items but failed accounting. Its raw output is
-preserved; 68277c2 / coverage 46743115824 reruns strict HTML/DA checks with a full mapping
-universe so missing profile functions cannot shrink the denominator. No final percentage
-is accepted until that gate passes. Current caveats are in the
+Coverage 68277c2 / 46743115824 passed all 1650 CTest items and accepted 10268/10791
+unique src/paper executable lines (95.15%), retaining 523 unhit lines. The mapping-only
+universe retained the full denominator; no additional paper line was absent from the
+measured profile. The 214 global hash warnings remain visible. See the
+[coverage gaps and provenance](correctness-review.md#accepted-unique-line-coverage). Current caveats are in the
 [question register](../research/open-questions.md), including general double rejection
 conditions, numeric/model deviations, the outer t=1 setting and unreviewed post-repair
 scope. Historical review verdicts are not silently upgraded to a new independent review.

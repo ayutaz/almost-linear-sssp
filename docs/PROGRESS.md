@@ -9,9 +9,14 @@ Last updated: 2026-12-02 (execution of the authorised six-stage continuation pla
 The checkpoints below retain their original dates and pending states; use this section
 for the current state. All planned algorithm repairs, the Mode B differential matrix,
 SC-14 checks and measurement preparation are integrated locally. Frozen combined source
-2c44d5d passed ci 46726448088 and sanitizer 46726454516. Coverage 46726451195 passed all 1650 CTest items and exported its artifacts, then failed
-strict accounting because LLVM aggregate LF/LH disagree with unique per-line DA data.
-No final coverage percentage has been accepted. The full standard summary remains pending; first-curve observations are recorded below.
+2c44d5d passed ci 46726448088 and sanitizer 46726454516.
+
+Coverage 46726451195 passed all 1650 CTest items but failed accounting. Replacement
+68277c2 / coverage 46743115824 passed all 1650 items, strict normalization and the full
+mapping-universe gate: 10268/10791 unique executable src/paper lines, 95.15%. All 523 unhit
+lines remain in the denominator and are explained in the three-language correctness
+report. No additional paper line was missing from the actual profile; the 214 global hash
+warnings remain visible. P4-COVERAGE is DONE; standard suite analysis remains in progress.
 
 An additional verification repair, P0-CI-BUILT-TOOLS at 2cf8ceb, directs Python to the
 actually built CI preset. Its real Debug suite reported 988 passed / 2 skipped in job
@@ -387,3 +392,14 @@ Where the module proposals in the three analysis documents disagreed on names or
 - P4-COVERAGE actual run 46726451195 on 2c44d5d passed all 1650 CTest items (3780.61s), then failed strict LCOV accounting. Raw artifact 15539010189/source SHA were retained and checked. LLVM emits aggregate LF/LH separately from unique DA rows; 105 source HTML maps cross-check locally, but no final percentage is accepted. A further 214 profile-hash mismatch warning requires an empty-profile mapping universe from the same binaries so omitted functions cannot shrink the denominator. The repair retains the exact 90% target, pins four inline-only CPP bodies with required executable headers, and passed 48 related portable tests. Fresh full CI/sanitizer and coverage measurement remain required. Standard run 46740690109 is preparing its own verified binaries on gated source 2cf8ceb; algorithm C++ sources remain unchanged.
 
 - Coverage accounting repair 68277c2 passed full ci 46743114683 and sanitizer 46743120428; integrated after both completed. The official full-gate REFACTOR is retained. Coverage46743115824 is still measuring and P4-COVERAGE is not DONE; no final percentage is accepted. Three standard curves have been collected:324 planned/attempted/finished,296 complete,28 failed (26 exit5 allocation failures and2 exit124 timeouts),0partial/interrupted/missing. Their entire 108-job plans and exact source/attempt identity were matched before accepting inventory counts.
+
+- P4-COVERAGE is DONE: source 68277c2, coverage 46743115824, job 142985354481 and
+  artifact 15542394307. All 1650 CTest items passed (2733.83s); unique executable line
+  coverage is 10268/10791 = 95.15%. Actual and empty-profile maps cross-check 105 and
+  106 HTML source files. No additional src/paper line was missing; 214 global hash
+  warnings remain visible. All 523 unhit lines in 27 files remain counted and are
+  explained by area, with exact IDs and provenance under results/summary. Four pinned
+  instantiation-only CPP files require executable paired headers; zero lines are n/a.
+  Mode A cannot reach the outer construction for native N < 2^64; shared Mode B line
+  coverage is not evidence of Mode A construction. Both full gates passed, integration
+  326d382 retains the tested code, and official REFACTOR/DONE bytes were imported unchanged.

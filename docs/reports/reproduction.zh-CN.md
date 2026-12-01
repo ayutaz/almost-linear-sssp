@@ -30,9 +30,10 @@ Bellman–Ford/有理数测试证据分别记录。名义10个时间样本低于
 描述值。时间以solver RNG seed 1为条件，并非跨随机seed的期望运行时间实验。
 
 完整标准计时与缩放汇总仍待完成。GitHub共享VM数值只作探索观察，不支持专用机器性能决策或定理主张。
-coverage 46726451195通过全部1650项CTest但核算失败。保留原始输出，在68277c2 /
-coverage 46743115824重跑HTML/DA与完整映射集合检查，防止profile缺失缩小分母。门禁通过
-之前不接受最终比例。一般double拒绝、数值/model偏差、outer t=1及修复后未审查范围等限制见
+coverage 68277c2 / 46743115824通过全部1650项CTest，接受src/paper唯一可执行行
+10791中10268（95.15%），保留523未命中行。完整映射均计入分母，实测profile未包含的额外
+paper行数为零。214项全局hash警告不隐藏。见
+[遗漏与来源](correctness-review.zh-CN.md#已接受的唯一源码行覆盖率)。一般double拒绝、数值/model偏差、outer t=1及修复后未审查范围等限制见
 [问题台账](../research/open-questions.zh-CN.md)。历史审查结论不改称为新的独立审查。
 
 ### 首条完成曲线（部分套件）

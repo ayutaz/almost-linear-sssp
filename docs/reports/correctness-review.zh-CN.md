@@ -19,7 +19,7 @@ PDF 和全文文本是本地研究输入，不在此重新分发。
 | Sec 7/8 宽键 | 物理距离可表示时 scaled R/U+ 与径向坐标仍可超出64位 | d328081: 46718600103 的两个55项阶段、ci 46718598483 / sanitizer 46718603875 通过，合入747e769 | 在有效 AuxGraph 边界验证修复 |
 | Mode B | Q-03四设置、全部10类、20 seeds、两权重类型和局部簇 | ddb6b3e，ci 46691984229 / sanitizer 46691992397，距离/父节点/分支缺陷检出3/3 | 验证任务 DONE |
 | Sec 8.2 SC-14 | 至少300个实际 unaligned 输入的精确距离和树 | f7a91f7 / 46707293822，395候选、300符合、1185次BF/树检查，缺陷检出2/2 | 完整 ci 46708286668 / sanitizer 46708293153 通过，合并 c0f9abf |
-| 覆盖率 | src/paper去重后可执行行至少90%，解释遗漏 | 2c44d5d / 46726451195: 1650项CTest通过，核算失败。 68277c2 / 46743115824: 以严格HTML/DA及完整映射分母重跑 | 最终比例尚未接受 |
+| 覆盖率 | src/paper去重后可执行行至少90%，解释遗漏 | 68277c2 / 46743115824: 1650项CTest，10268/10791 = 95.15%，完整映射 | 已接受，523未命中行保留在分母 |
 
 ## 合并源码验证
 
@@ -28,9 +28,9 @@ PDF 和全文文本是本地研究输入，不在此重新分发。
 sanitizer 46733996187。实际Debug Python为988通过/2项条件跳过，Release互操作为104通过/
 无跳过。这些是不同构建模式的检查，不是新增基准样本。
 
-2c44d5d的coverage 46726451195通过全部1650项CTest并导出profile，但核算门禁失败，
-尚未接受最终百分比。严格HTML/DA交叉核对与将profile缺失行保留在分母的mapping-only检查，
-正在68277c2 / coverage 46743115824验证。90%标准不变。
+之前coverage 46726451195通过全部1650项CTest但核算失败。
+修正后68277c2 / 46743115824通过全套测试、规范化及完整映射的90%门禁。
+接受结果与保留的遗漏如下。
 
 Q-79记录有限uint64 SC-14/PL-11闭环，Q-82记录已实现的原始/收缩后逐原因fallback策略。
 Q-87明确double范围与拒绝输入，更广实权outer支持仍开放。其他限制包括Q-05/43（word
@@ -38,6 +38,48 @@ model）、Q-45（小P接受率）、Q-50（收缩后高度）、Q-86（数值�
 t=1）、Q-89（测试侧checker）、Q-90（调用方大c0）、Q-91（修改后的规范化输入）、Q-92
 （大atom的必要条件不保证出现）。见当前[问题台账](../research/open-questions.zh-CN.md)。
 CI通过不会自动解决这些问题。
+
+## 已接受的唯一源码行覆盖率
+
+源码68277c2 / [coverage 46743115824](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46743115824)
+通过全部1650项CTest和严格90%门禁：**src/paper唯一可执行行10791中命中10268，95.15%**，
+27个文件的523行未命中。同一二进制还导出零命中的完整映射集合；实测profile未包含的额外
+src/paper行数为零。214项全局function hash警告仍保留在原始日志，不隐藏。这是源码行
+覆盖率，不是分支或全部template instantiation覆盖率。4个固定hash的纯实例化CPP没有
+可执行CPP行，其对应可执行头文件计入分母。零行文件为n/a，不是100%。
+
+| 范围 | 行 | 命中 | 未命中 |
+|---|---:|---:|---:|
+| hierarchy | 2336 | 2193 | 143 |
+| local | 1867 | 1803 | 64 |
+| model | 272 | 272 | 0 |
+| outer | 1517 | 1414 | 103 |
+| owner | 1758 | 1617 | 141 |
+| pivots | 868 | 827 | 41 |
+| primitives | 2147 | 2116 | 31 |
+| entry (`sssp.*`) | 26 | 26 | 0 |
+| **总计** | **10791** | **10268** | **523** |
+
+范围总数重组自保存的逐文件汇总。全部未命中行ID保留在
+[实测汇总](../../results/summary/paper_line_coverage.json)，源码、workflow、artifact、规范化及
+下载member的hash见[来源记录](../../results/summary/paper_line_coverage_provenance.json)。
+
+- **hierarchy（143）:** 无效结构/link/offer/规范化检查、违规诊断、浮点原点拒绝、空/portion
+  调度边界和move/emission accessor。并非将全部路径断言为不可达。
+- **local（64）:** 不一致的atom替换/capping、规模/index/cycle限制、不兼容分解/坐标，以及
+  assembly/quotient内部一致性保护。
+- **outer（103）:** 错误辅助数据、scale checker的负例报告、数值helper边界，以及求值后顶点
+  无有限值的拒绝。
+- **owner（141）:** 错误分类/T'信息、calendar checker失败、scaled distance/family cell保护、
+  直接wide-family overload，以及promotion中无效顺序/父节点/边/R/radius检查。
+  end-to-end promotion覆盖不代表全部独立overload或无效输入分支均被执行。
+- **pivots（41）:** parameter/range/table边界、内部证书一致性及错误参照数据的检查报告。
+- **primitives（31）:** 规模/index/forest保护、Fibonacci heap在2^32次discard后的世代绕回、
+  未观察到的root-list分支，以及query查询信息accessor。
+
+全部遗漏行均保留在分母，覆盖它们需要额外的定向测试。**Mode A外层条件 N > L_N^64
+对native N < 2^64不可达**，但共享构造行可通过Mode B或直接component调用命中。
+95.15%或entry全部行命中均不证明公开Mode A调用执行了外层构造。
 
 ## 记录观测的范围
 
@@ -71,7 +113,8 @@ CalendarKey<W>。独立网格原点为原始边权，可表示为输入单位；
 
 ## 剩余闭环与限制
 
-上述快照的合并源码门禁已通过；最终至少90%的覆盖率报告仍必需。D-35向外舍入gap
+合并源码门禁及最终至少90%的行覆盖率要求已通过；
+后续修复/完整构造仍无新记录的另一位人员审查。D-35向外舍入gap
 可能增加求值工作。D-36是数值表示偏差；有效AuxGraph边界的验证并未建立所有上游
 projected routing表示范围。现有double拒绝条件和开放问题仍明确列为限制。有限差分样本和
 操作计数不证明论文的期望时间定理。可行规模的Mode A公开调用使用有记录的外层基本情形，
