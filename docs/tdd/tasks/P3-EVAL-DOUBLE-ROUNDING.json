@@ -1,0 +1,16 @@
+{
+  "id": "P3-EVAL-DOUBLE-ROUNDING",
+  "spec": "Evaluate never emits a distance below the exact shortest distance beyond the documented per-path k epsilon bound when Sec 4.2 forest gaps suffer cancellation; the 2^53 path returns 5 rather than 4.",
+  "paper_ref": "Sec 4.2 Lemma 4.4-4.5; Sec 4.3 Alg 2 l.6, Lemma 4.6; P4-REVIEW hierarchy F-1 and local counterexample 2",
+  "files": {
+    "impl": [
+      "src/paper/hierarchy/child_order.hpp"
+    ],
+    "tests": [
+      "tests/property/paper/test_evaluate_double_exact_property.cpp"
+    ]
+  },
+  "phase": "RED",
+  "events": [],
+  "commit": null
+}
