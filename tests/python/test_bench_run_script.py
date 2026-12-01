@@ -190,3 +190,41 @@ def test_end_environment_failure_is_reported_and_fails_the_run(build_root, tmp_p
     raw = tmp_path / "results" / "raw"
     assert (raw / "SYNTHETIC-TEST-DATA-run.release.env-end.json").is_file()
     assert not (raw / "SYNTHETIC-TEST-DATA-run.release-diag.env-end.json").exists()
+
+
+def test_mode_b_failures_keep_each_named_parameter_variant(build_root, tmp_path):
+    _install_stub(build_root, "exit 1\n")
+    res = _run(
+        ["smoke"],
+        build_root,
+        tmp_path,
+        BENCH_ALGORITHMS="paper-experimental",
+        BENCH_GRAPH_TYPES="tree",
+        BENCH_SIZES="1000",
+        BENCH_BUILDS="release",
+    )
+    assert res.returncode == 1
+    records, errors = schema.load_jsonl(
+        tmp_path / "results" / "raw" / "SYNTHETIC-TEST-DATA-run.jsonl"
+    )
+    assert errors == []
+    assert len(records) == 4
+    assert {r["params"]["setting"] for r in records} == set(plan.MODE_B_SETTINGS)
+    assert {r["params"]["rng_seed"] for r in records} == {1}
+    assert {r["status"] for r in records} == {"error"}
+
+
+def test_mode_b_plan_rejects_conflicting_global_parameters(build_root, tmp_path):
+    _install_stub(build_root, "exit 0\n")
+    res = _run(
+        ["smoke"],
+        build_root,
+        tmp_path,
+        BENCH_ALGORITHMS="paper-experimental",
+        BENCH_GRAPH_TYPES="tree",
+        BENCH_SIZES="1000",
+        BENCH_BUILDS="release",
+        BENCH_PARAMS="rng_seed=19",
+    )
+    assert res.returncode == 2
+    assert "conflicts" in res.stderr

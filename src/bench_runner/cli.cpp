@@ -14,6 +14,7 @@
 #include <system_error>
 #include <vector>
 
+#include "bench_runner/mode_b_options.hpp"
 #include "sssp/bench_runner.hpp"
 #include "sssp/generators.hpp"
 
@@ -289,6 +290,13 @@ Options parse_args(std::span<const std::string> args) {
     }
   }
   validate(o, type_given, weights_given, sources_given);
+  if (std::find(o.algorithms.begin(), o.algorithms.end(), "paper-experimental") !=
+      o.algorithms.end()) {
+    const auto selected = detail::mode_b_options(o.params);
+    o.params = Json::object();
+    o.params.set("setting", Json::string(selected.setting));
+    o.params.set("rng_seed", Json::integer(selected.rng_seed));
+  }
   return o;
 }
 

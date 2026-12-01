@@ -228,3 +228,20 @@ TEST_CASE("bench cli: nominal average degree written to records", "[bench]") {
   CHECK_FALSE(deg({"--type", "tree"}).has_value());
   CHECK_FALSE(deg({"--type", "adversarial_long_path"}).has_value());
 }
+
+TEST_CASE("bench Mode B: explicit canonical defaults and strict options", "[bench]") {
+  const auto options = parse_args(base_args({"--algorithms", "paper-experimental"}));
+  REQUIRE(options.params.find("setting") != nullptr);
+  CHECK(options.params.find("setting")->as_string() == "q03-outer-forced-b64");
+  REQUIRE(options.params.find("rng_seed") != nullptr);
+  CHECK(options.params.find("rng_seed")->number_text() == "1");
+  CHECK(exit_code_of(base_args({"--algorithms", "paper-experimental"})) == 0);
+  for (const std::string bad : {"setting=no-such-setting", "rng_seed=-1", "rng_seed=1.5",
+                                "rng_seed=18446744073709551616", "other=3"}) {
+    INFO(bad);
+    CHECK(exit_code_of(base_args({"--algorithms", "paper-experimental", "--param", bad})) ==
+          kExitUsage);
+  }
+  CHECK(exit_code_of(base_args({"--algorithms", "paper-faithful", "--param",
+                                "setting=q03-outer-forced-b64"})) == kExitUsage);
+}
