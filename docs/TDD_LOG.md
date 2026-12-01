@@ -1445,6 +1445,7 @@ Do not edit by hand; edit the evidence files and regenerate.
 - GREEN (exit 0, 2026-12-02T05:51:46+09:00) — `uv run --offline python -m pytest tests/python/test_coverage_report.py tests/python/test_coverage_normalize.py -q --basetemp .cache/pytest-coverage-universe-green`
 - REFACTOR (exit 0, 2026-12-02T05:52:26+09:00) — `uv run --offline python -m pytest tests/python/test_coverage_report.py tests/python/test_coverage_normalize.py tests/python/test_ci_built_tools.py tests/python/test_ci_wait.py -q --basetemp .cache/pytest-coverage-final-refactor`
 - REFACTOR (exit 0, 2026-12-02T05:54:55+09:00) — `uv run --offline python -m pytest tests/python/test_coverage_report.py tests/python/test_coverage_normalize.py tests/python/test_ci_built_tools.py tests/python/test_ci_wait.py -q --basetemp .cache/pytest-coverage-final-formatted -o cache_dir=.cache/pytest-cache-final`
+- REFACTOR (exit 0, 2026-12-02T06:51:56+09:00) — `uv run --offline python scripts/ci/wait.py 68277c255155b987975346675cd02f90f2c71ebd --since 2026-12-01T20:50:00Z --interval 55 --timeout-min 120`
 
 ## P4-DIFF-ALL
 

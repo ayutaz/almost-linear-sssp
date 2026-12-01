@@ -116,6 +116,14 @@
       "exit_code": 0,
       "timestamp": "2026-12-02T05:54:55+09:00",
       "output_tail": "................................................                         [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline python scripts/ci/wait.py 68277c255155b987975346675cd02f90f2c71ebd --since 2026-12-01T20:50:00Z --interval 55 --timeout-min 120",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T06:51:56+09:00",
+      "output_tail": "06:30 68277c2 sanitizer run 46743120428: success\n06:51 68277c2 ci run 46743114683: success\n68277c2 GREEN"
     }
   ],
   "commit": null
