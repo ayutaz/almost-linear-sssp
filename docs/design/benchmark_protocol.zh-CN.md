@@ -50,6 +50,8 @@ Dijkstra 系基线进行比较时的测量步骤。这里**只写步骤和设定
 
 `dijkstra-radix` × `double` 的作业不会由计划(`scripts/bench/plan.py`)生成。它不在对象范围内,也不作为失败记录。
 `practical-local` × `double` 同样处理(运行器以退出码 3 拒绝;不替换为其他算法)。
+所有默认配置都包含受支持的 `uint64` 组合下的 `practical-local`。图表沿用该算法现有的中性色，
+不增加第 9 个调色板槽位。
 
 关于 `paper-faithful` / `paper-faithful-d1`:
 
@@ -73,9 +75,11 @@ Dijkstra 系基线进行比较时的测量步骤。这里**只写步骤和设定
   则用二叉堆 Dijkstra 直接求解,并记录 1 条 `FallbackRecord`(N = 1 时因另一个原因记录 1 条)。
   N 更大时构建层次结构,fallback 为 0 条(记录的 `fallback.count = 0`)。
 - 与 `paper_sssp` 相同,将一次调用作为 `sssp` 测量,`preprocess` 和 `tree` 为 null(§4)。
-- fallback 的占比按原因分别读取:`fallback.records[i].vertices / n`(N 是收缩后的,因此 ≤ n)和
-  `fallback.records[i].edges / m`。不跨原因相加(Q-69)。该算法最多只有 1 条记录,因此
-  `fallback.vertices` / `fallback.edges` 与这 1 条一致。报告时间时,必须并列给出这个占比。
+- 按原因报告 fallback，并列给出原始大小 `(n, m)` 和收缩后的源连通分量大小 `(N, m')`(Q-82)。
+  `fallback_vertex_share` 和 `fallback_edge_share` 以原始 `(n, m)` 为分母；`_contracted` 列以
+  `contract_retained_vertices/edges` 中的 `(N, m')` 为分母。计数器缺失或分母为 0 时，占比未知，并记录
+  可用样本数。占比是逐记录比率的平均值，不跨原因相加(Q-69)。零边收缩后完全 fallback 时，原始顶点占比
+  即使只有 `1/n`，收缩后顶点占比仍为 1。报告时间时并列给出两种分母和占比，未定义的边占比不能写为 0。
 - 性能为 **not measured**(本任务中未测量)。此表中没有任何数字。
 
 ### 1.3 权重类型(`weight_type`)
@@ -393,7 +397,10 @@ results/raw/<run_id>.jsonl          (已 gitignore,每行 1 条记录)
   - `speedup.csv`:Speedup 和 95% CI(`sssp` 和 `end_to_end`)
   - `memory.csv`:Peak RSS 的 median / max,以及图构建完成后立即取得的 RSS 的 median
   - `status.csv`:按作业统计的 ok / timeout / memory_limit / error 及失败率
-  - `fallback.csv`:`release-diag` 中 fallback 的发生率、次数、顶点和边的占比、原因
+  - `fallback.csv`：`release-diag` 中每个原因一行，记录总发生率 `fallback_rate`、该原因发生率
+    `reason_rate`、原始及收缩后的大小和占比、可用样本数。
+    `scaling_fit.csv` 的 `fallback_original_and_contracted_by_reason` 保存同样的逐大小明细；
+    当旧的原始输入占比 min/max 会合并不同原因时，将其记为未知。
   - `ops.csv`:操作计数器和 `counters` 的 median
 - `docs/reports/figures/` 的图:`runtime_vs_n__<type>`、`runtime_vs_m__<type>`、`speedup_vs_n__<type>`、
   `memory_vs_n__<type>`、`fallback_rate__<type>`、`breakdown__<type>`(预处理/主体/树的明细)、

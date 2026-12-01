@@ -7,6 +7,7 @@ formula's coefficient and exponent. None of these numbers is a measurement.
 
 from __future__ import annotations
 
+import json
 import math
 
 import pandas as pd
@@ -319,6 +320,83 @@ def test_fallback_share_may_come_from_the_diag_run(dirs):
     assert lin["fallback_source"] == "release-diag"
     assert lin["fallback_vertex_share_max"] == pytest.approx(256 / SIZES[0])
     assert lin["fallback_vertex_share_min"] == pytest.approx(256 / SIZES[-1])
+
+
+def test_scaling_fallback_preserves_contracted_sizes_and_separate_reasons():
+    rec = synthetic_diag_record(
+        algorithm="paper-faithful",
+        mode="paper-faithful",
+        counters={"contract_retained_vertices": 4, "contract_retained_edges": 3},
+        fallback={
+            "count": 2,
+            "records": [
+                {"reason": "outer", "vertices": 4, "edges": 3},
+                {"reason": "local", "vertices": 2, "edges": 1},
+            ],
+            "vertices": 6,
+            "edges": 4,
+        },
+    )
+    fb = scaling_fit.fallback_for("paper-faithful", [rec["n"]], [rec], [], used_is_diag=True)
+    columns = fb.columns()
+    by_reason = {
+        row["reason"]: row
+        for row in json.loads(columns["fallback_original_and_contracted_by_reason"])
+    }
+    assert set(by_reason) == {"outer", "local"}
+    assert by_reason["outer"]["fallback_vertex_share_contracted"] == 1
+    assert by_reason["local"]["fallback_vertex_share_contracted"] == 0.5
+    assert by_reason["outer"]["original_vertices_mean"] == rec["n"]
+    assert by_reason["outer"]["contracted_vertices_mean"] == 4
+    assert columns["fallback_vertex_share_max"] is None  # different reasons are not added
+    assert not fb.missing
+
+
+def test_scaling_prefers_complete_diag_contraction_metadata_over_release_fallback():
+    fallback = {
+        "count": 1,
+        "records": [{"reason": "outer", "vertices": 1, "edges": 0}],
+        "vertices": 1,
+        "edges": 0,
+    }
+    release = synthetic_record(algorithm="paper-faithful", mode="paper-faithful", fallback=fallback)
+    diag = synthetic_diag_record(
+        algorithm="paper-faithful",
+        mode="paper-faithful",
+        counters={"contract_retained_vertices": 1, "contract_retained_edges": 0},
+        fallback=fallback,
+    )
+    fb = scaling_fit.fallback_for(
+        "paper-faithful", [release["n"]], [release], [diag], used_is_diag=False
+    )
+    assert fb.source == "release-diag"
+    details = json.loads(fb.columns()["fallback_original_and_contracted_by_reason"])
+    assert details[0]["fallback_vertex_share_contracted"] == 1
+    assert details[0]["fallback_edge_share_contracted"] is None
+
+
+def test_multi_reason_scaling_fit_keeps_breakdown_beside_every_model(dirs):
+    def fallback(n, m):
+        return {
+            "count": 2,
+            "records": [
+                {"reason": "outer", "vertices": n, "edges": m},
+                {"reason": "local", "vertices": n // 2, "edges": m // 2},
+            ],
+            "vertices": n + n // 2,
+            "edges": m + m // 2,
+        }
+
+    df = _fit(dirs, _timing(lambda n, m: 7 * m, algorithm="paper-faithful", fallback=fallback))
+    rows = df[df["quantity"] == "time.sssp"]
+    assert len(rows) == len(scaling_fit.MODELS)
+    assert (rows["status"] == "ok").all()
+    assert rows["fallback_vertex_share_max"].isna().all()
+    for encoded in rows["fallback_original_and_contracted_by_reason"]:
+        details = json.loads(encoded)
+        assert len(details) == 2 * len(SIZES)
+        assert {row["reason"] for row in details} == {"outer", "local"}
+        assert {row["fallback_vertex_share"] for row in details} == {1.0, 0.5}
 
 
 def test_refuses_mixed_machines(dirs):

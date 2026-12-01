@@ -1,0 +1,70 @@
+{
+  "id": "P6-FALLBACK-SHARE-DENOM",
+  "spec": "Fallback tables distinguish original and contracted graph sizes and shares per reason, report full contracted fallback as one even after zero-edge contraction, and leave missing or zero denominators unknown rather than fabricating a share.",
+  "paper_ref": "Q-82; P4-REVIEW-outer item 16; CLAUDE fallback reporting policy",
+  "files": {
+    "impl": [
+      "scripts/analyze_results.py",
+      "scripts/scaling_fit.py"
+    ],
+    "tests": [
+      "tests/python/test_bench_analyze.py",
+      "tests/python/test_scaling_fit.py"
+    ]
+  },
+  "phase": "REFACTOR",
+  "events": [
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_bench_analyze.py -k 'fallback_shares_distinguish or fallback_reasons_are_never or contracted_fallback_share' --tb=short",
+      "exit_code": 1,
+      "reason": "Existing fallback summaries have no contracted denominators or sample coverage and aggregate different reasons into one share, so a fully-fallback zero-contracted graph appears as only 1/64 covered.",
+      "timestamp": "2026-12-01T23:46:19+09:00",
+      "output_tail": "E   KeyError: 'contracted_vertex_samples'\n\nThe above exception was the direct cause of the following exception:\ntests\\python\\test_bench_analyze.py:278: in test_contracted_fallback_share_averages_record_ratios_and_exposes_missing_data\n    assert row[\"contracted_vertex_samples\"] == 2\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n..\\venv-windows\\Lib\\site-packages\\pandas\\core\\series.py:1102: in __getitem__\n    return self._get_value(key)\n           ^^^^^^^^^^^^^^^^^^^^\n..\\venv-windows\\Lib\\site-packages\\pandas\\core\\series.py:1189: in _get_value\n    loc = self.index.get_loc(label)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^\n..\\venv-windows\\Lib\\site-packages\\pandas\\core\\indexes\\base.py:3823: in get_loc\n    raise KeyError(key) from err\nE   KeyError: 'contracted_vertex_samples'\n=========================== short test summary info ===========================\nFAILED tests/python/test_bench_analyze.py::test_fallback_shares_distinguish_original_and_zero_contracted_graph\nFAILED tests/python/test_bench_analyze.py::test_fallback_reasons_are_never_summed_into_one_share\nFAILED tests/python/test_bench_analyze.py::test_contracted_fallback_share_averages_record_ratios_and_exposes_missing_data\n3 failed, 8 deselected in 2.29s"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_bench_analyze.py -k 'fallback_shares_distinguish or fallback_reasons_are_never or contracted_fallback_share' --tb=short",
+      "exit_code": 0,
+      "timestamp": "2026-12-01T23:46:57+09:00",
+      "output_tail": "...                                                                      [100%]\n3 passed, 8 deselected in 1.55s"
+    },
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_scaling_fit.py -k 'scaling_fallback_preserves or scaling_prefers_complete' --tb=short",
+      "exit_code": 1,
+      "reason": "The scaling report repeats the original denominator bug, sums different fallback reasons, and prefers incomplete release metadata over available contracted sizes from diagnostics; the same per-reason policy must apply to every fit.",
+      "timestamp": "2026-12-01T23:48:56+09:00",
+      "output_tail": "FF                                                                       [100%]\n================================== FAILURES ===================================\n____ test_scaling_fallback_preserves_contracted_sizes_and_separate_reasons ____\ntests\\python\\test_scaling_fit.py:343: in test_scaling_fallback_preserves_contracted_sizes_and_separate_reasons\n    for row in json.loads(columns[\"fallback_original_and_contracted_by_reason\"])\n               ^^^^\nE   NameError: name 'json' is not defined. Did you forget to import 'json'\n_ test_scaling_prefers_complete_diag_contraction_metadata_over_release_fallback _\ntests\\python\\test_scaling_fit.py:371: in test_scaling_prefers_complete_diag_contraction_metadata_over_release_fallback\n    assert fb.source == \"release-diag\"\nE   AssertionError: assert 'release' == 'release-diag'\nE     \nE     - release-diag\nE     + release\n=========================== short test summary info ===========================\nFAILED tests/python/test_scaling_fit.py::test_scaling_fallback_preserves_contracted_sizes_and_separate_reasons\nFAILED tests/python/test_scaling_fit.py::test_scaling_prefers_complete_diag_contraction_metadata_over_release_fallback\n2 failed, 26 deselected in 1.49s"
+    },
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_scaling_fit.py -k 'scaling_fallback_preserves or scaling_prefers_complete' --tb=short",
+      "exit_code": 1,
+      "reason": "Corrects the preceding RED setup mistake (missing json import). Both failures now test the intended behaviour: missing per-reason contracted metadata column and selection of incomplete release metadata instead of complete diagnostics.",
+      "timestamp": "2026-12-01T23:49:11+09:00",
+      "output_tail": "FF                                                                       [100%]\n================================== FAILURES ===================================\n____ test_scaling_fallback_preserves_contracted_sizes_and_separate_reasons ____\ntests\\python\\test_scaling_fit.py:344: in test_scaling_fallback_preserves_contracted_sizes_and_separate_reasons\n    for row in json.loads(columns[\"fallback_original_and_contracted_by_reason\"])\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   KeyError: 'fallback_original_and_contracted_by_reason'\n_ test_scaling_prefers_complete_diag_contraction_metadata_over_release_fallback _\ntests\\python\\test_scaling_fit.py:372: in test_scaling_prefers_complete_diag_contraction_metadata_over_release_fallback\n    assert fb.source == \"release-diag\"\nE   AssertionError: assert 'release' == 'release-diag'\nE     \nE     - release-diag\nE     + release\n=========================== short test summary info ===========================\nFAILED tests/python/test_scaling_fit.py::test_scaling_fallback_preserves_contracted_sizes_and_separate_reasons\nFAILED tests/python/test_scaling_fit.py::test_scaling_prefers_complete_diag_contraction_metadata_over_release_fallback\n2 failed, 26 deselected in 1.57s"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_bench_analyze.py tests/python/test_scaling_fit.py -k 'fallback_shares_distinguish or fallback_reasons_are_never or contracted_fallback_share or scaling_fallback_preserves or scaling_prefers_complete' --tb=short",
+      "exit_code": 0,
+      "timestamp": "2026-12-01T23:49:48+09:00",
+      "output_tail": ".....                                                                    [100%]\n5 passed, 34 deselected in 1.19s"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_bench_analyze.py tests/python/test_scaling_fit.py tests/python/test_bench_schema.py --basetemp .cache/pytest-fallback --tb=short",
+      "exit_code": 0,
+      "timestamp": "2026-12-01T23:51:26+09:00",
+      "output_tail": "........................................................................ [ 55%]\n..........................................................               [100%]\n130 passed in 17.19s"
+    }
+  ],
+  "commit": null
+}
