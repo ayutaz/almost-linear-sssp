@@ -148,3 +148,80 @@ jobs:
           path: results/
           if-no-files-found: error
           retention-days: 30
+
+  report:
+    needs: [checked-binaries, measure]
+    if: ${{ always() && !cancelled() && needs.checked-binaries.result == 'success' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    env:
+      SOURCE: ${{ github.sha }}
+      ACTIONS_RUN: ${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: standard-*-${{ github.sha }}
+          path: .cache/measured-curves
+      - name: Re-audit the entire curve universe before combining distinct inputs
+        run: |
+          uv sync --locked
+          uv run python - <<'PY'
+          import json, os, shutil
+          from pathlib import Path
+          from bench import plan
+          from bench.inventory import main
+
+          source = os.environ["SOURCE"]
+          root = Path(".cache/measured-curves")
+          output = Path(".cache/audited-standard")
+          output.mkdir(parents=True, exist_ok=True)
+          curves = plan.curve_catalog("standard")
+          if len(list(root.iterdir())) != len(curves):
+              raise SystemExit("missing or duplicate curve artifact: no pooled report")
+          for curve in curves:
+              artifact = root / f"standard-{curve}-{source}"
+              inventories = list((artifact / "inventory").glob("*.json"))
+              if len(inventories) != 1:
+                  raise SystemExit(f"missing or duplicate VM attempt for {curve}")
+              report = json.loads(inventories[0].read_text())
+              run = report["run_id"]
+              if not run.startswith(f"standard-{os.environ['ACTIONS_RUN']}-"):
+                  raise SystemExit("artifact belongs to another workflow run")
+              raw = artifact / "raw"
+              rc = main(["audit", "--profile", "standard", "--curve", curve,
+                         "--source", source, "--run-id", run, "--order-seed", "12345",
+                         "--plan", str(raw / f"{run}.plan.tsv"),
+                         "--raw", str(raw / f"{run}.jsonl"),
+                         "--receipts", str(raw / f"{run}.jobs/receipts.jsonl"),
+                         "--logs", str(raw / f"{run}.jobs"),
+                         "--out", str(output / f"{run}.inventory.json"),
+                         "--usable-out", str(output / f"{run}.jsonl")])
+              if rc:
+                  raise SystemExit(f"incomplete or invalid curve {curve}; no pooled report")
+              for environment in raw.glob(f"{run}.*.json"):
+                  shutil.copy2(environment, output / environment.name)
+          print(f"Re-audited {len(curves)} complete process plans; failures remain failures.")
+          PY
+      - name: Summarise measured timings, counters, fallback denominators and failures
+        run: |
+          uv run python scripts/analyze_results.py --raw-dir .cache/audited-standard
+          uv run python scripts/scaling_fit.py --raw-dir .cache/audited-standard
+      - name: Upload measured summaries and plots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: standard-report-${{ github.sha }}
+          path: |
+            results/summary/
+            docs/reports/figures/
+            .cache/audited-standard/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
