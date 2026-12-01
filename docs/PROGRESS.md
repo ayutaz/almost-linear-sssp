@@ -279,3 +279,25 @@ Where the module proposals in the three analysis documents disagreed on names or
   sanitizer 46704437143 are in progress. This is infrastructure preparation only, not an
   actual project coverage measurement; P4-COVERAGE remains IN_PROGRESS until final-source
   measurement and gap explanation. Final reports and standard benchmarks remain pending.
+
+- P4-SC14-UNALIGNED started as a test-only task at f7a91f7, isolated in `.cache/work-sc14`.
+  Every candidate is checked against independent 128-bit Bellman-Ford and exact tree
+  verification at three sources; only inputs with actual unaligned blocks count towards
+  300 (bounded at 3,000 candidates). Test setup retains exact P=1 route names to isolate
+  the Sec 8.2 pipeline; this is not a NameRoutes randomized-search trial. Two temporary
+  evaluator/parent mutants are configured. The existing strict 600-run double property
+  now emits its maximum relative error via WARN so successful logs retain that statistic.
+  Targeted run 46707293822 is in progress; no measured count, mutation score or DONE yet.
+- Mode B benchmark target 682aa85 passed in 46704790532 and official generated G/REF
+  events were imported after SHA/scope/prefix validation. Full labels found the legacy
+  registry-size assertion still expecting 8 entries after the ninth was registered;
+  completed failed-job log was saved. The count is now 9 with explicit Mode B capabilities
+  checked at 79087f9. Superseded full gates 46704790385 / 46704799030 were cancelled
+  after saving that failure; their cancellations are not passing gates. Corrected-source
+  targeted/full ci/sanitizer runs were dispatched. No local C++ build or measurement.
+- Wide-key setup corrections remain under the same actual-RED task. c187e13 compiled
+  through unit/differential sources but the Lemma 8.3 independent theta oracle still took
+  RadialStateGraph<W,W>; 42383f2 permits its independent coordinate type while computing
+  the same physical-weight minimax values. Latest target 46707103402 is running.
+  Superseded queued c28b89d run 46705189768 was cancelled for its known narrowing issue;
+  current selection still builds every affected executable and preserves all assertions.
