@@ -97,6 +97,7 @@ hook 全部是**只使用标准库、兼容 Python 3.9 的脚本**,即使没有 
 - 格式化只针对目标文件:C++ 用 clang-format(按 `TDD_CLANG_FORMAT` -> `/opt/homebrew/opt/llvm/bin/clang-format` -> PATH 的顺序)执行 `-i --style=file`,Python 用 ruff(按 `TDD_RUFF` -> `.venv/bin/ruff` -> PATH -> `uv run ruff` 的顺序)执行 `format` 和 `check`。
 - 轻量检查只在 C++ 发生变更、且 `build/<preset>/build.ninja` 已经存在(已 configure)时运行。类别对于 `tests/<cat>/...` 是该 cat,对于 `src/`、`include/`、`tools/` 是 `unit`。执行 `cmake --build build/<preset> --target sssp_<cat>_tests`,然后执行 `ctest --test-dir build/<preset> -L ^<cat>$ -LE bench -j <jobs> --output-on-failure --timeout 60`。`<jobs>` 为 `TDD_POSTCHECK_JOBS` > `post_check.jobs`(默认 4)。不是正整数的值会被忽略,改用下一个来源(最后为 4)。**绝不运行基准测试的 target、`all` 和基准测试用的脚本。**
 - 整体的超时为 `TDD_POSTCHECK_TIMEOUT`(秒)> `post_check.timeout_sec`(默认 120)。由于 build 目录与并行的 agent 共用,所以用 `flock` 对 `.tdd/runtime/postcheck.lock` 加排他锁,等待 10 秒(`TDD_POSTCHECK_LOCK_WAIT`)仍拿不到就标记为 skipped。`TDD_POSTCHECK=0` 可以关闭构建和测试。
+- 收窄(`post_check.narrow_tests`,默认 `true`):当被编辑的文件是 `tests/<cat>/**.cpp` 时,钩子会提取该文件中 `TEST_CASE`、`TEST_CASE_METHOD`、`TEMPLATE_TEST_CASE`(`_METHOD`)和 `SCENARIO` 声明的名称(跳过 `[slow]`),转义正则元字符后,为 ctest 追加 `-R '^<cat>:(<name>|...)$'`;模板用例匹配 `<name> - .*`。`-L ^<cat>$ -LE bench` 保持不变。若无法提取名称(未知宏、非字面量名称、只有 `[slow]` 用例、正则超过 8000 个字符),则像以前一样运行整个标签。对 `src/`、`include/`、`tools/` 的编辑不收窄。超时仍记录为 `timeout`(无结论的检查)。
 - 结果保存到 `.tdd/runtime/last_check.json`,只有在失败、超时、格式化错误或 ruff 有指摘时才通过 `additionalContext` 通知。繁重的检查交给 `make verify`。
 
 ```json

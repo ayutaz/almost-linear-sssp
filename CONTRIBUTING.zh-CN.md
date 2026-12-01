@@ -33,6 +33,10 @@ Python 依赖:用 `uv add <pkg>` 添加(开发依赖:`uv add --dev <pkg>`),用 `
 3. 论文相关代码:保持 `docs/PAPER_MAPPING.md` 同步,并记录所有偏差
    (`.claude/skills/paper-reproduction/SKILL.md`)。
 4. 验证:运行 `make verify`(算法改动还需运行 `make sanitizer`)。
+   为减轻本机负担,任务分支也可以把完整的检查交给 GitHub Actions:`scripts/ci/offload.sh <name>`
+   会(不加 force 地)推送 `wip/<name>`,并触发 `ci` 与 `sanitizer` 两个工作流;之后用它打印出的
+   `scripts/ci/wait.py <sha> --since <time>` 命令等待结果。两者都为绿色后才合并进 `main`。
+   本地至少要在提交前运行该任务自己的测试和 `make format-check`。
 5. 按 Conventional Commits 提交,并写明任务 ID;然后运行 `tdd.py done <ID> --commit <SHA>`。
 6. 推送后观察 CI:`gh run watch <id> --exit-status`。
 
