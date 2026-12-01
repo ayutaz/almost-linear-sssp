@@ -301,3 +301,14 @@ Where the module proposals in the three analysis documents disagreed on names or
   the same physical-weight minimax values. Latest target 46707103402 is running.
   Superseded queued c28b89d run 46705189768 was cancelled for its known narrowing issue;
   current selection still builds every affected executable and preserves all assertions.
+
+- Targeted verified outcomes: wide-key 42383f2 passed all 12 selected items in 46707103402.
+  SC-14 f7a91f7 passed both selected items in 46707293822: 395 candidate inputs, 300 with
+  actual unaligned blocks, 1,185 exact distance/tree checks (three sources per candidate),
+  954 unaligned blocks and 166 unaligned atoms in aggregate. Exact P=1 route names isolate
+  Sec 8.2; this is not a NameRoutes randomized-search trial. Two temporary defects built,
+  failed real assertions (CTest 8), and restored original SHA256: detected 2/2. The same
+  strict double property logged 600 evaluations, 13,096 vertex evaluations and maximum
+  relative error 4.39043e-16, without tolerance changes. Original task JSONs were imported
+  byte-for-byte after exact SHA/scope/event-prefix and mutation-hash validation. Full gates
+  for both source snapshots were dispatched; neither task is DONE or integrated yet.

@@ -122,6 +122,8 @@ Algorithms whose termination or bucket arguments use strict growth must be teste
 
 Root sums used by Sec 4.2 have outward-rounded lower/upper bounds. Forest differences and traversal charges round up, so cancellation cannot create a supplemental offer below its certified walk. TwoSum and nextafter assume IEEE round-to-nearest, gradual underflow and no fast-math; exactly representable operations stay exact. Positive overflow has lower bound DBL_MAX and upper bound infinity. Extra work is counted, and inflated gaps do not inherit the exact real-arithmetic evaluator bound. ADR 0009 records the 600 exact-reference runs and full CI/sanitizer checks on a9560bd. This repair does not resolve other rejection conditions (D-24, Q-87).
 
+Targeted observation at f7a91f7 / Actions 46707293822: the same 600 strict exact-reference evaluations (13,096 vertex evaluations) recorded maximum relative error 4.39043e-16. This is not a relaxed tolerance or a guarantee beyond that sample; the new test-only full gates are pending.
+
 ## 5. Why fast-math is forbidden
 
 `cmake/Warnings.cmake` passes `-fno-fast-math` to every target. `-ffast-math` would enable:
