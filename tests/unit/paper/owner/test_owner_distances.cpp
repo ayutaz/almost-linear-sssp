@@ -352,11 +352,38 @@ TEMPLATE_TEST_CASE("Alg 7 after the paper's outer separator (Mode A pipeline)",
   require_base_case_records(diag, res.atoms.num_atoms(), 4);
 }
 
-TEMPLATE_TEST_CASE("Alg 7 rejects lengths whose 2^7 multiple does not fit",
+// Formerly "Alg 7 rejects lengths whose 2^7 multiple does not fit" (Q-58: throw). Superseded by
+// the lead's decision on review F-1 (P3-CALENDAR-SCALE-OVERFLOW): a scaled edge length is an
+// auxiliary quantity and must not raise (overflow rule, include/sssp/paper.hpp). An edge whose
+// 2^7 w' does not fit has w' > R at both ends (2^7 R fits), so it is never relaxed (l.1821-1823).
+//   id: 0 (0,1) 1000  1 (1,2) 1  2 (0,3) 1000  3 (1,2) huge  4 (2,3) huge  5 (0,2) huge;
+//   T' = {0, 1, 2}; r = 1000 everywhere, q = 1000/32, so edge 1 is defining: atoms {1,2}, {3}.
+//   Edge 3 is an internal chord of {1,2}, edge 4 an interatom exit, edge 5 a root edge.
+//   J = d_{w'}(v, a) by hand: 0, 1000, 1001, 1000.
+TEMPLATE_TEST_CASE("Alg 7 accepts edges whose 2^7 w' does not fit (never relaxable)",
                    "[unit][owner_distances]", std::uint64_t, double) {
   using W = TestType;
   const W huge =
       std::is_floating_point_v<W> ? static_cast<W>(1e307) : static_cast<W>(std::uint64_t{1} << 60);
-  const auto aux = make_aux<W>(3, {{0, 1, W{10}}, {1, 2, W{10}}, {0, 2, huge}}, {0, 1}, 3);
-  CHECK_THROWS_AS(owner_distances(aux), std::overflow_error);
+  SECTION("a root edge") {
+    const auto aux = make_aux<W>(3, {{0, 1, W{10}}, {1, 2, W{10}}, {0, 2, huge}}, {0, 1}, 3);
+    const auto res = owner_distances(aux);
+    CHECK(res.distance == std::vector<W>{W{0}, W{10}, W{20}});
+  }
+  SECTION("a root edge, an internal chord and an interatom exit") {
+    const auto aux = make_aux<W>(
+        4,
+        {{0, 1, W{1000}}, {1, 2, W{1}}, {0, 3, W{1000}}, {1, 2, huge}, {2, 3, huge}, {0, 2, huge}},
+        {0, 1, 2}, 4);
+    Diagnostics diag;
+    const auto res = owner_distances(aux, &diag);
+    CHECK(res.distance == std::vector<W>{W{0}, W{1000}, W{1001}, W{1000}});
+    REQUIRE(res.atoms.num_atoms() == 2);
+    CHECK(res.atoms.atom[1] == res.atoms.atom[2]);
+#if SSSP_DIAGNOSTICS
+    CHECK(diag.counters["owner_distances.root_edges_saturated"] == 1);
+    CHECK(diag.counters["owner_distances.internal_edges_saturated"] == 1);
+    CHECK(diag.counters["owner_distances.exits_saturated"] == 1);
+#endif
+  }
 }

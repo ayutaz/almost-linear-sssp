@@ -385,9 +385,17 @@ TEMPLATE_TEST_CASE("build_calendars rejects malformed input", "[unit][calendars]
     auto aux = make_aux<W>(3, {{0, 1, W{0}}, {1, 2, W{0}}}, {0, 1}, 3);
     CHECK_THROWS_AS(build_calendars(aux), std::invalid_argument);
   }
-  SECTION("2^10 R does not fit the type") {
+  SECTION("U+ or 2^7 R does not fit the type") {
+    // P3-CALENDAR-SCALE-OVERFLOW (lead's decision on the D-20 counterexample of the outer
+    // construction): the top grid point 2^9 max R saturates; U+ <= 2^8 R must fit. One edge of
+    // 2^55: U+ = 2^63 fits, accepted. One edge of 2^56: U+ = 2^64 does not fit.
     if constexpr (std::is_integral_v<W>) {
-      const auto aux = make_aux<W>(2, {{0, 1, W{1} << 55}}, {0}, 2);
+      const auto ok = make_aux<W>(2, {{0, 1, W{1} << 55}}, {0}, 2);
+      const auto cal = build_calendars(ok);
+      CHECK(cal.upper[1] == W{1} << 63);
+      CHECK(cal.graph_pieces[0].grid.back() == sssp::WeightTraits<W>::infinity());
+      CHECK(check_calendars(ok, cal).empty());
+      const auto aux = make_aux<W>(2, {{0, 1, W{1} << 56}}, {0}, 2);
       CHECK_THROWS_AS(build_calendars(aux), std::overflow_error);
     } else {
       const auto aux = make_aux<W>(2, {{0, 1, std::numeric_limits<W>::max() / 4}}, {0}, 2);

@@ -50,8 +50,10 @@
 //
 // Units (Lemma 7.3 l.1723-1724, "after scaling all quantities by a fixed power of two"): the
 // calendars store every value as 2^7 times the length it stands for (calendars.hpp). Alg 7 runs
-// entirely in those units: every auxiliary length (w', R, L_Y, gaps) is scaled by calendar_scale
-// before use, so the cells [i q, (i + 1) q) are exact for integer lengths. The scaled distances
+// entirely in those units: R is scaled by calendar_scale (which must fit, D-20), and w', L_Y,
+// horizons and gaps by saturating doublings and sums (D-?: they are only compared with finite
+// scaled values, so a saturated value acts as the exact one), so the cells [i q, (i + 1) q) are
+// exact for integer lengths. The scaled distances
 // 2^7 J are returned in scaled_distance; distance = J is obtained by seven exact halvings.
 // [D-21] The halvings are a deviation: halving is not one of the Sec 2 operations. Every emitted
 // value is a sum of scaled lengths, so for integers the low seven bits are zero (checked) and for
@@ -126,7 +128,8 @@ struct Families {
 /// Alg 7 l.4-5 (Sec 7.4 l.1781-1787). The representatives are taken in T' preorder and then
 /// stably counting-sorted by width calendar and by tree piece, so families are numbered by
 /// (tree piece, calendar) and keep the preorder inside. Throws std::invalid_argument if `cal` /
-/// `atoms` do not belong to `aux`, and std::overflow_error if a scaled length does not fit W.
+/// `atoms` do not belong to `aux`, and std::overflow_error if 2^7 R does not fit W (horizons and
+/// gaps saturate, D-?).
 /// Counter "owner_distances.families".
 template <class W>
 Families<W> build_families(const AuxGraph<W>& aux, const Calendars<W>& cal, const Atoms<W>& atoms,
@@ -178,9 +181,13 @@ struct OwnerDistancesResult {
 };
 
 /// Alg 7 on (T', G') = aux. Throws std::invalid_argument for an inconsistent aux (via
-/// build_calendars), std::overflow_error if 2^7 w' of an edge of G' (or 2^7 R) does not fit W,
-/// std::logic_error if an invariant of Lemmas 7.8-7.9 fails (see the file comment), plus what
-/// cap_local_hierarchy / local_hierarchy throw for unsupported Alg 4 parameters.
+/// build_calendars); std::overflow_error ("calendars: ...") if 2^7 r, 2^7 R or an upper marker
+/// U+ <= 2^8 R does not fit W (D-20; sufficient for acceptance: 2^8 max R fits W). Scaled edge
+/// lengths 2^7 w', 2^7 L_Y, horizons, gaps and the top grid point saturate and never raise
+/// (D-?). std::logic_error if an invariant of Lemmas 7.8-7.9 fails (see the file comment);
+/// std::domain_error from PortionedEvaluator for a double atom slot whose end s + nu rounds back
+/// to its start (D-24; no result is returned); plus what cap_local_hierarchy / local_hierarchy
+/// throw for unsupported Alg 4 parameters.
 /// Counters "owner_distances.*" (SSSP_DIAGNOSTICS): calls, families, atoms, atom_states,
 /// internal_edges, root_edges, exits, exits_wrong_direction, initial_offers, root_offers,
 /// activation_records, markers, run_checks, run_checks_failed, registrations,
