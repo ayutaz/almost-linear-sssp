@@ -5,11 +5,12 @@
 Iman Gholami と MohammadTaghi Hajiaghayi の論文 **「Linear Single-Source Shortest Path, Almost」**
 ([arXiv:2611.34911v1](https://arxiv.org/abs/2611.34911))を、独立に再現・検証し、性能を測るプロジェクトです。
 
-論文のアルゴリズムを C++20 で実装し、すべての結果を独立した参照実装で確かめます。そのうえで、よく調整した Dijkstra 法と比べて性能を測る予定です。著者とは関係のない、独立したプロジェクトです。
+論文のアルゴリズムを C++20 で実装し、結果を独立した参照実装で確かめ、受理した実行を Dijkstra 法と比較します。著者とは関係のない、独立したプロジェクトです。
 
-> **状態: 実装は完了、検証は進行中、計測はまだです。**
-> 論文の構成要素(Sec 2〜8)は、外側の構成も含めて、すべて論文に忠実なモードで実装しました。多くの構成要素は独立した差分テストを通っています。一部にはまだ既知の誤りがあり、修正中です。
-> **まだ何も計測していません。** そのため、この README には性能の数値を一切載せていません。
+> **状態: 計画した正しさの修正を統合済み。標準計測とレビューは進行中です。**
+> 外側の構成を含む Sec 2〜8 を実装済みです。修正後のソースは Linux CI と sanitizer を通過し、
+> `src/paper` の一意な実行可能行のカバレッジは 10268/10791(95.15%)です。
+> 標準スイートは GitHub Actions で実行中です。全体の時間・スケーリング結果と、修正後の範囲に対する新たな独立レビューは未完了です。
 
 ## 目次
 
@@ -29,7 +30,8 @@ Iman Gholami と MohammadTaghi Hajiaghayi の論文 **「Linear Single-Source Sh
 
 ## 現状
 
-2026-11-30 時点の `main` の状態です。
+2026-12-02 時点のローカル統合状態です。下記の SHA は検証対象を示します。
+リモートの `main` にすべてのローカル変更が含まれることを意味しません。
 
 | 項目 | 状態 |
 |---|---|
@@ -39,12 +41,13 @@ Iman Gholami と MohammadTaghi Hajiaghayi の論文 **「Linear Single-Source Sh
 | 検証: 最短路木の検証器、厳密な有理数の参照実装、演算回数を数える `Counted<W>` | 完了 |
 | 差分テストの仕組み、ベンチマークのランナー(`sssp_bench_runner`、`sssp_bench`)、スケーリングの当てはめの道具 | 完了 |
 | モード A(論文に忠実)、Sec 2〜8。外側の構成(Algorithm 8 l.8–17)を含む | 実装済み |
-| モード A の構成要素の検証 | 進行中: 多くの行は VERIFIED。既知の誤りのため GREEN にとどめている行がある([アルゴリズム](#アルゴリズム)を参照) |
-| モード A の構成要素の、独立した正しさのレビュー | [docs/reviews/](docs/reviews/) に 4 本の報告。見つかった誤りは修正中 |
-| モード B(論文の実験版): 閾値を設定で変えられる | 進行中: 入口は `main` にあり、小さな入力で外側の構成を強制的に動かせる。調整した閾値の組と、モード B の差分テスト一式は、まだ `main` に無い |
+| モード A の構成要素の検証 | origin/calendar、double-gap、wide-key の計画した修正を統合済み。検証範囲と残る制約は [correctness-review](docs/reports/correctness-review.ja.md) を参照 |
+| モード A の構成要素の、独立した正しさのレビュー | [docs/reviews/](docs/reviews/) に過去の 4 本の報告。修正後の指摘状況を照合済みだが、外側の構成全体とモード B の新たな独立担当者レビューは未実施 |
+| モード B(論文の実験版): 閾値を設定で変えられる | 名前付き Q-03 設定 4 組を登録済み。差分テストは生成器 10 系列すべて、solver seed 20 個以上を含む。SC-14 では実際に未整列ブロックを含む入力 300 個を確認 |
 | モード C(実用最適化) | 最初の版: `practical-local`([アルゴリズム](#アルゴリズム)を参照) |
-| CI(GitHub Actions の `ci` と `sanitizer`。shard に分けて実行) | `main` のコミット `b9a3f76` で GREEN |
-| ベンチマークの結果 | **未計測** |
+| CI(GitHub Actions の `ci` と `sanitizer`。shard に分けて実行) | 計測ソース `2cf8ceb` とカバレッジ修正 `68277c2` で両方成功。C++ とビルドの入力は同一 |
+| 論文部分の実行可能行カバレッジ | 10268/10791(95.15%)。未実行 523 行も分母に保持。[集計と来歴](results/summary/paper_line_coverage_provenance.json) |
+| ベンチマークの結果 | 標準 [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109) を実行中。全体の時間・スケーリング結果は未確定 |
 
 作業項目の一覧は [docs/TASKS.md](docs/TASKS.md)、現在の要約は [docs/PROGRESS.md](docs/PROGRESS.md) にあります。論文の項目ごとの状態は [docs/PAPER_MAPPING.ja.md](docs/PAPER_MAPPING.ja.md) にあります。
 
@@ -117,12 +120,12 @@ make fetch-paper               # download the paper into .cache/paper/ (never co
 | Dijkstra、Fibonacci ヒープ | `sssp::baseline::dijkstra_fibonacci_heap` | `uint64_t`、`double` | 完了 |
 | Dijkstra、radix ヒープ | `sssp::baseline::dijkstra_radix_heap` | `uint64_t` のみ | 完了 |
 | 論文、Sec 1〜3: 計算モデル、語演算、基本部品(MST、順序付き union–find、LCA / level ancestor、split–findmin) | `src/paper/model/`、`src/paper/primitives/`(モード A) | `uint64_t`、`double` | 実装済み。一部 VERIFIED |
-| 論文、Sec 4: 順序付き階層の評価 | `src/paper/hierarchy/`(モード A) | `uint64_t`、`double` | 実装済み。GREEN のみ。既知の誤り(`double` の丸め、`uint64_t` の origin の飽和)を修正中 |
+| 論文、Sec 4: 順序付き階層の評価 | `src/paper/hierarchy/`(モード A) | `uint64_t`、`double` | 実装済み。origin と外向き丸めの gap 修正を統合済み(D-35)。許容誤差を変えずに検証 |
 | 論文、Sec 5: 局所階層 | `src/paper/local/`(モード A) | `uint64_t`、`double` | 実装済み。大部分が VERIFIED |
 | 論文、Sec 6: ピボット間の経路の証明書 | `src/paper/pivots/`(モード A) | `uint64_t`、`double` | 実装済み。一部 VERIFIED |
 | 論文、Sec 7: owner ピボットまでの補助距離 | `src/paper/owner/`(モード A) | `uint64_t`、`double` | 実装済み。VERIFIED |
-| 論文、Sec 8: 外側の階層と主アルゴリズム(`paper-faithful`、`paper-faithful-d1`) | `src/paper/outer/`、`sssp::paper::paper_sssp`(モード A) | `uint64_t`、`double` | 実装済み。基本ケースの経路は VERIFIED。外側の構成は GREEN で、既知のオーバーフローの誤りを修正中 |
-| 閾値を設定で変えられる論文の実装 | `sssp::paper_experimental::paper_sssp`(モード B) | `uint64_t`、`double` | 進行中 |
+| 論文、Sec 8: 外側の階層と主アルゴリズム(`paper-faithful`、`paper-faithful-d1`) | `src/paper/outer/`、`sssp::paper::paper_sssp`(モード A) | `uint64_t`、`double` | 実装済み。基本ケースの経路は VERIFIED。uint64 補助キーの拡張を統合済み(D-36)。上流処理と double の制約は残る |
+| 閾値を設定で変えられる論文の実装 | `sssp::paper_experimental::paper_sssp`(モード B) | `uint64_t`、`double` | 名前付き設定 4 組を登録し差分テスト済み。一般の実数重みの受理範囲には制約がある |
 | `practical-local`: 局所階層と階層の評価をもとにした、論文に着想を得た SSSP。外側の構成は無く、論文の実行時間は主張しない | `sssp::practical::local_sssp`(モード C) | `uint64_t`(ベンチマークのランナーは `uint64_t` のみ受け付ける) | 完了 |
 | そのほかの実用的な最適化 | モード C | — | 予定 |
 
@@ -147,11 +150,24 @@ make fetch-paper               # download the paper into .cache/paper/ (never co
 
 ## ベンチマーク
 
-**結果はまだありません。保存された計測で裏づけられるまで、性能の数値はすべて「未計測」(not measured)です。**
+標準スイートは、完全なゲートを通過したソース `2cf8ceb` を GitHub Actions で実行中です。
+計画は系列・重み・次数の 32 条件、名目サイズ 100〜1000000、3456 プロセスで、
+100 万頂点の scan 64 件は明示的な除外です。各条件の全アルゴリズム・設定・サイズ・検証済みビルド 2 種を同じ VM にまとめます。
+これらは計画件数であり、スイート全体の完了件数と当てはめ結果は未確定です。
 
 手順は前もって決めてあります([docs/design/benchmark_protocol.ja.md](docs/design/benchmark_protocol.ja.md))。診断機能を外した Release ビルドを使うこと。すべてのアルゴリズムで、同じ CSR グラフ、同じ入力、同じマシン、同じウォームアップと反復回数にすること。グラフの構築は計時に含めないこと。結果は検証を通ったものだけを数えること。環境の情報を結果と一緒に保存すること。中央値、平均、p95、標準偏差、標本数を報告すること。速度比は二分ヒープの Dijkstra を基準にすること。論文のアルゴリズムの時間には、基本ケースの割合を並べて示すこと。
 
-計測は `make benchmark-smoke`、`make benchmark`、`make benchmark-full` で行い、`make report` で集計し、`make scaling` でスケーリングを当てはめます。道具はそろっていますが、計測を実行して保存したことはまだありません。最終報告の草稿 [docs/reports/reproduction.md](docs/reports/reproduction.md) では、結果の欄はすべて「not measured」です。
+時間は診断 OFF の Release ビルドで測ります(始点ごとにウォームアップ 1 回と試行 5 回、始点は 2 個)。
+演算回数は別の診断 ON ビルドで、始点ごとに 3 回記録します。graph seed と solver seed はともに 1 固定です。
+時間の標本数は 10 個なので p95 は参考値です。プロセスごとの上限は 120 秒、仮想アドレス空間 6000MiB です。
+失敗・不完全なプロセスは受理した標本と別に記録し、fallback 割合は理由ごとに元の入力と縮約後の分母を併記します。
+
+共有 VM の値は探索的な観測です。専用マシンの性能、入力・seed の乱択に関する期待時間、論文の計算量は証明しません。
+このサイズではモード A は常に記録付きの基本ケースを使います。アーティファクトの検査、失敗の範囲、進捗は
+[現在の再現評価](docs/reports/reproduction.ja.md) を参照してください。
+
+各スイートは `make benchmark-smoke`、`make benchmark`、`make benchmark-full` でも実行でき、
+`make report` で集計し、`make scaling` で当てはめます。今回の続行では Linux のビルド・テスト・計測・解析を Actions で行います。
 
 ## リポジトリの構成
 
@@ -170,7 +186,7 @@ make fetch-paper               # download the paper into .cache/paper/ (never co
 
 ## 文書
 
-まず [docs/README.ja.md](docs/README.ja.md) を読んでください。`docs/` の下の各文書が何で、誰のためのもので、どの順に読むとよいかを説明しています。ほとんどの文書は、英語、日本語(`.ja.md`)、簡体字中国語(`.zh-CN.md`)の版が同じ場所に並んでいます。作業用のファイル(タスクの一覧、進捗の記録)、レビューの報告、報告の草稿は英語版だけです。
+まず [docs/README.ja.md](docs/README.ja.md) を読んでください。`docs/` の下の各文書が何で、誰のためのもので、どの順に読むとよいかを説明しています。ほとんどの文書は、英語、日本語(`.ja.md`)、簡体字中国語(`.zh-CN.md`)の版が同じ場所に並んでいます。作業用のファイル(タスクの一覧、進捗の記録)と元のレビュー担当者の報告は英語版だけです。現在の正しさ・再現レポートには 3 言語の版があります。
 
 ## 関連研究
 

@@ -6,15 +6,14 @@
 **"Linear Single-Source Shortest Path, Almost"**(作者 Iman Gholami、MohammadTaghi Hajiaghayi,
 [arXiv:2611.34911v1](https://arxiv.org/abs/2611.34911))。
 
-我们用 C++20 实现论文中的算法,用独立的参照实现(oracle)检验每一个结果,
-并计划与调优过的 Dijkstra 基线进行性能比较。本项目与论文作者
+我们用 C++20 实现论文中的算法,用独立的参照实现(oracle)检验结果,
+并将接受的运行与 Dijkstra 基线比较。本项目与论文作者
 没有任何关系。
 
-> **状态:实现已完成,验证正在进行,尚未进行任何测量。**
-> 论文的每一个组件(第 2–8 节)都已在 paper-faithful 模式下实现,包括
-> 外层构造。大多数组件通过了独立的差分测试;部分组件仍有正在修复的
-> 已知缺陷。**目前尚未进行任何基准测试**,因此本 README
-> 不包含任何性能数据。
+> **状态:计划中的正确性修复已整合,标准测量与评审正在进行。**
+> 第 2–8 节及外层构造已实现。修复后的源码通过 Linux CI 和 sanitizer;
+> `src/paper` 的唯一可执行行覆盖率为 10268/10791(95.15%)。
+> 标准套件正在 GitHub Actions 上运行。完整的时间与规模分析结果,以及对修复后范围的新独立评审仍待完成。
 
 ## 目录
 
@@ -34,7 +33,8 @@
 
 ## 当前状态
 
-`main` 在 2026-11-30 的状态。
+2026-12-02 的本地整合状态。下列 SHA 标识验证对象,
+并不表示远程 `main` 已包含全部本地变更。
 
 | 模块 | 状态 |
 |---|---|
@@ -44,12 +44,13 @@
 | 验证:最短路径树检查器、精确有理数参照实现、操作计数器 `Counted<W>` | 已完成 |
 | 差分测试框架、基准测试运行器(`sssp_bench_runner`、`sssp_bench`)和规模拟合(scaling-fit)工具 | 已完成 |
 | 模式 A(paper-faithful),第 2–8 节,包括外层构造(Algorithm 8 l.8–17) | 已实现 |
-| 模式 A 各组件的验证 | 进行中:大多数行已为 VERIFIED;部分行因已知缺陷仍停留在 GREEN(见[算法](#算法)) |
-| 模式 A 各组件的独立正确性评审 | [docs/reviews/](docs/reviews/) 中有四份报告;其中发现的缺陷正在修复 |
-| 模式 B(paper-experimental):可配置的阈值 | 进行中:入口函数已在 `main` 上,并且可以在小输入上强制运行外层构造;调整后的阈值组合和完整的模式 B 差分测试套件尚未合入 `main` |
+| 模式 A 各组件的验证 | 计划中的 origin/calendar、double-gap 与 wide-key 修复已整合;验证范围与剩余限制见 [correctness-review](docs/reports/correctness-review.zh-CN.md) |
+| 模式 A 各组件的独立正确性评审 | [docs/reviews/](docs/reviews/) 中有四份历史报告;修复后已核对各项发现,但完整外层构造与模式 B 尚无新的独立人员评审 |
+| 模式 B(paper-experimental):可配置的阈值 | 四个具名 Q-03 设置已注册;差分矩阵覆盖全部十个生成器系列、至少 20 个 solver seed;SC-14 检查包含 300 个实际存在未对齐块的输入 |
 | 模式 C(practical-optimized) | 第一个版本:`practical-local`(见[算法](#算法)) |
-| CI(GitHub Actions 的 `ci` 和 `sanitizer`,分片运行) | 在 `main` 的提交 `b9a3f76` 上为绿色(green) |
-| 基准测试结果 | **未测量** |
+| CI(GitHub Actions 的 `ci` 和 `sanitizer`,分片运行) | 测量源码 `2cf8ceb` 与覆盖率修复 `68277c2` 均通过两项检查;C++ 与构建输入相同 |
+| 论文部分的可执行行覆盖率 | 10268/10791(95.15%),保留全部 523 个未命中行;[汇总与来源](results/summary/paper_line_coverage_provenance.json) |
+| 基准测试结果 | 标准 [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109) 正在运行;整体时间与规模分析结果待定 |
 
 详细的任务列表见 [docs/TASKS.md](docs/TASKS.md),当前进展摘要见
 [docs/PROGRESS.md](docs/PROGRESS.md)。论文各条目的状态见
@@ -148,12 +149,12 @@ preset(`release`、`sanitizer`、`coverage`、`ci` 等)见
 | Dijkstra,Fibonacci 堆 | `sssp::baseline::dijkstra_fibonacci_heap` | `uint64_t`、`double` | 已完成 |
 | Dijkstra,radix 堆 | `sssp::baseline::dijkstra_radix_heap` | 仅 `uint64_t` | 已完成 |
 | 论文第 1–3 节:模型、字运算、基础原语(MST、有序 union–find、LCA / level ancestor、split–findmin) | `src/paper/model/`、`src/paper/primitives/`(模式 A) | `uint64_t`、`double` | 已实现;部分 VERIFIED |
-| 论文第 4 节:有序层次结构的求值 | `src/paper/hierarchy/`(模式 A) | `uint64_t`、`double` | 已实现;仅 GREEN,已知缺陷(`double` 舍入、`uint64_t` 的 origin 饱和)正在修复 |
+| 论文第 4 节:有序层次结构的求值 | `src/paper/hierarchy/`(模式 A) | `uint64_t`、`double` | 已实现;origin 与向外舍入 gap 修复已整合(D-35),在不改变容差的条件下验证 |
 | 论文第 5 节:局部层次结构 | `src/paper/local/`(模式 A) | `uint64_t`、`double` | 已实现;大部分 VERIFIED |
 | 论文第 6 节:枢纽点路径证书 | `src/paper/pivots/`(模式 A) | `uint64_t`、`double` | 已实现;部分 VERIFIED |
 | 论文第 7 节:到 owner 枢纽点的辅助距离 | `src/paper/owner/`(模式 A) | `uint64_t`、`double` | 已实现;VERIFIED |
-| 论文第 8 节:外层层次结构与主算法(`paper-faithful`、`paper-faithful-d1`) | `src/paper/outer/`、`sssp::paper::paper_sssp`(模式 A) | `uint64_t`、`double` | 已实现;基础情形路径 VERIFIED;外层构造 GREEN,一个已知的溢出缺陷正在修复 |
-| 论文(阈值可配置) | `sssp::paper_experimental::paper_sssp`(模式 B) | `uint64_t`、`double` | 进行中 |
+| 论文第 8 节:外层层次结构与主算法(`paper-faithful`、`paper-faithful-d1`) | `src/paper/outer/`、`sssp::paper::paper_sssp`(模式 A) | `uint64_t`、`double` | 已实现;基础情形路径 VERIFIED;uint64 宽辅助键已整合(D-36),上游与 double 限制仍保留 |
+| 论文(阈值可配置) | `sssp::paper_experimental::paper_sssp`(模式 B) | `uint64_t`、`double` | 四个具名设置已注册并通过差分测试;一般实数权重的接受范围有限 |
 | `practical-local`:受论文启发的 SSSP,基于局部层次结构和层次结构求值构建;不含外层构造,也不声称具有论文的运行时间 | `sssp::practical::local_sssp`(模式 C) | `uint64_t`(基准测试运行器只接受 `uint64_t`) | 已完成 |
 | 其他实用优化 | 模式 C | — | 计划中 |
 
@@ -195,7 +196,10 @@ oracle 比对(对于完整的 SSSP,还要通过最短路径树验证器),并通�
 
 ## 基准测试
 
-**目前还没有结果。在有保存下来的运行记录作为依据之前,所有性能数据一律视为"未测量"。**
+标准研究正在 GitHub Actions 上运行,使用通过完整检查的精确源码 `2cf8ceb`。
+计划包含 32 个系列/权重/度数组合,名义规模 100–1000000,共 3456 个进程,
+另明确排除 64 个百万顶点 scan 任务。每个组合的全部算法、设置、规模与两种已检查构建都在同一 VM 上运行。
+这些是计划总数;完整套件的完成计数与拟合结果仍待确定。
 
 测量规程已事先确定([docs/design/benchmark_protocol.zh-CN.md](docs/design/benchmark_protocol.zh-CN.md)):
 使用 Release 构建并在编译时去掉诊断代码;所有算法使用相同的 CSR 图、相同的输入、相同的机器、
@@ -204,11 +208,17 @@ oracle 比对(对于完整的 SSSP,还要通过最短路径树验证器),并通�
 论文算法的每个计时结果旁都注明基础情形
 所占的比例。
 
-各测试套件通过 `make benchmark-smoke`、`make benchmark` 和 `make benchmark-full` 运行,
-用 `make report` 汇总,并用 `make scaling` 拟合规模增长。工具已经就绪,
-但尚未进行并保存任何一次运行。最终报告的草稿
-[docs/reports/reproduction.md](docs/reports/reproduction.md) 中,每个结果单元格都写着
-"not measured"(未测量)。
+计时使用诊断 OFF 的 Release 构建(每个源点预热一次、试验五次,共两个源点);
+操作计数使用独立的诊断 ON 构建(每个源点三次)。graph seed 与 solver seed 均固定为 1。
+十个计时样本的 p95 仅作描述。每个进程上限为 120 秒与 6000MiB 虚拟地址空间;
+失败及不完整进程与接受的样本分别统计。fallback 占比按原因报告,并列出原始与收缩后分母。
+
+托管 runner 的值属于共享 VM 上的探索性观测,不能确定专用机器性能、随机输入/seed 下的期望时间或论文的复杂度上界。
+在这些规模下模式 A 总是进入已记录的基础情形。检查过的工件、失败边界与进展见
+[当前复现评估](docs/reports/reproduction.zh-CN.md)。
+
+各套件也可通过 `make benchmark-smoke`、`make benchmark` 和 `make benchmark-full` 运行,
+用 `make report` 汇总,用 `make scaling` 拟合。本次继续工作使用 Actions 进行 Linux 构建、测试、测量与分析。
 
 ## 仓库结构
 
@@ -229,8 +239,8 @@ oracle 比对(对于完整的 SSSP,还要通过最短路径树验证器),并通�
 
 请从 [docs/README.zh-CN.md](docs/README.zh-CN.md) 开始阅读,其中说明了 `docs/` 下每份文档的内容、
 面向的读者以及阅读顺序。大多数文档都有英文、日文(`.ja.md`)和
-简体中文(`.zh-CN.md`)三个版本,放在同一目录下。工作文件(任务列表、进展记录)、
-评审报告和报告草稿只有英文版。
+简体中文(`.zh-CN.md`)三个版本,放在同一目录下。工作文件(任务列表、进展记录)
+与原评审者报告只有英文版。当前正确性与复现报告均有三种语言版本。
 
 ## 相关工作
 

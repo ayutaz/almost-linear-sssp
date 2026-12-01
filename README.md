@@ -6,15 +6,15 @@ An independent reproduction, verification and benchmark project for the paper
 **"Linear Single-Source Shortest Path, Almost"** by Iman Gholami and MohammadTaghi Hajiaghayi
 ([arXiv:2611.34911v1](https://arxiv.org/abs/2611.34911)).
 
-We implement the paper in C++20, check every result against independent oracles, and plan to
-measure it against well-tuned Dijkstra baselines. This project is not affiliated with the
+We implement the paper in C++20, check results against independent oracles, and compare
+accepted runs with Dijkstra baselines. This project is not affiliated with the
 authors.
 
-> **Status: implementation complete, verification in progress, nothing measured yet.**
-> Every component of the paper (Sections 2–8) is implemented in the paper-faithful mode, including
-> the outer construction. Most components pass independent differential tests; some still have
-> known defects that are being fixed. **Nothing has been benchmarked yet**, so this README contains
-> no performance numbers.
+> **Status: planned correctness repairs integrated; standard measurement and review in progress.**
+> Sections 2–8, including the outer construction, are implemented. The repaired source passes
+> Linux CI and sanitizers; unique executable-line coverage of `src/paper` is 10268/10791
+> (95.15%). The standard suite is running on GitHub Actions. Its complete timing/scaling
+> results and a new independent review of the post-repair scope remain pending.
 
 ## Contents
 
@@ -34,7 +34,8 @@ authors.
 
 ## Status
 
-State of `main` on 2026-11-30.
+Local integrated state on 2026-12-02. Tested source SHAs below identify the evidence;
+they do not imply that the remote `main` already contains every local change.
 
 | Area | State |
 |---|---|
@@ -44,12 +45,13 @@ State of `main` on 2026-11-30.
 | Verification: shortest-path-tree checker, exact rational reference, `Counted<W>` operation counter | done |
 | Differential test harness, benchmark runner (`sssp_bench_runner`, `sssp_bench`) and scaling-fit tool | done |
 | Mode A (paper-faithful), Sections 2–8, including the outer construction (Algorithm 8 l.8–17) | implemented |
-| Verification of the Mode A components | in progress: most rows are VERIFIED; some stay GREEN because of known defects (see [Algorithms](#algorithms)) |
-| Independent correctness reviews of the Mode A components | four reports in [docs/reviews/](docs/reviews/); the defects they found are being fixed |
-| Mode B (paper-experimental): configurable thresholds | in progress: the entry point is on `main` and can force the outer construction on small inputs; tuned threshold sets and the full Mode B differential suite are not on `main` yet |
+| Verification of the Mode A components | planned origin/calendar, double-gap and wide-key repairs integrated; scoped evidence and remaining caveats in [correctness-review](docs/reports/correctness-review.md) |
+| Independent correctness reviews of the Mode A components | four historical reports in [docs/reviews/](docs/reviews/); their findings are reconciled after repair, but the full outer construction and Mode B still lack a new independent-person review |
+| Mode B (paper-experimental): configurable thresholds | four named Q-03 settings registered; differential matrix covers all ten generator families and at least 20 solver seeds; SC-14 checks include 300 actual unaligned inputs |
 | Mode C (practical-optimized) | first version: `practical-local` (see [Algorithms](#algorithms)) |
-| CI (GitHub Actions `ci` and `sanitizer`, run in shards) | green on `main` at commit `b9a3f76` |
-| Benchmark results | **not measured** |
+| CI (GitHub Actions `ci` and `sanitizer`, run in shards) | both passed on measurement source `2cf8ceb` and coverage repair `68277c2`; C++/build inputs match |
+| Paper executable-line coverage | 10268/10791 (95.15%), 523 unhit lines retained; [summary and provenance](results/summary/paper_line_coverage_provenance.json) |
+| Benchmark results | standard [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109) in progress; aggregate timing/scaling results pending |
 
 The detailed task list is [docs/TASKS.md](docs/TASKS.md); the current summary is
 [docs/PROGRESS.md](docs/PROGRESS.md). The per-item state of the paper is in
@@ -148,12 +150,12 @@ contributing, run `make verify` (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 | Dijkstra, Fibonacci heap | `sssp::baseline::dijkstra_fibonacci_heap` | `uint64_t`, `double` | done |
 | Dijkstra, radix heap | `sssp::baseline::dijkstra_radix_heap` | `uint64_t` only | done |
 | Paper, Sec 1–3: model, word operations, primitives (MST, ordered union–find, LCA / level ancestor, split–findmin) | `src/paper/model/`, `src/paper/primitives/` (Mode A) | `uint64_t`, `double` | implemented; partly VERIFIED |
-| Paper, Sec 4: evaluation of an ordered hierarchy | `src/paper/hierarchy/` (Mode A) | `uint64_t`, `double` | implemented; GREEN only, known defects (`double` rounding, `uint64_t` origin saturation) being fixed |
+| Paper, Sec 4: evaluation of an ordered hierarchy | `src/paper/hierarchy/` (Mode A) | `uint64_t`, `double` | implemented; origin and outward-rounded gap repairs integrated (D-35), tested with unchanged tolerance |
 | Paper, Sec 5: local hierarchy | `src/paper/local/` (Mode A) | `uint64_t`, `double` | implemented; mostly VERIFIED |
 | Paper, Sec 6: pivot route certificates | `src/paper/pivots/` (Mode A) | `uint64_t`, `double` | implemented; partly VERIFIED |
 | Paper, Sec 7: auxiliary distances to owner pivots | `src/paper/owner/` (Mode A) | `uint64_t`, `double` | implemented; VERIFIED |
-| Paper, Sec 8: outer hierarchy and the main algorithm (`paper-faithful`, `paper-faithful-d1`) | `src/paper/outer/`, `sssp::paper::paper_sssp` (Mode A) | `uint64_t`, `double` | implemented; base-case path VERIFIED; outer construction GREEN, a known overflow defect being fixed |
-| Paper with configurable thresholds | `sssp::paper_experimental::paper_sssp` (Mode B) | `uint64_t`, `double` | in progress |
+| Paper, Sec 8: outer hierarchy and the main algorithm (`paper-faithful`, `paper-faithful-d1`) | `src/paper/outer/`, `sssp::paper::paper_sssp` (Mode A) | `uint64_t`, `double` | implemented; base-case path VERIFIED; wide uint64 auxiliary keys integrated (D-36), with upstream and double limitations retained |
+| Paper with configurable thresholds | `sssp::paper_experimental::paper_sssp` (Mode B) | `uint64_t`, `double` | four named settings registered and differentially tested; general real-weight acceptance is limited |
 | `practical-local`: a paper-inspired SSSP built on the local hierarchy and the hierarchy evaluation; no outer construction, no claim of the paper's running time | `sssp::practical::local_sssp` (Mode C) | `uint64_t` (the benchmark runner accepts `uint64_t` only) | done |
 | Other practical optimisations | Mode C | — | planned |
 
@@ -195,7 +197,11 @@ Code is written test-first, and the failing and passing test runs are recorded p
 
 ## Benchmarks
 
-**No results yet. Every performance figure is "not measured" until a saved run backs it.**
+The standard study is running on GitHub Actions, using exact gated source `2cf8ceb`.
+The planned cohort has 32 family/weight/degree curves, nominal sizes 100–1000000 and
+3456 processes, plus 64 explicit million-vertex scan exclusions. Each curve keeps all
+algorithms, settings, sizes and both checked builds on one VM. These are planned totals;
+the completed-suite counts and fitted results remain pending.
 
 The protocol is fixed in advance ([docs/design/benchmark_protocol.md](docs/design/benchmark_protocol.md)):
 Release build with diagnostics compiled out; the same CSR graph, inputs, machine, warm-up and
@@ -204,11 +210,22 @@ before it counts; environment metadata saved with the results; median, mean, p95
 deviation and sample count reported; speedups relative to binary-heap Dijkstra; and the base-case
 share shown next to every timing of the paper's algorithm.
 
-The suites are run with `make benchmark-smoke`, `make benchmark` and `make benchmark-full`,
-summarised with `make report`, and scaling is fitted with `make scaling`. The tools are in place,
-but no run has been made and saved yet. The draft of the final report,
-[docs/reports/reproduction.md](docs/reports/reproduction.md), has "not measured" in every result
-cell.
+Timing uses a diagnostics-OFF Release build (one warm-up plus five trials per source,
+two sources); operation counts use a separate diagnostics-ON build (three trials per
+source). Graph seed and solver seed are both fixed at 1. Ten timing samples make p95
+descriptive only. Per-process limits are 120s and 6000MiB of virtual address space;
+failures and incomplete processes are inventoried separately from accepted samples.
+Fallback shares are reported per reason with original and contracted denominators.
+
+Hosted-runner observations are exploratory shared-VM measurements. They cannot establish
+dedicated-machine performance, expected runtime over randomized inputs/seeds or the paper's
+complexity bound. Mode A always uses its recorded base case at these sizes. See the
+[current reproduction assessment](docs/reports/reproduction.md#current-assessment-2026-12-02-measurement-in-progress)
+for checked artifacts, failure boundaries and progress.
+
+The suites can also be run with `make benchmark-smoke`, `make benchmark` and
+`make benchmark-full`, summarised with `make report`, and fitted with `make scaling`.
+This continuation uses Actions for Linux builds, tests, measurement and analysis.
 
 ## Repository layout
 
@@ -230,7 +247,8 @@ cell.
 Start with [docs/README.md](docs/README.md), which explains every document under `docs/`, who it
 is for, and the order to read it in. Most documents exist in English, Japanese (`.ja.md`) and
 Simplified Chinese (`.zh-CN.md`), side by side. The working files (task list, progress notes),
-the review reports and the report draft are in English only.
+and original reviewer reports are in English only. The current correctness and reproduction
+reports have all three language versions.
 
 ## Related work
 
