@@ -2,6 +2,44 @@
 
 [English](reproduction.md) | [日本語](reproduction.ja.md) | **简体中文**
 
+## 当前评估（2026-12-02，测量进行中）
+
+计划中的原点/calendar、向外舍入double gap（D-35）及uint64宽缩放键（D-36）修复均已
+合入本地。实测正确性证据及限制见[正确性记录](correctness-review.zh-CN.md)。合并2c44d5d
+通过 ci 46726448088 / sanitizer 46726454516；真实工具修复2cf8ceb通过 ci 46733989041 /
+sanitizer 46733996187，C++/build输入一致。Debug Python为988通过/2项条件跳过，Release
+互操作为104通过/无跳过。
+
+| Mode | 当前行为 | 结果能说明的范围 |
+|---|---|---|
+| A | 可行输入上的 `paper-faithful` 使用有记录的扫描基本情形，`paper-faithful-d1` 使用D-1 heap变体 | 基本情形及预处理/树恢复开销；这些规模不可达外层构造 |
+| B | `paper-experimental` 已注册Q-03的4个命名设置与solver seed记录，改变阈值执行共享构造 | 对应设置及接受输入的结果；拒绝输入不替换为参照解 |
+| C | `practical-local` 为uint64注册，记录direct/trivial fallback | 不主张论文复杂度的实用算法 |
+| Baselines | 计时4种Dijkstra，Bellman–Ford保留为oracle | 独立比较，不替代未实现的论文组件 |
+
+标准Actions [46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)
+在门禁通过的精确源码2cf8ceb运行。计划范围为8类图、3种可变整数权分布及2类图的内置权重，
+共32条不同family/weight/degree曲线。名义规模为100、1000、10000、100000、1000000。
+同曲线的全部算法/设置和两种已验证构建均在同一VM。计划3456个进程与64项扫描规模显式排除，
+并非完成测量数。workflow每进程上限120秒/6000MiB；部分、timeout、中断及失败均保留在清单。
+
+计时使用diagnostics OFF的Release：每个源warm-up 1次、5次试验，共2个源。操作数来自
+独立diagnostics ON构建，每源3次。图生成及验证在solver时间之外，end-to-end包含solver
+预处理与树阶段。参照runner使用binary-heap Dijkstra及精确整数最短路树证书；独立
+Bellman–Ford/有理数测试证据分别记录。名义10个时间样本低于尾部统计的20样本标准，p95仅作
+描述值。时间以solver RNG seed 1为条件，并非跨随机seed的期望运行时间实验。
+
+尚未接受标准计时。GitHub共享VM数值只作探索观察，不支持专用机器性能决策或定理主张。
+coverage 46726451195通过全部1650项CTest但核算失败。保留原始输出，在68277c2 /
+coverage 46743115824重跑HTML/DA与完整映射集合检查，防止profile缺失缩小分母。门禁通过
+之前不接受最终比例。一般double拒绝、数值/model偏差、outer t=1及修复后未审查范围等限制见
+[问题台账](../research/open-questions.zh-CN.md)。历史审查结论不改称为新的独立审查。
+
+## 保留的草稿与中间检查点
+
+以下保留原6a54f66快照和后续检查点备注；待办状态与空结果表描述当时快照。当前状态以上述
+评估为准，快照正文保持不变。
+
 ## 2026-11-30 快照之后的重要变化
 
 截至 2026-12-02，原点饱和修复 (382fe33，验证 cb795f8；ci 46668717385 / sanitizer 46668724620) 和日历辅助量溢出修复 (b80166f，验证 e2f2f61；ci 46669499057 / sanitizer 46669507887) 已进入远程 main e7c63e8。double gap 舍入修复 (46f8f18，验证 a9560bd) 通过包括 600 次精确参考求值在内的 26 项目标检查、完整 ci 46681686728 和 sanitizer 46681696574，已合入本地 main 2e2fe4e (D-35，ADR 0009)。合并后 main 的发布及验证仍待完成。Alg 7/8 的宽缩放键尚未完成；128-bit 基础处理 64cbc25 通过目标 134 项及完整 ci 46684272252 / sanitizer 46684279426，已在本地 cbc6630 合并。测量准备 132a679 通过 ci 46672965164 和 sanitizer 46672974662，已在本地合并。Mode B 工作版 e0c84b4 通过 95 项目标检查 (4 设置、全部生成器、20 个 solver seeds、两种权重、簇与原有 Q-63/64 检查)；扩展测试 ddb6b3e 通过完整 ci 46691984229 和 sanitizer 46691992397，已合入本地 7ac801d；临时缺陷检出 3/3。PL-10 为 134 次已验证返回与 6 次拒绝，不计为 140 次成功。下文保留旧快照。标准基准仍未测量；smoke 46680753730 仅验证流程。按用户要求，后续计时将标为 GitHub Actions 共享 VM 上的探索性观测，不作为专用机器性能或理论证据。

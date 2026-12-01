@@ -2,6 +2,56 @@
 
 **English** | [日本語](reproduction.ja.md) | [简体中文](reproduction.zh-CN.md)
 
+## Current assessment (2026-12-02, measurement in progress)
+
+The planned origin/calendar, outward-rounded double-gap (D-35) and wide uint64 scaled-key
+(D-36) repairs are integrated locally. Measured correctness evidence and its limitations
+are reconciled in [correctness-review](correctness-review.md). Combined 2c44d5d passed ci
+46726448088 / sanitizer 46726454516; real-tool source 2cf8ceb passed ci 46733989041 /
+sanitizer 46733996187 with identical C++/build inputs. Debug Python recorded 988 passes /
+2 conditional skips, and Release interoperability 104 passes / no skips.
+
+| Mode | Current behavior | What a result can establish |
+|---|---|---|
+| A | `paper-faithful` uses the recorded scan base case on feasible inputs; `paper-faithful-d1` uses its D-1 heap variant | Base-case behavior and preprocessing/restoration costs; the outer construction is unreachable at these sizes |
+| B | `paper-experimental` is registered with four named Q-03 settings and recorded solver seed; it exercises the shared construction with changed thresholds | Results for those settings and accepted inputs; no reference replacement on a rejected input |
+| C | `practical-local` is registered for uint64 and records its direct/trivial fallbacks | A practical algorithm, without the paper's complexity claim |
+| Baselines | Four Dijkstra variants are timed; Bellman–Ford remains an oracle | A separate comparison, not a substitute for an unimplemented paper component |
+
+Standard Actions [46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)
+is running on exact gated source 2cf8ceb. Its planned scope is eight families, three variable
+integer weight distributions plus the two families' built-in weights, and 32 distinct
+family/weight/degree curves. Nominal sizes are 100, 1000, 10000, 100000 and 1000000.
+Each complete curve stays on one VM with all algorithms/settings and both checked builds.
+There are 3456 planned processes plus 64 explicit scan-size exclusions. These are planned
+counts, not completed measurements. The workflow override is 120s per process and 6000MiB;
+partial, timed-out, interrupted and failed processes remain visible in the inventory.
+
+Timing uses Release with diagnostics OFF: one warm-up and five trials at each of two
+sources. Counters use a separate diagnostics-ON build, three trials at each source.
+Graph generation and verification are outside solver time; end-to-end includes the solver's
+preprocessing and tree phases. The reference runner uses binary-heap Dijkstra plus an
+exact integer shortest-path-tree certificate. The independent Bellman–Ford/rational test
+evidence is separate. Ten nominal timing samples do not meet the 20-sample tail criterion,
+so p95 remains descriptive. RNG seed 1 conditions the solver timings; this is not an
+expected-runtime experiment over randomized seeds.
+
+No standard timing is accepted yet. GitHub-hosted observations will be labelled exploratory
+shared-VM results, without dedicated-machine performance decisions or theorem claims.
+Coverage 46726451195 passed all 1650 CTest items but failed accounting. Its raw output is
+preserved; 68277c2 / coverage 46743115824 reruns strict HTML/DA checks with a full mapping
+universe so missing profile functions cannot shrink the denominator. No final percentage
+is accepted until that gate passes. Current caveats are in the
+[question register](../research/open-questions.md), including general double rejection
+conditions, numeric/model deviations, the outer t=1 setting and unreviewed post-repair
+scope. Historical review verdicts are not silently upgraded to a new independent review.
+
+## Archived draft and intermediate checkpoints
+
+The material below preserves the original 6a54f66 snapshot and subsequent checkpoint
+notes. Its pending states and empty result tables describe those earlier snapshots;
+use the assessment above for current state. The snapshot body is retained unchanged.
+
 ## Important changes after the 2026-11-30 snapshot
 
 As of 2026-12-02, origin saturation (382fe33, tested cb795f8; ci 46668717385 / sanitizer 46668724620) and calendar auxiliary overflow (b80166f, tested e2f2f61; ci 46669499057 / sanitizer 46669507887) are in remote main e7c63e8. Double gap rounding (46f8f18, tested a9560bd) passed 26 targeted items including 600 exact-reference evaluations, full ci 46681686728 and sanitizer 46681696574, and is integrated in local main 2e2fe4e (D-35, ADR 0009). Combined-main publication/validation is pending. Wider Alg 7/8 scaled keys remain open; the 128-bit primitive prerequisite 64cbc25 has passed 134 targeted items and full ci 46684272252 / sanitizer 46684279426, and is integrated locally in cbc6630. Measurement preparation 132a679 passed ci 46672965164 and sanitizer 46672974662 and is integrated locally. Mode B WIP e0c84b4 passed 95 targeted items (four settings, every family, 20 solver seeds, two weight types, clusters and existing Q-63/64 checks). The expanded test snapshot ddb6b3e passed full ci 46691984229 and sanitizer 46691992397 and is integrated locally in 7ac801d; actual temporary mutations were detected 3/3. PL-10 retained 134 verified returns and 6 rejected inputs, not 140 successes. The body below preserves the earlier snapshot. Standard benchmarks remain unmeasured; smoke 46680753730 only validates the pipeline. At the user's request, forthcoming timings will be labelled exploratory GitHub Actions shared-VM observations, not dedicated-machine performance or theoretical evidence.
