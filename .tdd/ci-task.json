@@ -1,6 +1,35 @@
 {
-  "task_id": "P0-CI-MUTATION-EVIDENCE",
-  "phases": ["GREEN", "REFACTOR"],
-  "test_regex": "version",
-  "targets": ["sssp_unit_tests"]
+  "task_id": "P4-DIFF-MODE-B",
+  "phases": [
+    "GREEN",
+    "REFACTOR"
+  ],
+  "test_regex": "Mode B full matrix|PL-10: non-dyadic|Q-64",
+  "targets": [
+    "sssp_differential_tests",
+    "sssp_property_tests"
+  ],
+  "mutations": [
+    {
+      "name": "incorrect-distance",
+      "file": "src/experimental/paper_experimental/sssp.cpp",
+      "before": "return r;",
+      "after": "r.dist[s] = W{1};\n  return r;",
+      "test_regex": "Mode B full matrix: tree / q03-both-forced-b64-l4"
+    },
+    {
+      "name": "incorrect-parent-certificate",
+      "file": "src/experimental/paper_experimental/sssp.cpp",
+      "before": "return r;",
+      "after": "r.parent.assign(r.parent.size(), kNoVertex);\n  return r;",
+      "test_regex": "Mode B full matrix: tree / q03-both-forced-b64-l4"
+    },
+    {
+      "name": "incorrect-branch-accounting",
+      "file": "src/experimental/paper_experimental/sssp.cpp",
+      "before": "diag.counters[\"mode_b.branch.outer_construction\"] = 1;",
+      "after": "diag.counters[\"mode_b.branch.outer_construction\"] = 0;",
+      "test_regex": "Mode B full matrix: tree / q03-both-forced-b64-l4"
+    }
+  ]
 }
