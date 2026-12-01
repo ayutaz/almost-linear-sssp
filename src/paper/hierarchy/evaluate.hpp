@@ -82,6 +82,11 @@
 // which +infinity decides as the true value would. Consequences, all exact for integer W:
 //   * a slot ending beyond the range is the node's last slot (it contains every later finite
 //     time); the root loop and the child slot advance stop there;
+//   * the choice between the two origin rules (D0 + S(C) < b or not) is made exactly when both
+//     D0 + S(C) and b = a + nu(parent) are beyond the range: with D0 >= a it is
+//     S(C) >= nu(parent) or D0 - a >= nu(parent) - S(C), all terms in range
+//     (P3-EVAL-ORIGIN-SATURATION, P4-REVIEW-hierarchy F-4); one saturated side alone decides
+//     it as the true value would;
 //   * the second origin rule with a parent slot end b beyond the range computes b - j nu as
 //     a + (nu(parent) - j nu) by the same successive subtractions (counter
 //     eval_saturated_origins), so the origin is still the paper's;

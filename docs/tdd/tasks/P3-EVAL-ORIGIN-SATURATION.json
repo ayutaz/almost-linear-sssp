@@ -1,0 +1,45 @@
+{
+  "id": "P3-EVAL-ORIGIN-SATURATION",
+  "spec": "When both the expiry D0 + S(C) and the parent's nominal slot end b = a + nu(P) saturate (D-23), Evaluate chooses the origin rule of Sec 4.3 l.794-797 exactly (second rule iff S(C) >= nu(P) or D0 - a >= nu(P) - S(C)) and never throws std::logic_error on a valid hierarchy",
+  "paper_ref": "Sec 4.3 l.794-800 (origin rule), Alg 2 l.9, D-23",
+  "files": {
+    "impl": [
+      "src/paper/hierarchy/evaluate.cpp",
+      "src/paper/hierarchy/evaluate.hpp"
+    ],
+    "tests": [
+      "tests/regression/test_evaluate_origin_saturation.cpp",
+      "tests/regression/cases/20261127-evaluate-origin-saturation.json"
+    ]
+  },
+  "phase": "GREEN",
+  "events": [
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "bash -c 'cmake --build --preset debug -j 4 && ctest --preset debug -j 4 -R \"origin-saturation\" --output-on-failure'",
+      "exit_code": 8,
+      "reason": "F-4: on the reviewer's 3-state hierarchy Evaluate throws std::logic_error('origin rule left the parent's slot') because open() compares the saturated expiry with the saturated slot end b and takes the second rule; with linked units (nu(R) = 2^63, nu(C) = 2^61) and D0 + S(C) = 2^64 - 1 < b = 2^64 the second rule picks origin 10*2^60 instead of the paper's D0; the second-rule case D0 + S(C) = 2^64 + 5 is a confirmation test",
+      "timestamp": "2026-11-27T19:44:13+09:00",
+      "output_tail": "  { 0, 13835058055282163717 (0xc000000000000005), 18446744073709551615\n  (0xffffffffffffffff) }\n\n===============================================================================\ntest cases:  1 | 1 failed\nassertions: 10 | 4 passed | 6 failed\n\n\n\n0% tests passed, 2 tests failed out of 2\n\nLabel Time Summary:\nregression    =   0.09 sec*proc (2 tests)\n\nTotal Test time (real) =  12.10 sec\n\nThe following tests FAILED:\n\t1432 - regression:20261127-evaluate-origin-saturation: F-4, saturated expiry and slot end (Failed) regression\n\t1433 - regression:20261127-evaluate-origin-saturation: exact rule choice with linked units (Failed) regression\nErrors while running CTest"
+    },
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "bash -c 'cmake --build --preset debug -j 4 && ctest --preset debug -j 4 -R \"origin-saturation\" --output-on-failure'",
+      "exit_code": 8,
+      "reason": "Corrects the previous RED event: its linked-units expectation ignored the supplemental offer max{b, 0 + S(0) + g(0, 1)} = 2^63 of Alg 2 l.6 at rep(C), which opens C at 2^63 where nothing saturates (my hand trace was wrong, not the implementation); the cases now run with supplemental offers off (D-14). Failures now: the reviewer's F-4 hierarchy throws std::logic_error('origin rule left the parent's slot'); with linked units and D0 + S(C) = 2^64 - 1 < b = 2^64 open() takes the second rule (origin 10*2^60) instead of the paper's first rule (origin D0); the second-rule case is a confirmation test",
+      "timestamp": "2026-11-27T20:15:50+09:00",
+      "output_tail": "  ==\n  13835058055282163711 (0xbfffffffffffffff)\n\n===============================================================================\ntest cases:  1 | 1 failed\nassertions: 10 | 9 passed | 1 failed\n\n\n\n0% tests passed, 2 tests failed out of 2\n\nLabel Time Summary:\nregression    =   0.09 sec*proc (2 tests)\n\nTotal Test time (real) = 919.09 sec\n\nThe following tests FAILED:\n\t1432 - regression:20261127-evaluate-origin-saturation: F-4, saturated expiry and slot end (Failed) regression\n\t1433 - regression:20261127-evaluate-origin-saturation: exact rule choice with linked units (Failed) regression\nErrors while running CTest"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "bash -c 'cmake --build --preset debug -j 4 && ctest --preset debug -j 4 -R \"evaluate|hierarch|normaliz|child|regression|outer_forced\"'",
+      "exit_code": 0,
+      "timestamp": "2026-11-30T10:10:16+09:00",
+      "output_tail": "        Start 1418: regression:20261127-child-order-overflow: the same path with shorter edges (passes before the fix)\n140/145 Test #1443: regression:20261127-owner-decomposition-overflow: the same path with b = 5 (R_3 does not fit) ......................................   Passed    0.01 sec\n        Start 1429: regression:20261127-evaluate-mass-overflow: a mass of 2^64 with slots up to the sentinel\n141/145 Test #1417: regression:20261127-child-order-overflow: Alg 4 + Evaluate on a path of three edges of ceil(2^64 / 5) ..............................   Passed    0.02 sec\n        Start 1419: regression:20261127-child-order-overflow: order_children on the path of four edges of 2^62\n142/145 Test #1418: regression:20261127-child-order-overflow: the same path with shorter edges (passes before the fix) .................................   Passed    0.01 sec\n143/145 Test #1419: regression:20261127-child-order-overflow: order_children on the path of four edges of 2^62 .........................................   Passed    0.01 sec\n144/145 Test #1429: regression:20261127-evaluate-mass-overflow: a mass of 2^64 with slots up to the sentinel ...........................................   Passed    0.02 sec\n145/145 Test #1448: regression:20261127-evaluate-range-copies: the gadget at the paper's constants (k = 209953) ........................................   Passed   16.17 sec\n\n100% tests passed, 0 tests failed out of 145\n\nLabel Time Summary:\ndifferential       =  29.77 sec*proc (21 tests)\nproperty           =  12.64 sec*proc (5 tests)\nregression         =   0.69 sec*proc (31 tests)\nregression-slow    =  16.17 sec*proc (1 test)\nunit               =   4.48 sec*proc (87 tests)\n\nTotal Test time (real) =  22.83 sec"
+    }
+  ],
+  "commit": null
+}
