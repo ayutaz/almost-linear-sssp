@@ -150,10 +150,25 @@ AuxGraph<W> example_c() {
   return make_aux<W>(4, {{0, 1, W{1}}, {1, 2, W{100}}, {2, 3, W{1}}, {0, 3, W{101}}}, {0, 1, 2}, 4);
 }
 
+template <class K>
+std::string describe_key(K value) {
+  if constexpr (std::is_floating_point_v<K>) {
+    return std::to_string(value);
+  } else {
+    std::string result;
+    do {
+      result.push_back(static_cast<char>('0' + value % 10));
+      value /= 10;
+    } while (value != 0);
+    std::reverse(result.begin(), result.end());
+    return result;
+  }
+}
+
 template <class W>
 void require_arrivals_on_time(const sssp::paper::owner::OwnerDistancesResult<W>& res) {
   for (const auto& a : res.arrivals) {
-    INFO("arrival at " << a.head << " value " << a.value << " marker " << a.marker);
+    INFO("arrival at " << a.head << " value " << describe_key(a.value) << " marker " << a.marker);
     CHECK(a.on_time);
   }
 }
