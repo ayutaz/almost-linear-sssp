@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "source_sha": "2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c",
+  "files": {
+    "build/release/sssp_bench_runner": "7cf134babf6eebe909cdd15824d5f7b97c3396c7b8a52828b80a6e095a31b304",
+    "build/release/CMakeCache.txt": "a66ce91bc881eec1dfc0f731606e7a3f80b582a12d994caffae57ee96adc788d",
+    "build/release/compile_commands.json": "ad405740c023ecf835490d52db2da3499fa229d972bbfd3cf6d5c98b1c7cc474",
+    "build/release-diag/sssp_bench_runner": "65112ae21ab0c05a2ca07793f9facf417e67fae9d3ba26975c820a430c175605",
+    "build/release-diag/CMakeCache.txt": "3a4cdfd4d2fe57f83139c3a3e1d4c422c62962d83a232cc8630637ddb812162f",
+    "build/release-diag/compile_commands.json": "2feb40c141c0949c4b55cffe47ffa48466aea96e74e7d63edd775cab4e3d7655"
+  },
+  "builds": {
+    "release": {
+      "compiler": "Ubuntu clang version 22.1.2 (1ubuntu1)",
+      "build_type": "Release",
+      "build_flags": "-DSSSP_DIAGNOSTICS=0 -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wno-sign-conversion -Werror -fno-fast-math",
+      "diagnostics_enabled": false
+    },
+    "release-diag": {
+      "compiler": "Ubuntu clang version 22.1.2 (1ubuntu1)",
+      "build_type": "Release",
+      "build_flags": "-DSSSP_DIAGNOSTICS=1 -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wno-sign-conversion -Werror -fno-fast-math",
+      "diagnostics_enabled": true
+    }
+  }
+}

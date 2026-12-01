@@ -63,6 +63,23 @@ or establish a solver-only memory requirement. The VM reports AMD EPYC 7763, fou
 two physical cores, Ubuntu 26.04.1 LTS / Linux 7.0.0-1020-azure. Power/thermal fields are
 unknown. Archive source/clean flags and all six build-file hashes were checked.
 
+### Retained process inventory checkpoint
+
+The [cohort manifest](../../results/summary/standard/cohort.json) retains 13 of 32 curve
+artifacts from the same source/run/attempt: 1404 planned, attempted and finished processes,
+1275 complete and 129 failed (110 exit-5 allocation failures under the virtual-address
+cap, 19 exit-124 timeouts), with zero partial/interrupted/missing. The collected subset's
+26 explicit size exclusions are separate; the full plan still has 64 exclusions.
+The manifest names all 19 uncollected curves and remains `in_progress`.
+
+Each linked inventory is an unchanged artifact member with its SHA256 and archive ID/hash.
+All 13 archive SHA256 values match GitHub's declared digests; LF checkout rules preserve
+the inventory member hashes across platforms.
+The [binary manifest](../../results/summary/standard/binary-manifest.json) retains the six
+checked file hashes; all six were independently rechecked in the saved archive without
+executing the binaries locally. These are process/accounting records, not fitted timings.
+The [scaling methods](scaling.md) describe the pending Actions analysis.
+
 ## Archived draft and intermediate checkpoints
 
 The material below preserves the original 6a54f66 snapshot and subsequent checkpoint

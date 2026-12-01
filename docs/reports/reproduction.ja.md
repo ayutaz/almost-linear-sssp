@@ -55,6 +55,22 @@ VMはAMD EPYC 7763、logical 4 / physical 2 cores、Ubuntu 26.04.1 LTS /
 Linux 7.0.0-1020-azureを報告した。電源・温度制限の情報は不明。archiveのsource/cleanと
 ビルドファイル6件のhashを照合した。
 
+### 保存したプロセス台帳のチェックポイント
+
+[対象条件の manifest](../../results/summary/standard/cohort.json) は同じ source/run/attempt の
+32 曲線中 13 件を保持する。計画・試行・終了は 1404 プロセス、全ラウンド完了 1275 件、
+失敗 129 件（仮想アドレス上限下の割り当て失敗 exit 5 が 110 件、timeout exit 124 が 19 件）で、
+部分出力・中断・欠落はゼロ。収集分の明示的なサイズ除外 26 件は別で、全計画の除外は 64 件である。
+manifest は未収集の 19 曲線すべてを列挙し、`in_progress` のままとする。
+
+各 inventory は artifact 内の元のバイトを保ち、SHA256 と archive ID/hash を併記する。
+archive 13 件の SHA256 は GitHub 公表 digest と一致し、LF の checkout 規則でプラットフォームをまたいでも
+inventory のメンバーハッシュを維持する。
+[binary manifest](../../results/summary/standard/binary-manifest.json) は検証対象のファイル 6 件の hash を保存し、
+保存した archive 内で 6 件とも独立に再照合した。ローカルでバイナリは実行していない。
+これはプロセス・実行件数の記録で、当てはめ済みの時間ではない。
+Actions で行う未完了の解析手順は[スケーリングの方法](scaling.ja.md)を参照。
+
 ## 保存した下書きと中間チェックポイント
 
 以下は元の6a54f66スナップショットと、その後のチェックポイントメモを保存したものである。

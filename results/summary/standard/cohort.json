@@ -1,0 +1,441 @@
+{
+  "version": 1,
+  "source_sha": "2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c",
+  "workflow_run": 46740690109,
+  "run_attempt": 1,
+  "collection_state": "in_progress",
+  "collected_at_utc": "2026-12-01T22:55:14.832514+00:00",
+  "expected_curves": [
+    "adversarial_long_path--builtin--dfixed",
+    "ba--constant--d16",
+    "ba--constant--d4",
+    "ba--uniform_int--d16",
+    "ba--uniform_int--d4",
+    "ba--wide_range--d16",
+    "ba--wide_range--d4",
+    "chung_lu--constant--d16",
+    "chung_lu--constant--d4",
+    "chung_lu--uniform_int--d16",
+    "chung_lu--uniform_int--d4",
+    "chung_lu--wide_range--d16",
+    "chung_lu--wide_range--d4",
+    "er--constant--d16",
+    "er--constant--d4",
+    "er--uniform_int--d16",
+    "er--uniform_int--d4",
+    "er--wide_range--d16",
+    "er--wide_range--d4",
+    "grid--constant--dfixed",
+    "grid--uniform_int--dfixed",
+    "grid--wide_range--dfixed",
+    "regular--constant--d16",
+    "regular--constant--d4",
+    "regular--uniform_int--d16",
+    "regular--uniform_int--d4",
+    "regular--wide_range--d16",
+    "regular--wide_range--d4",
+    "road--builtin--dfixed",
+    "tree--constant--dfixed",
+    "tree--uniform_int--dfixed",
+    "tree--wide_range--dfixed"
+  ],
+  "collected_curves": 13,
+  "uncollected_curves": [
+    "er--constant--d16",
+    "er--constant--d4",
+    "er--uniform_int--d16",
+    "er--uniform_int--d4",
+    "er--wide_range--d16",
+    "er--wide_range--d4",
+    "grid--constant--dfixed",
+    "grid--uniform_int--dfixed",
+    "grid--wide_range--dfixed",
+    "regular--constant--d16",
+    "regular--constant--d4",
+    "regular--uniform_int--d16",
+    "regular--uniform_int--d4",
+    "regular--wide_range--d16",
+    "regular--wide_range--d4",
+    "road--builtin--dfixed",
+    "tree--constant--dfixed",
+    "tree--uniform_int--dfixed",
+    "tree--wide_range--dfixed"
+  ],
+  "full_plan_processes": 3456,
+  "full_plan_explicit_exclusions": 64,
+  "counts_collected": {
+    "planned": 1404,
+    "attempted": 1404,
+    "finished": 1404,
+    "complete": 1275,
+    "failed": 129,
+    "partial": 0,
+    "interrupted": 0,
+    "missing": 0
+  },
+  "failed_exit_codes_collected": {
+    "5": 110,
+    "124": 19
+  },
+  "checked_binaries": {
+    "artifact_id": 15540600576,
+    "archive_sha256": "4021b80cda6f25a2c730b9e0674239aa1663f80a85f9f05a1158f237b12ce488",
+    "github_digest": "sha256:4021b80cda6f25a2c730b9e0674239aa1663f80a85f9f05a1158f237b12ce488",
+    "archive_digest_verified": true,
+    "tar_member_sha256": "a1118b9490fb151bdd6b63e73b87f541ac055b36561a04badaba4b1ba3ab61f0",
+    "manifest_path": "results/summary/standard/binary-manifest.json",
+    "manifest_sha256": "50fdb6e927c8a727002b138257baceb39122965f7f09c72f5bdde5477cebe019",
+    "all_six_inner_hashes_verified": true
+  },
+  "scope": "Process accounting and immutable artifact provenance; no timing fits. Resource failures remain failures; all_attempted is separate from all_complete.",
+  "curves": [
+    {
+      "curve": "adversarial_long_path--builtin--dfixed",
+      "artifact_id": 15542986787,
+      "archive_sha256": "dcaf60bb4eecc9e09c483cf167dcba8f657389a35b702e8c3d2aea7c79818081",
+      "counts": {
+        "planned": 108,
+        "attempted": 108,
+        "finished": 108,
+        "complete": 100,
+        "failed": 8,
+        "partial": 0,
+        "interrupted": 0,
+        "missing": 0
+      },
+      "all_attempted": true,
+      "all_complete": false,
+      "excluded_timing_records": 0,
+      "failed_exit_codes": {
+        "5": 8
+      },
+      "github_digest": "sha256:dcaf60bb4eecc9e09c483cf167dcba8f657389a35b702e8c3d2aea7c79818081",
+      "archive_digest_verified": true,
+      "inventory_path": "results/summary/standard/inventory/adversarial_long_path--builtin--dfixed.json",
+      "inventory_member": "inventory/standard-46740690109-1-adversarial_long_path--builtin--dfixed.json",
+      "inventory_sha256": "7b540f7928dac84d6d1a65a665f4788956a8a1a1b464abf7c94d584954ca4d69"
+    },
+    {
+      "curve": "ba--constant--d16",
+      "artifact_id": 15542291977,
+      "archive_sha256": "baea3c69b37c96fda5a3f2a04c158f603923698851f59fe23e64b8bef9c34552",
+      "counts": {
+        "planned": 108,
+        "attempted": 108,
+        "finished": 108,
+        "complete": 98,
+        "failed": 10,
+        "partial": 0,
+        "interrupted": 0,
+        "missing": 0
+      },
+      "all_attempted": true,
+      "all_complete": false,
+      "excluded_timing_records": 0,
+      "failed_exit_codes": {
+        "5": 10
+      },
+      "github_digest": "sha256:baea3c69b37c96fda5a3f2a04c158f603923698851f59fe23e64b8bef9c34552",
+      "archive_digest_verified": true,
+      "inventory_path": "results/summary/standard/inventory/ba--constant--d16.json",
+      "inventory_member": "inventory/standard-46740690109-1-ba--constant--d16.json",
+      "inventory_sha256": "32875512f8246a3ed0cc610a3717d863f2474950a177ae1b76b2c20ab7f8bf2c"
+    },
+    {
+      "curve": "ba--constant--d4",
+      "artifact_id": 15544745033,
+      "archive_sha256": "acf53197d04c7bca134fafb25747b2964ebbb110d6cc15e7056e1a0131f6fe1e",
+      "counts": {
+        "planned": 108,
+        "attempted": 108,
+        "finished": 108,
+        "complete": 98,
+        "failed": 10,
+        "partial": 0,
+        "interrupted": 0,
+        "missing": 0
+      },
+      "all_attempted": true,
+      "all_complete": false,
+      "excluded_timing_records": 0,
+      "failed_exit_codes": {
+        "124": 2,
+        "5": 8
+      },
+      "github_digest": "sha256:acf53197d04c7bca134fafb25747b2964ebbb110d6cc15e7056e1a0131f6fe1e",
+      "archive_digest_verified": true,
+      "inventory_path": "results/summary/standard/inventory/ba--constant--d4.json",
+      "inventory_member": "inventory/standard-46740690109-1-ba--constant--d4.json",
+      "inventory_sha256": "d27df69f4b5eaffe4a07ac857b84dc87f85cb872cfbc04f716960f7f52a2b970"
+    },
+    {
+      "curve": "ba--uniform_int--d16",
+      "artifact_id": 15545402200,
+      "archive_sha256": "3899abaf11817ae62c9406f2c31a2c7fc75bf80d7dc14e9fa2b27f9145df7bb2",
+      "counts": {
+        "planned": 108,
+        "attempted": 108,
+        "finished": 108,
+        "complete": 97,
+        "failed": 11,
+        "partial": 0,
+        "interrupted": 0,
+        "missing": 0
+      },
+      "all_attempted": true,
+      "all_complete": false,
+      "excluded_timing_records": 0,
+      "failed_exit_codes": {
+        "5": 10,
+        "124": 1
+      },
+      "github_digest": "sha256:3899abaf11817ae62c9406f2c31a2c7fc75bf80d7dc14e9fa2b27f9145df7bb2",
+      "archive_digest_verified": true,
+      "inventory_path": "results/summary/standard/inventory/ba--uniform_int--d16.json",
+      "inventory_member": "inventory/standard-46740690109-1-ba--uniform_int--d16.json",
+      "inventory_sha256": "4c702bffb2e3b58087c2bf98c3b5a6d9364036175a44d05f6f18f55a4225c1c1"
+    },
+    {
+      "curve": "ba--uniform_int--d4",
+      "artifact_id": 15544877201,
+      "archive_sha256": "56a8e31fa89937345bc84ef84b9a798ebbdac8938b22079b9bb028c57ddab0e7",
+      "counts": {
+        "planned": 108,
+        "attempted": 108,
+        "finished": 108,
+        "complete": 98,
+        "failed": 10,
+        "partial": 0,
+        "interrupted": 0,
+        "missing": 0
+      },
+      "all_attempted": true,
+      "all_complete": false,
+      "excluded_timing_records": 0,
+      "failed_exit_codes": {
+        "124": 2,
+        "5": 8
+      },
+      "github_digest": "sha256:56a8e31fa89937345bc84ef84b9a798ebbdac8938b22079b9bb028c57ddab0e7",
+      "archive_digest_verified": true,
+      "inventory_path": "results/summary/standard/inventory/ba--uniform_int--d4.json",
+      "inventory_member": "inventory/standard-46740690109-1-ba--uniform_int--d4.json",
+      "inventory_sha256": "2c4db15dca022b450048e364c0d366233c2c269754af1c54cb6f819ae8593649"
+    },
+    {
+      "curve": "ba--wide_range--d16",
+      "artifact_id": 15543529444,
+      "archive_sha256": "39cf7abdf3d6b1655b415745aff4670aacc61d0d020ceb825c2f33fc51639d37",
+      "counts": {
+        "planned": 108,
+        "attempted": 108,
+        "finished": 108,
+        "complete": 98,
+        "failed": 10,
+        "partial": 0,
+        "interrupted": 0,
+        "missing": 0
+      },
+      "all_attempted": true,
+      "all_complete": false,
+      "excluded_timing_records": 0,
+      "failed_exit_codes": {
+        "124": 2,
+        "5": 8
+      },
+      "github_digest": "sha256:39cf7abdf3d6b1655b415745aff4670aacc61d0d020ceb825c2f33fc51639d37",
+      "archive_digest_verified": true,
+      "inventory_path": "results/summary/standard/inventory/ba--wide_range--d16.json",
+      "inventory_member": "inventory/standard-46740690109-1-ba--wide_range--d16.json",
+      "inventory_sha256": "b677ec12502ab43abf3d40e8ac35eef0f366620f77006023fd186f36545366a5"
+    },
+    {
+      "curve": "ba--wide_range--d4",
+      "artifact_id": 15543343461,
+      "archive_sha256": "9ba3267c1deb1f4bd512d768c01cc5b97aaf7832deba899aa5fdceb2aa20f3e6",
+      "counts": {
+        "planned": 108,
+        "attempted": 108,
+        "finished": 108,
+        "complete": 98,
+        "failed": 10,
+        "partial": 0,
+        "interrupted": 0,
+        "missing": 0
+      },
+      "all_attempted": true,
+      "all_complete": false,
+      "excluded_timing_records": 0,
+      "failed_exit_codes": {
+        "5": 8,
+        "124": 2
+      },
+      "github_digest": "sha256:9ba3267c1deb1f4bd512d768c01cc5b97aaf7832deba899aa5fdceb2aa20f3e6",
+      "archive_digest_verified": true,
+      "inventory_path": "results/summary/standard/inventory/ba--wide_range--d4.json",
+      "inventory_member": "inventory/standard-46740690109-1-ba--wide_range--d4.json",
+      "inventory_sha256": "fb71d69508318582b9f60a4112ab788a3e1f73f8a2af08be65de6fdc35fbe689"
+    },
+    {
+      "curve": "chung_lu--constant--d16",
+      "artifact_id": 15547935678,
+      "archive_sha256": "23a6d3832585a2450fd9131613809668c85d3d209d3abc67eff2e1b5436bd930",
+      "counts": {
+        "planned": 108,
+        "attempted": 108,
+        "finished": 108,
+        "complete": 98,
+        "failed": 10,
+        "partial": 0,
+        "interrupted": 0,
+        "missing": 0
+      },
+      "all_attempted": true,
+      "all_complete": false,
+      "excluded_timing_records": 0,
+      "failed_exit_codes": {
+        "5": 10
+      },
+      "github_digest": "sha256:23a6d3832585a2450fd9131613809668c85d3d209d3abc67eff2e1b5436bd930",
+      "archive_digest_verified": true,
+      "inventory_path": "results/summary/standard/inventory/chung_lu--constant--d16.json",
+      "inventory_member": "inventory/standard-46740690109-1-chung_lu--constant--d16.json",
+      "inventory_sha256": "d49fe83f7c1239bee468b81375865be5c996c19741763637dddbf38cb5bfd4f1"
+    },
+    {
+      "curve": "chung_lu--constant--d4",
+      "artifact_id": 15546205961,
+      "archive_sha256": "23e742a790de568b67a683d657a9efa18427f75e7e3f6ede4ce8bd22b5e39330",
+      "counts": {
+        "planned": 108,
+        "attempted": 108,
+        "finished": 108,
+        "complete": 98,
+        "failed": 10,
+        "partial": 0,
+        "interrupted": 0,
+        "missing": 0
+      },
+      "all_attempted": true,
+      "all_complete": false,
+      "excluded_timing_records": 0,
+      "failed_exit_codes": {
+        "5": 8,
+        "124": 2
+      },
+      "github_digest": "sha256:23e742a790de568b67a683d657a9efa18427f75e7e3f6ede4ce8bd22b5e39330",
+      "archive_digest_verified": true,
+      "inventory_path": "results/summary/standard/inventory/chung_lu--constant--d4.json",
+      "inventory_member": "inventory/standard-46740690109-1-chung_lu--constant--d4.json",
+      "inventory_sha256": "d4642520a80ab651048a6724be100ef32bcee0c63852ffd9df6f2ca09d3b5aa8"
+    },
+    {
+      "curve": "chung_lu--uniform_int--d16",
+      "artifact_id": 15548185896,
+      "archive_sha256": "ed5ecc6558bcbcb959770b2fbeb97a67cbda9e03798a4bcdadb09ad0cea9daec",
+      "counts": {
+        "planned": 108,
+        "attempted": 108,
+        "finished": 108,
+        "complete": 98,
+        "failed": 10,
+        "partial": 0,
+        "interrupted": 0,
+        "missing": 0
+      },
+      "all_attempted": true,
+      "all_complete": false,
+      "excluded_timing_records": 0,
+      "failed_exit_codes": {
+        "5": 8,
+        "124": 2
+      },
+      "github_digest": "sha256:ed5ecc6558bcbcb959770b2fbeb97a67cbda9e03798a4bcdadb09ad0cea9daec",
+      "archive_digest_verified": true,
+      "inventory_path": "results/summary/standard/inventory/chung_lu--uniform_int--d16.json",
+      "inventory_member": "inventory/standard-46740690109-1-chung_lu--uniform_int--d16.json",
+      "inventory_sha256": "f059e4e09e87a238e5f0f6a4f7d826659f157a6dd19e95091abb2998b81550eb"
+    },
+    {
+      "curve": "chung_lu--uniform_int--d4",
+      "artifact_id": 15548470889,
+      "archive_sha256": "f19d4191960978d8918a0cfec00dc228fbf50dcaf3f4320517f5c681b025b04f",
+      "counts": {
+        "planned": 108,
+        "attempted": 108,
+        "finished": 108,
+        "complete": 98,
+        "failed": 10,
+        "partial": 0,
+        "interrupted": 0,
+        "missing": 0
+      },
+      "all_attempted": true,
+      "all_complete": false,
+      "excluded_timing_records": 0,
+      "failed_exit_codes": {
+        "5": 8,
+        "124": 2
+      },
+      "github_digest": "sha256:f19d4191960978d8918a0cfec00dc228fbf50dcaf3f4320517f5c681b025b04f",
+      "archive_digest_verified": true,
+      "inventory_path": "results/summary/standard/inventory/chung_lu--uniform_int--d4.json",
+      "inventory_member": "inventory/standard-46740690109-1-chung_lu--uniform_int--d4.json",
+      "inventory_sha256": "1fef379d29968bc24213b04e47bf579c37c93e78430792b8f9c4840a203938f7"
+    },
+    {
+      "curve": "chung_lu--wide_range--d16",
+      "artifact_id": 15547942944,
+      "archive_sha256": "e66560fe99bdc11553247f531202d142a9013ccc80118daf5849affcd7f4d7ef",
+      "counts": {
+        "planned": 108,
+        "attempted": 108,
+        "finished": 108,
+        "complete": 97,
+        "failed": 11,
+        "partial": 0,
+        "interrupted": 0,
+        "missing": 0
+      },
+      "all_attempted": true,
+      "all_complete": false,
+      "excluded_timing_records": 0,
+      "failed_exit_codes": {
+        "5": 8,
+        "124": 3
+      },
+      "github_digest": "sha256:e66560fe99bdc11553247f531202d142a9013ccc80118daf5849affcd7f4d7ef",
+      "archive_digest_verified": true,
+      "inventory_path": "results/summary/standard/inventory/chung_lu--wide_range--d16.json",
+      "inventory_member": "inventory/standard-46740690109-1-chung_lu--wide_range--d16.json",
+      "inventory_sha256": "b90655ffcb0e6cb572e21a1aa6ee6f1d8805f6e8bdcfb2e6a63a04acf7b05667"
+    },
+    {
+      "curve": "chung_lu--wide_range--d4",
+      "artifact_id": 15548019029,
+      "archive_sha256": "9db921239e7d6e26fda3da78159e400a3eb86a77e99c10a802673f704ceb9125",
+      "counts": {
+        "planned": 108,
+        "attempted": 108,
+        "finished": 108,
+        "complete": 99,
+        "failed": 9,
+        "partial": 0,
+        "interrupted": 0,
+        "missing": 0
+      },
+      "all_attempted": true,
+      "all_complete": false,
+      "excluded_timing_records": 0,
+      "failed_exit_codes": {
+        "5": 8,
+        "124": 1
+      },
+      "github_digest": "sha256:9db921239e7d6e26fda3da78159e400a3eb86a77e99c10a802673f704ceb9125",
+      "archive_digest_verified": true,
+      "inventory_path": "results/summary/standard/inventory/chung_lu--wide_range--d4.json",
+      "inventory_member": "inventory/standard-46740690109-1-chung_lu--wide_range--d4.json",
+      "inventory_sha256": "5f924757a5b02679cfe26a6aaa7ccfed49e847470e98543c2bc2d814ed7a64df"
+    }
+  ]
+}

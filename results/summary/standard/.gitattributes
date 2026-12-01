@@ -1,0 +1,2 @@
+# Preserve the LF bytes used by the artifact member SHA256 values on every platform.
+*.json text eol=lf

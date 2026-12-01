@@ -28,11 +28,15 @@ is DONE and integrated locally. All C++ algorithm/build inputs remain identical 
 2c44d5d. Standard measurement 46740690109 was started on that exact gated 2cf8ceb; it
 verifies its own archived Release and diagnostics binaries before any timing.
 
-The first ten curve artifacts have been retained and audited: 1080 planned, attempted and
-finished processes, 981 complete and 99 failed (86 exit-5 allocation failures under the
-6000MiB virtual-address cap, 13 exit-124 timeouts). There are no missing, partial or
+The first thirteen curve artifacts have been retained and audited: 1404 planned, attempted and
+finished processes, 1275 complete and 129 failed (110 exit-5 allocation failures under the
+6000MiB virtual-address cap, 19 exit-124 timeouts). There are no missing, partial or
 interrupted processes in this collected subset. These are process counts, not counts of
-individual trial records; the remaining 22 curves and Actions aggregation remain pending.
+individual trial records; the remaining 19 curves and Actions aggregation remain pending.
+`results/summary/standard/cohort.json` names every collected artifact/hash and missing
+curve; the thirteen inventories are unchanged source-artifact bytes. The checked binary
+manifest is retained too, with all six inner hashes independently reverified locally
+without running the binaries. Partial-cohort provenance is explicitly `in_progress`.
 All three README versions now describe the integrated repairs, accepted coverage and
 measurement protocol. Their final results section remains pending the whole-suite report.
 The three-language scaling report defines the observed-size/fit gates, bootstrap scope,
