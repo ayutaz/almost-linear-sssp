@@ -209,6 +209,81 @@ def test_gaps_are_not_interpolated():
     assert math.isnan(ys[1])
 
 
+def _fallback_record(records, *, vertices=None, edges=None, **overrides):
+    counters = {}
+    if vertices is not None:
+        counters["contract_retained_vertices"] = vertices
+    if edges is not None:
+        counters["contract_retained_edges"] = edges
+    return synthetic_diag_record(
+        algorithm="paper-faithful",
+        mode="paper-faithful",
+        n=64,
+        m=63,
+        reachable=64,
+        counters=counters,
+        fallback={
+            "count": len(records),
+            "records": records,
+            "vertices": sum(record["vertices"] for record in records),
+            "edges": sum(record["edges"] for record in records),
+        },
+        **overrides,
+    )
+
+
+def test_fallback_shares_distinguish_original_and_zero_contracted_graph():
+    rec = _fallback_record(
+        [{"reason": "outer base case", "vertices": 1, "edges": 0}], vertices=1, edges=0
+    )
+    table = analyze_results.fallback_table(analyze_results.to_frame([rec]))
+    row = table.iloc[0]
+    assert row["original_vertices_mean"] == 64
+    assert row["contracted_vertices_mean"] == 1
+    assert row["original_edges_mean"] == 63
+    assert row["contracted_edges_mean"] == 0
+    assert row["fallback_vertex_share"] == pytest.approx(1 / 64)
+    assert row["fallback_vertex_share_contracted"] == 1
+    assert row["fallback_edge_share"] == 0
+    assert pd.isna(row["fallback_edge_share_contracted"])
+    assert row["contracted_vertex_samples"] == 1
+    assert row["contracted_edge_samples"] == 0
+
+
+def test_fallback_reasons_are_never_summed_into_one_share():
+    rec = _fallback_record(
+        [
+            {"reason": "outer base case", "vertices": 4, "edges": 3},
+            {"reason": "local base case", "vertices": 2, "edges": 1},
+        ],
+        vertices=4,
+        edges=3,
+    )
+    table = analyze_results.fallback_table(analyze_results.to_frame([rec])).set_index("reason")
+    assert set(table.index) == {"outer base case", "local base case"}
+    assert table.loc["outer base case", "fallback_vertex_share_contracted"] == 1
+    assert table.loc["local base case", "fallback_vertex_share_contracted"] == 0.5
+    assert table.loc["local base case", "fallback_edge_share_contracted"] == pytest.approx(1 / 3)
+
+
+def test_contracted_fallback_share_averages_record_ratios_and_exposes_missing_data():
+    region = [{"reason": "outer base case", "vertices": 1, "edges": 1}]
+    records = [
+        _fallback_record(region, vertices=1, edges=1, trial=0),
+        _fallback_record(region, vertices=3, edges=3, trial=1),
+        _fallback_record(region, trial=2),
+    ]
+    row = analyze_results.fallback_table(analyze_results.to_frame(records)).iloc[0]
+    assert row["samples"] == 3
+    assert row["contracted_vertex_samples"] == 2
+    assert row["contracted_edge_samples"] == 2
+    assert row["fallback_vertex_share_contracted"] == pytest.approx(2 / 3)
+    assert row["fallback_edge_share_contracted"] == pytest.approx(2 / 3)
+    unknown = analyze_results.fallback_table(analyze_results.to_frame(records[-1:])).iloc[0]
+    assert pd.isna(unknown["contracted_vertices_mean"])
+    assert pd.isna(unknown["fallback_vertex_share_contracted"])
+
+
 def test_invalid_records_fail_unless_skipped(dirs, capsys):
     raw = dirs[0]
     write_jsonl(raw / "bad.jsonl", [synthetic_record(), synthetic_record(mode="fast")])

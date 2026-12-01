@@ -103,6 +103,10 @@ def to_frame(records: Iterable[dict[str, Any]]) -> pd.DataFrame:
         row["fallback_vertices"] = fb["vertices"] if fb else None
         row["fallback_edges"] = fb["edges"] if fb else None
         row["fallback_reasons"] = [x["reason"] for x in fb["records"]] if fb else None
+        row["fallback_records"] = fb["records"] if fb else None
+        counters = r["counters"] or {}
+        row["contracted_vertices"] = counters.get("contract_retained_vertices")
+        row["contracted_edges"] = counters.get("contract_retained_edges")
         rows.append(row)
     df = pd.DataFrame(rows)
     df["avg_degree"] = df["avg_degree"].astype(float)
@@ -223,28 +227,60 @@ def status_table(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def fallback_table(df: pd.DataFrame) -> pd.DataFrame:
+    """One row per reason, with original and contracted denominators kept separate.
+
+    Legacy share columns use the original input size. Contracted shares average the ratios
+    of records with a known positive denominator; their sample counts expose missing data.
+    fallback_rate is the overall occurrence rate, reason_rate the rate for this row's reason.
+    """
     sel = df[(df["status"] == "ok") & (~df["warmup"]) & df["diagnostics_enabled"]]
     sel = sel[sel["fallback_count"].notna()]
     rows = []
     for key, g in _groups(sel, GROUP):
-        reasons: dict[str, int] = {}
-        for lst in g["fallback_reasons"]:
-            for r in lst:
-                reasons[r] = reasons.get(r, 0) + 1
+        reasons = sorted({r["reason"] for records in g["fallback_records"] for r in records})
+        n = g["n"].astype(float)
         m = g["m"].astype(float)
-        rows.append(
-            {
-                **dict(zip(GROUP, key, strict=True)),
-                "samples": len(g),
-                "fallback_rate": float((g["fallback_count"] > 0).mean()),
-                "fallback_count_mean": float(g["fallback_count"].mean()),
-                "fallback_vertex_share": float((g["fallback_vertices"] / g["n"]).mean()),
-                "fallback_edge_share": float((g["fallback_edges"] / m.where(m > 0)).mean())
-                if (m > 0).any()
-                else None,
-                "reasons": "; ".join(f"{r} x{c}" for r, c in sorted(reasons.items())),
-            }
-        )
+        cn = g["contracted_vertices"].astype(float)
+        cm = g["contracted_edges"].astype(float)
+        for reason in reasons or [None]:
+            matching = [
+                [record for record in records if record["reason"] == reason]
+                for records in g["fallback_records"]
+            ]
+            counts = pd.Series([len(records) for records in matching], index=g.index)
+            vertices = pd.Series(
+                [sum(r["vertices"] for r in records) for records in matching], index=g.index
+            )
+            edges = pd.Series(
+                [sum(r["edges"] for r in records) for records in matching], index=g.index
+            )
+            rows.append(
+                {
+                    **dict(zip(GROUP, key, strict=True)),
+                    "reason": reason,
+                    "samples": len(g),
+                    "fallback_rate": float((g["fallback_count"] > 0).mean()),
+                    "reason_rate": float((counts > 0).mean()),
+                    "fallback_count_mean": float(counts.mean()),
+                    "original_vertices_mean": float(n.mean()),
+                    "original_edges_mean": float(m.mean()),
+                    "contracted_vertices_mean": float(cn.mean()) if cn.notna().any() else None,
+                    "contracted_edges_mean": float(cm.mean()) if cm.notna().any() else None,
+                    "fallback_vertex_share": float((vertices / n).mean()),
+                    "fallback_edge_share": float((edges / m.where(m > 0)).mean())
+                    if (m > 0).any()
+                    else None,
+                    "fallback_vertex_share_contracted": float((vertices / cn.where(cn > 0)).mean())
+                    if (cn > 0).any()
+                    else None,
+                    "fallback_edge_share_contracted": float((edges / cm.where(cm > 0)).mean())
+                    if (cm > 0).any()
+                    else None,
+                    "contracted_vertex_samples": int((cn > 0).sum()),
+                    "contracted_edge_samples": int((cm > 0).sum()),
+                    "reasons": f"{reason} x{counts.sum()}" if reason is not None else "",
+                }
+            )
     return pd.DataFrame(rows)
 
 

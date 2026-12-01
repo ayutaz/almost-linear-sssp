@@ -73,9 +73,12 @@ Dijkstra 系ベースラインを比較するときの計測手順を定める�
   二分ヒープ Dijkstra で直接解き、`FallbackRecord` を 1 件記録する(N = 1 は別の理由で 1 件)。
   それより大きい N では階層を作り、fallback は 0 件(レコードの `fallback.count = 0`)。
 - `paper_sssp` と同じく 1 回の呼び出しを `sssp` として測り、`preprocess` と `tree` は null(§4)。
-- fallback の割合は理由ごとに、`fallback.records[i].vertices / n`(N は縮約後なので ≤ n)と
-  `fallback.records[i].edges / m` として読む。理由をまたいで足さない(Q-69)。このアルゴリズムは高々 1 件なので、
-  `fallback.vertices` / `fallback.edges` はその 1 件と一致する。時間を報告するときは、この割合を必ず並べる。
+- fallback は理由ごとに、元のサイズ `(n, m)` と縮約後の始点連結成分のサイズ `(N, m')` を並べて報告する(Q-82)。
+  `fallback_vertex_share` と `fallback_edge_share` は元の `(n, m)` を分母とし、`_contracted` 列は
+  `contract_retained_vertices/edges` の `(N, m')` を分母とする。カウンタ欠測や分母 0 の割合は不明とし、
+  使用できた標本数を記録する。割合は各レコードの比率の平均とし、異なる理由を足さない(Q-69)。
+  ゼロ辺の縮約後にすべて fallback なら、元の頂点割合が `1/n` でも縮約後の頂点割合は 1 となる。
+  時間の横には両方の分母と割合を示し、定義できない辺割合を 0 としない。
 - 性能は **not measured**(このタスクでは計測していない)。この表に載る数字はない。
 
 ### 1.3 重み型(`weight_type`)
@@ -394,7 +397,10 @@ results/raw/<run_id>.jsonl          (gitignore 済み、1 行 1 レコード)
   - `speedup.csv`: Speedup と 95% CI(`sssp` と `end_to_end`)
   - `memory.csv`: Peak RSS の median / max、グラフ構築直後の RSS の median
   - `status.csv`: ジョブ単位の ok / timeout / memory_limit / error と失敗率
-  - `fallback.csv`: `release-diag` の fallback 発生率、回数、頂点・辺の割合、理由
+  - `fallback.csv`: `release-diag` の理由ごとの行に、全体の発生率 `fallback_rate`、理由ごとの発生率
+    `reason_rate`、元と縮約後のサイズ・割合、使用できた標本数を記録する。
+    `scaling_fit.csv` の `fallback_original_and_contracted_by_reason` にもサイズごとの同じ内訳を保存する。
+    異なる理由を合算することになる既存の元入力割合 min/max は不明とする。
   - `ops.csv`: 操作カウンタと `counters` の median
 - `docs/reports/figures/` の図: `runtime_vs_n__<type>`、`runtime_vs_m__<type>`、`speedup_vs_n__<type>`、
   `memory_vs_n__<type>`、`fallback_rate__<type>`、`breakdown__<type>`(前処理/本体/木の内訳)、

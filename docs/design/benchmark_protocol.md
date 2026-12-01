@@ -73,9 +73,14 @@ About `practical-local` (task P5-PRACTICAL-LOCAL-BENCH):
   it solves directly with binary-heap Dijkstra and records one `FallbackRecord` (N = 1 gives one record for a different reason).
   For larger N it builds the hierarchy, and there are 0 fallbacks (the record's `fallback.count = 0`).
 - As with `paper_sssp`, one call is measured as `sssp`, and `preprocess` and `tree` are null (§4).
-- The fallback share is read per reason as `fallback.records[i].vertices / n` (N is after contraction, so ≤ n) and
-  `fallback.records[i].edges / m`. Do not add across reasons (Q-69). This algorithm has at most one record, so
-  `fallback.vertices` / `fallback.edges` equal that one record. When reporting times, always put this share next to them.
+- Report fallback per reason with original sizes `(n, m)` and contracted source-component sizes
+  `(N, m')` side by side (Q-82). The original-input share columns `fallback_vertex_share` and
+  `fallback_edge_share` divide by `(n, m)`; the `_contracted` columns divide by `(N, m')` from
+  `contract_retained_vertices/edges`. Missing counters or a zero denominator give an unknown
+  share, with the usable sample count recorded. Shares are means of per-record ratios. Never
+  add different reasons (Q-69). A full fallback after zero-edge contraction has contracted
+  vertex share 1 even when its original-input share is only `1/n`. Put both denominators and
+  the shares next to timings; an undefined edge share is not zero.
 - Performance is **not measured** (it was not measured in this task). No number appears in this table.
 
 ### 1.3 Weight types (`weight_type`)
@@ -393,7 +398,10 @@ results/raw/<run_id>.jsonl          (already gitignored, one record per line)
   - `speedup.csv`: Speedup and 95% CI (`sssp` and `end_to_end`)
   - `memory.csv`: median / max of Peak RSS, and median of the RSS just after graph construction
   - `status.csv`: ok / timeout / memory_limit / error per job and the failure rate
-  - `fallback.csv`: fallback occurrence rate in `release-diag`, counts, vertex and edge shares, and reasons
+  - `fallback.csv`: one row per reason in `release-diag`, overall occurrence rate (`fallback_rate`),
+    per-reason occurrence rate (`reason_rate`), original/contracted sizes and shares, and usable sample counts.
+    `scaling_fit.csv` keeps the same per-size breakdown in `fallback_original_and_contracted_by_reason`;
+    legacy original-input min/max shares are unknown when different reasons would be combined.
   - `ops.csv`: median of the operation counters and `counters`
 - Figures in `docs/reports/figures/`: `runtime_vs_n__<type>`, `runtime_vs_m__<type>`, `speedup_vs_n__<type>`,
   `memory_vs_n__<type>`, `fallback_rate__<type>`, `breakdown__<type>` (breakdown into preprocessing/body/tree),
