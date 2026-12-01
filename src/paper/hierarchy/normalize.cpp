@@ -374,4 +374,8 @@ template NormalizedHierarchy<std::uint64_t> normalize<std::uint64_t>(
 template NormalizedHierarchy<double> normalize<double>(const OrderedHierarchy<double>&,
                                                        Diagnostics*);
 
+// D-36: Alg 7 integer calendar keys use the same hierarchy machinery at 128 bits.
+template NormalizedHierarchy<sssp::detail::UInt128> normalize<sssp::detail::UInt128>(
+    const OrderedHierarchy<sssp::detail::UInt128>&, Diagnostics*);
+
 }  // namespace sssp::paper

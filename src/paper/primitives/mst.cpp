@@ -350,4 +350,20 @@ template SpanningForestResult spanning_forest_three_pass<std::uint64_t>(
 template SpanningForestResult spanning_forest_three_pass<double>(const CsrGraph<double>&,
                                                                  Diagnostics*);
 
+// D-36: Alg 7 integer calendar keys use the same hierarchy machinery at 128 bits.
+template QuotientGraph<sssp::detail::UInt128> singleton_quotient<sssp::detail::UInt128>(
+    std::size_t, std::span<const Edge<sssp::detail::UInt128>>);
+template GrowthPassResult<sssp::detail::UInt128> growth_pass<sssp::detail::UInt128>(
+    const QuotientGraph<sssp::detail::UInt128>&, std::size_t);
+template std::vector<EdgeId> mst_kruskal_ref<sssp::detail::UInt128>(
+    std::size_t, std::span<const Edge<sssp::detail::UInt128>>);
+template SpanningForestResult mst_three_pass<sssp::detail::UInt128>(
+    std::size_t, std::span<const Edge<sssp::detail::UInt128>>, Diagnostics*);
+template SpanningForestResult mst_three_pass<sssp::detail::UInt128>(
+    const CsrGraph<sssp::detail::UInt128>&, Diagnostics*);
+template SpanningForestResult spanning_forest_three_pass<sssp::detail::UInt128>(
+    std::size_t, std::span<const Edge<sssp::detail::UInt128>>, Diagnostics*);
+template SpanningForestResult spanning_forest_three_pass<sssp::detail::UInt128>(
+    const CsrGraph<sssp::detail::UInt128>&, Diagnostics*);
+
 }  // namespace sssp::paper

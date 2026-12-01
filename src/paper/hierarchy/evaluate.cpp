@@ -1247,4 +1247,16 @@ EvalResult<W> PortionedEvaluator<W>::take_result() {
 template class PortionedEvaluator<std::uint64_t>;
 template class PortionedEvaluator<double>;
 
+// D-36: Alg 7 integer calendar keys use the same hierarchy machinery at 128 bits.
+template std::vector<sssp::detail::UInt128> least_value_per_vertex<sssp::detail::UInt128>(
+    std::span<const Vertex>, const EvalResult<sssp::detail::UInt128>&, std::size_t);
+template EvalResult<sssp::detail::UInt128> evaluate<sssp::detail::UInt128>(
+    const SeededOrderedHierarchy<sssp::detail::UInt128>&,
+    const EvalOptions<sssp::detail::UInt128>&);
+template EvalResult<sssp::detail::UInt128> evaluate_normalized<sssp::detail::UInt128>(
+    const NormalizedHierarchy<sssp::detail::UInt128>&,
+    std::span<const StateOffer<sssp::detail::UInt128>>, const EvalOptions<sssp::detail::UInt128>&,
+    Diagnostics*);
+template class PortionedEvaluator<sssp::detail::UInt128>;
+
 }  // namespace sssp::paper

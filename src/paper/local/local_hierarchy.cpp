@@ -82,4 +82,8 @@ template LocalHierarchyResult<std::uint64_t> local_hierarchy<std::uint64_t>(
 template LocalHierarchyResult<double> local_hierarchy<double>(const CsrGraph<double>&, Diagnostics*,
                                                               const LocalHierarchyParams&);
 
+// D-36: Alg 7 integer calendar keys use the same hierarchy machinery at 128 bits.
+template LocalHierarchyResult<sssp::detail::UInt128> local_hierarchy<sssp::detail::UInt128>(
+    const CsrGraph<sssp::detail::UInt128>&, Diagnostics*, const LocalHierarchyParams&);
+
 }  // namespace sssp::paper

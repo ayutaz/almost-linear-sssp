@@ -822,4 +822,16 @@ template ValidationReport validate_ordered_hierarchy<double>(const OrderedHierar
 template ValidationReport validate_seeded_ordered_hierarchy<double>(
     const SeededOrderedHierarchy<double>&, const CsrGraph<double>&);
 
+// D-36: Alg 7 integer calendar keys use the same hierarchy machinery at 128 bits.
+template OrderedHierarchy<sssp::detail::UInt128> make_leaf_forest<sssp::detail::UInt128>(
+    StateGraph<sssp::detail::UInt128>, std::vector<Vertex>);
+template NodeId add_internal_node<sssp::detail::UInt128>(
+    OrderedHierarchy<sssp::detail::UInt128>&, sssp::detail::UInt128, std::vector<NodeId>,
+    std::vector<PhysicalLink<sssp::detail::UInt128>>);
+template void collect_roots<sssp::detail::UInt128>(OrderedHierarchy<sssp::detail::UInt128>&);
+template ValidationReport validate_ordered_hierarchy<sssp::detail::UInt128>(
+    const OrderedHierarchy<sssp::detail::UInt128>&, const CsrGraph<sssp::detail::UInt128>&);
+template ValidationReport validate_seeded_ordered_hierarchy<sssp::detail::UInt128>(
+    const SeededOrderedHierarchy<sssp::detail::UInt128>&, const CsrGraph<sssp::detail::UInt128>&);
+
 }  // namespace sssp::paper

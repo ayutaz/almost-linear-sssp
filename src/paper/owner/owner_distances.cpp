@@ -20,6 +20,7 @@
 #include "paper/hierarchy/normalize.hpp"
 #include "paper/local/atom_replacement.hpp"
 #include "paper/local/saturating.hpp"
+#include "paper/owner/wide_aux.hpp"
 #include "paper/primitives/forest_queries.hpp"
 #include "paper/primitives/split_findmin.hpp"
 
@@ -534,100 +535,127 @@ class OwnerDistances {
 template <class W>
 Families<W> build_families(const AuxGraph<W>& aux, const Calendars<W>& cal, const Atoms<W>& atoms,
                            Diagnostics* diag) {
-  const std::size_t na = aux.num_vertices();
-  if (cal.tree_piece.size() != na || cal.calendar.size() != na || atoms.atom.size() != na ||
-      aux.tree_parent.size() != na || aux.tree_order.size() != na) {
-    throw std::invalid_argument("build_families: calendars or atoms do not belong to G'");
-  }
-  Families<W> fam;
-  fam.preorder = tree_preorder(aux);
-  const std::uint32_t num_atoms = static_cast<std::uint32_t>(atoms.num_atoms());
-  // l.1782-1783: representatives in T' preorder (one counting pass over the preorder), then
-  // stable counting sorts by width calendar and by tree piece: each (P, q) class is contiguous
-  // and keeps the preorder.
-  std::vector<std::uint32_t> by_vertex(na, kNil);
-  for (std::uint32_t a = 0; a < num_atoms; ++a) {
-    by_vertex[fam.preorder[atoms.representative[a]]] = a;
-  }
-  std::vector<std::uint32_t> items;
-  items.reserve(num_atoms);
-  for (const std::uint32_t a : by_vertex) {
-    if (a != kNil) items.push_back(a);
-  }
-  const auto rep = [&](std::uint32_t a) { return atoms.representative[a]; };
-  items = counting_sort(items, cal.calendars.size(),
-                        [&](std::uint32_t a) { return cal.calendar[rep(a)]; });
-  items = counting_sort(items, cal.tree_piece_root.size(),
-                        [&](std::uint32_t a) { return cal.tree_piece[rep(a)]; });
-  fam.order = items;
-  fam.family.assign(num_atoms, kNoFamily);
-  fam.position.assign(num_atoms, 0);
-  fam.gap.assign(num_atoms, W{0});
-  fam.offsets.push_back(0);
-  for (std::uint32_t k = 0; k < num_atoms; ++k) {
-    const std::uint32_t a = fam.order[k];
-    const Vertex r = rep(a);
-    if (k == 0 || cal.tree_piece[r] != fam.tree_piece.back() ||
-        cal.calendar[r] != fam.calendar.back()) {
-      if (k != 0) fam.offsets.push_back(k);
-      fam.tree_piece.push_back(cal.tree_piece[r]);
-      fam.calendar.push_back(cal.calendar[r]);
-      fam.horizon.push_back(W{0});
+  using Key = CalendarKey<W>;
+  if constexpr (!std::is_same_v<W, Key>) {
+    return build_families<Key>(promote_aux(aux, diag), cal, atoms, diag);
+  } else {
+    const std::size_t na = aux.num_vertices();
+    if (cal.tree_piece.size() != na || cal.calendar.size() != na || atoms.atom.size() != na ||
+        aux.tree_parent.size() != na || aux.tree_order.size() != na) {
+      throw std::invalid_argument("build_families: calendars or atoms do not belong to G'");
     }
-    fam.family[a] = static_cast<std::uint32_t>(fam.tree_piece.size() - 1);
-    fam.position[a] = k;
-    // l.1786-1787: horizon max_Y (R_rep(Y) + L_Y), scaled. [D-?] Saturating: the horizon is
-    // only compared with the (finite) cell starts of the calendar, so infinity() activates the
-    // same cells as the exact value.
-    const W reach =
-        sat::add(calendar_scale(aux.owner_distance[r]), calendar_scale_saturating(atoms.length[a]));
-    fam.horizon.back() = std::max(fam.horizon.back(), reach);
-  }
-  if (num_atoms != 0) fam.offsets.push_back(num_atoms);
-  // l.1785: consecutive gaps from tree distances, (R_x - R_lca) + (R_y - R_lca) (Lemma 3.9).
-  if (num_atoms > 1) {
-    const ForestQueries fq(std::span<const Vertex>(aux.tree_parent));
-    for (std::uint32_t f = 0; f + 1 < fam.offsets.size(); ++f) {
-      for (std::uint32_t k = fam.offsets[f]; k + 1 < fam.offsets[f + 1]; ++k) {
-        const Vertex x = rep(fam.order[k]);
-        const Vertex y = rep(fam.order[k + 1]);
-        const auto lca = fq.lca(x, y);
-        if (!lca.has_value()) throw std::invalid_argument("build_families: T' is not connected");
-        const Vertex l = *lca;
-        const W rx = calendar_scale(aux.owner_distance[x]);
-        const W ry = calendar_scale(aux.owner_distance[y]);
-        const W rl = calendar_scale(aux.owner_distance[l]);
-        // [D-?] Saturating: g enters only the proposal z + L_i + g, discarded above R_v.
-        fam.gap[k] = sat::add(rx - rl, ry - rl);
+    Families<W> fam;
+    fam.preorder = tree_preorder(aux);
+    const std::uint32_t num_atoms = static_cast<std::uint32_t>(atoms.num_atoms());
+    // l.1782-1783: representatives in T' preorder (one counting pass over the preorder), then
+    // stable counting sorts by width calendar and by tree piece: each (P, q) class is contiguous
+    // and keeps the preorder.
+    std::vector<std::uint32_t> by_vertex(na, kNil);
+    for (std::uint32_t a = 0; a < num_atoms; ++a) {
+      by_vertex[fam.preorder[atoms.representative[a]]] = a;
+    }
+    std::vector<std::uint32_t> items;
+    items.reserve(num_atoms);
+    for (const std::uint32_t a : by_vertex) {
+      if (a != kNil) items.push_back(a);
+    }
+    const auto rep = [&](std::uint32_t a) { return atoms.representative[a]; };
+    items = counting_sort(items, cal.calendars.size(),
+                          [&](std::uint32_t a) { return cal.calendar[rep(a)]; });
+    items = counting_sort(items, cal.tree_piece_root.size(),
+                          [&](std::uint32_t a) { return cal.tree_piece[rep(a)]; });
+    fam.order = items;
+    fam.family.assign(num_atoms, kNoFamily);
+    fam.position.assign(num_atoms, 0);
+    fam.gap.assign(num_atoms, W{0});
+    fam.offsets.push_back(0);
+    for (std::uint32_t k = 0; k < num_atoms; ++k) {
+      const std::uint32_t a = fam.order[k];
+      const Vertex r = rep(a);
+      if (k == 0 || cal.tree_piece[r] != fam.tree_piece.back() ||
+          cal.calendar[r] != fam.calendar.back()) {
+        if (k != 0) fam.offsets.push_back(k);
+        fam.tree_piece.push_back(cal.tree_piece[r]);
+        fam.calendar.push_back(cal.calendar[r]);
+        fam.horizon.push_back(W{0});
+      }
+      fam.family[a] = static_cast<std::uint32_t>(fam.tree_piece.size() - 1);
+      fam.position[a] = k;
+      // l.1786-1787: horizon max_Y (R_rep(Y) + L_Y), scaled. [D-?] Saturating: the horizon is
+      // only compared with the (finite) cell starts of the calendar, so infinity() activates the
+      // same cells as the exact value.
+      const W reach = sat::add(calendar_scale(aux.owner_distance[r]),
+                               calendar_scale_saturating(atoms.length[a]));
+      fam.horizon.back() = std::max(fam.horizon.back(), reach);
+    }
+    if (num_atoms != 0) fam.offsets.push_back(num_atoms);
+    // l.1785: consecutive gaps from tree distances, (R_x - R_lca) + (R_y - R_lca) (Lemma 3.9).
+    if (num_atoms > 1) {
+      const ForestQueries fq(std::span<const Vertex>(aux.tree_parent));
+      for (std::uint32_t f = 0; f + 1 < fam.offsets.size(); ++f) {
+        for (std::uint32_t k = fam.offsets[f]; k + 1 < fam.offsets[f + 1]; ++k) {
+          const Vertex x = rep(fam.order[k]);
+          const Vertex y = rep(fam.order[k + 1]);
+          const auto lca = fq.lca(x, y);
+          if (!lca.has_value()) throw std::invalid_argument("build_families: T' is not connected");
+          const Vertex l = *lca;
+          const W rx = calendar_scale(aux.owner_distance[x]);
+          const W ry = calendar_scale(aux.owner_distance[y]);
+          const W rl = calendar_scale(aux.owner_distance[l]);
+          // [D-?] Saturating: g enters only the proposal z + L_i + g, discarded above R_v.
+          fam.gap[k] = sat::add(rx - rl, ry - rl);
+        }
       }
     }
+    count(diag, "owner_distances.families", fam.num_families());
+    return fam;
   }
-  count(diag, "owner_distances.families", fam.num_families());
-  return fam;
 }
 
 template <class W>
 OwnerDistancesResult<W> owner_distances(const AuxGraph<W>& aux, Diagnostics* diag,
                                         const OwnerDistancesOptions& options) {
-  count(diag, "owner_distances.calls");
-  OwnerDistancesResult<W> res;
-  res.calendars = build_calendars(aux, diag);                          // l.2
-  res.atoms = find_atoms(aux, res.calendars, diag);                    // l.3
-  res.families = build_families(aux, res.calendars, res.atoms, diag);  // l.4-5
-  const std::size_t na = aux.num_vertices();
-  const std::size_t num_atoms = res.atoms.num_atoms();
-  res.scaled_distance.assign(na, inf<W>());
-  res.scaled_distance[kAuxRoot] = W{0};
-  res.registration.assign(num_atoms, inf<W>());
-  res.atom_cells.assign(num_atoms, 0);
-  res.radial_atom.assign(num_atoms, 0);
-  if (num_atoms != 0) {
-    OwnerDistances<W> alg(aux, diag, options, res);
-    alg.run();
+  using Key = CalendarKey<W>;
+  if constexpr (!std::is_same_v<W, Key>) {
+    auto wide = owner_distances<Key>(promote_aux(aux, diag), diag, options);
+    OwnerDistancesResult<W> result;
+    result.distance.reserve(wide.distance.size());
+    for (const Key value : wide.distance) {
+      result.distance.push_back(value >= Key{inf<W>()} ? inf<W>() : static_cast<W>(value));
+    }
+    result.scaled_distance = std::move(wide.scaled_distance);
+    result.calendars = std::move(wide.calendars);
+    result.atoms = std::move(wide.atoms);
+    result.families = std::move(wide.families);
+    result.registration = std::move(wide.registration);
+    result.atom_cells = std::move(wide.atom_cells);
+    result.radial_atom = std::move(wide.radial_atom);
+    result.activation_records = wide.activation_records;
+    result.arrivals = std::move(wide.arrivals);
+    result.emissions = std::move(wide.emissions);
+    result.max_slot_scans = wide.max_slot_scans;
+    return result;
+  } else {
+    count(diag, "owner_distances.calls");
+    OwnerDistancesResult<W> res;
+    res.calendars = build_calendars(aux, diag);                          // l.2
+    res.atoms = find_atoms(aux, res.calendars, diag);                    // l.3
+    res.families = build_families(aux, res.calendars, res.atoms, diag);  // l.4-5
+    const std::size_t na = aux.num_vertices();
+    const std::size_t num_atoms = res.atoms.num_atoms();
+    res.scaled_distance.assign(na, inf<W>());
+    res.scaled_distance[kAuxRoot] = W{0};
+    res.registration.assign(num_atoms, inf<W>());
+    res.atom_cells.assign(num_atoms, 0);
+    res.radial_atom.assign(num_atoms, 0);
+    if (num_atoms != 0) {
+      OwnerDistances<W> alg(aux, diag, options, res);
+      alg.run();
+    }
+    res.distance.resize(na);
+    for (Vertex v = 0; v < na; ++v) res.distance[v] = calendar_unscale(res.scaled_distance[v]);
+    return res;
   }
-  res.distance.resize(na);
-  for (Vertex v = 0; v < na; ++v) res.distance[v] = calendar_unscale(res.scaled_distance[v]);
-  return res;
 }
 
 #define SSSP_OWNER_DISTANCES_INSTANTIATE(W)                                                        \
@@ -638,6 +666,7 @@ OwnerDistancesResult<W> owner_distances(const AuxGraph<W>& aux, Diagnostics* dia
 
 SSSP_OWNER_DISTANCES_INSTANTIATE(std::uint64_t)
 SSSP_OWNER_DISTANCES_INSTANTIATE(double)
+SSSP_OWNER_DISTANCES_INSTANTIATE(sssp::detail::UInt128)
 
 #undef SSSP_OWNER_DISTANCES_INSTANTIATE
 

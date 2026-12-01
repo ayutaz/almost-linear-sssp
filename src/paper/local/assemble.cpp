@@ -36,4 +36,10 @@ template LocalAssembly<double> assemble_local_hierarchy<double>(const OwnerDecom
                                                                 const ThresholdJoins<double>&,
                                                                 Diagnostics*);
 
+// D-36: Alg 7 integer calendar keys use the same hierarchy machinery at 128 bits.
+template LocalAssembly<sssp::detail::UInt128> assemble_local_hierarchy<sssp::detail::UInt128>(
+    const OwnerDecomposition<sssp::detail::UInt128>&,
+    const RadialStateGraph<sssp::detail::UInt128>&, const ThresholdJoins<sssp::detail::UInt128>&,
+    Diagnostics*);
+
 }  // namespace sssp::paper

@@ -110,7 +110,7 @@ inline constexpr std::uint32_t kNoFamily = 0xffffffffu;
 /// Alg 7 l.4-5: families (P, q), representative preorder, consecutive gaps and horizons.
 /// Lengths are scaled (2^7 x, calendars.hpp).
 template <class W>
-struct Families {
+struct FamiliesData {
   std::vector<std::uint32_t> preorder;    ///< per aux vertex: T' preorder index (root 0)
   std::vector<std::uint32_t> family;      ///< per atom
   std::vector<std::uint32_t> position;    ///< per atom: index into `order`
@@ -124,6 +124,9 @@ struct Families {
 
   [[nodiscard]] std::size_t num_families() const noexcept { return tree_piece.size(); }
 };
+
+template <class W>
+using Families = FamiliesData<CalendarKey<W>>;
 
 /// Alg 7 l.4-5 (Sec 7.4 l.1781-1787). The representatives are taken in T' preorder and then
 /// stably counting-sorted by width calendar and by tree piece, so families are numbered by
@@ -154,7 +157,7 @@ enum class ArrivalKind : std::uint8_t {
 /// One offer that lowered a pending key of an atom state (an "effective decrease", Lemma 7.8).
 /// Values are scaled.
 template <class W>
-struct ArrivalRecord {
+struct ArrivalRecordData {
   ArrivalKind kind = ArrivalKind::kInteratom;
   Vertex tail = kNoVertex;  ///< emitting vertex (kNoVertex for a family proposal)
   Vertex head = kNoVertex;
@@ -165,19 +168,23 @@ struct ArrivalRecord {
 };
 
 template <class W>
+using ArrivalRecord = ArrivalRecordData<CalendarKey<W>>;
+
+template <class W>
 struct OwnerDistancesResult {
+  using Key = CalendarKey<W>;
   std::vector<W> distance;                 ///< J_v per aux vertex (input units), J_a = 0
-  std::vector<W> scaled_distance;          ///< 2^7 J_v
+  std::vector<Key> scaled_distance;        ///< 2^7 J_v; never narrowed for Sec 8
   Calendars<W> calendars;                  ///< Alg 7 l.2
   Atoms<W> atoms;                          ///< Alg 7 l.3
   Families<W> families;                    ///< Alg 7 l.4-5
-  std::vector<W> registration;             ///< per atom: z (scaled); infinity() if never registered
+  std::vector<Key> registration;           ///< per atom: z (scaled); infinity() if never registered
   std::vector<std::uint32_t> atom_cells;   ///< per atom: cells visited from its registration on
   std::vector<std::uint8_t> radial_atom;   ///< per atom: 1 iff Alg 4 took the radial branch
   std::size_t activation_records = 0;      ///< family records over all activation lists
   std::vector<ArrivalRecord<W>> arrivals;  ///< if record_arrivals
-  std::vector<std::pair<Vertex, W>> emissions;  ///< (vertex, scaled value) if record_emissions
-  std::uint32_t max_slot_scans = 0;             ///< if count_slot_scans
+  std::vector<std::pair<Vertex, Key>> emissions;  ///< (vertex, scaled value) if record_emissions
+  std::uint32_t max_slot_scans = 0;               ///< if count_slot_scans
 };
 
 /// Alg 7 on (T', G') = aux. Throws std::invalid_argument for an inconsistent aux (via

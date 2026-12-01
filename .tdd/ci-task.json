@@ -1,9 +1,9 @@
 {
   "task_id": "P3-WIDE-SCALED-KEYS",
   "phases": [
-    "RED"
+    "GREEN",
+    "REFACTOR"
   ],
-  "reason": "Valid uint64 inputs with 2^7 R or U+ above 64 bits throw in the calendars before the wide-key repair; exact physical distances and their trees must remain representable. The genuine physical-overflow confirmation case may already pass.",
   "test_regex": "wide scaled keys:",
   "targets": [
     "sssp_regression_tests"
