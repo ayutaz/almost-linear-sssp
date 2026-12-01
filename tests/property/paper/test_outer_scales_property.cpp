@@ -22,12 +22,14 @@
 #include "paper/local/atom_replacement.hpp"
 #include "paper/local/local_hierarchy.hpp"
 #include "paper/local/threshold_joins.hpp"
+#include "paper/outer/contract_restore.hpp"
 #include "paper/outer/outer_states.hpp"
 #include "paper/outer/scales.hpp"
 #include "paper/outer/scales_numeric.hpp"
 #include "paper/owner/aux_metric.hpp"
 #include "sssp/baseline.hpp"
 #include "sssp/graph.hpp"
+#include "sssp/verify.hpp"
 #include "support/prng.hpp"
 #include "unit/paper/outer/outer_scales_test_support.hpp"
 #include "unit/paper/outer/outer_states_test_support.hpp"
@@ -329,6 +331,34 @@ void check_plan(const to::ScalesCase<W>& r, const OuterMergePlan<W>& plan, bool 
   }
 }
 
+// Independent Bellman-Ford in 128 bits: finite physical labels fit uint64, while an
+// irrelevant tentative backtrack across the heavy edge can exceed its sentinel.
+std::vector<std::uint64_t> exact_bellman_ford(const sssp::CsrGraph<std::uint64_t>& g,
+                                              Vertex source) {
+  std::vector<to::Exact> distance(g.num_vertices(), to::kExactInf);
+  distance[source] = 0;
+  for (std::size_t round = 1; round < g.num_vertices(); ++round) {
+    bool changed = false;
+    for (const auto& edge : g.edges()) {
+      for (const auto [u, v] : {std::pair{edge.u, edge.v}, std::pair{edge.v, edge.u}}) {
+        if (distance[u] == to::kExactInf) continue;
+        const to::Exact candidate = distance[u] + edge.weight;
+        if (candidate < distance[v]) {
+          distance[v] = candidate;
+          changed = true;
+        }
+      }
+    }
+    if (!changed) break;
+  }
+  std::vector<std::uint64_t> out;
+  for (const auto value : distance) {
+    REQUIRE(value < to::Exact{WeightTraits<std::uint64_t>::infinity()});
+    out.push_back(static_cast<std::uint64_t>(value));
+  }
+  return out;
+}
+
 /// S8 and S9: the partition hierarchy (Def 5.12), its substitution (Lemma 5.15), Def 4.1 with
 /// c0 <= 2 on the result, and the distances of Evaluate seeded as in Alg 8 l.14 against
 /// Bellman-Ford (SC-14).
@@ -433,11 +463,26 @@ void check_partition(const to::ScalesCase<W>& r, const sssp::paper::LocalHierarc
       REQUIRE(sub.hierarchy.projection[x] == v);
       dist[v] = std::min(dist[v], ev.value[x]);
     }
-    const auto oracle = sssp::baseline::bellman_ford(r.c.g, s);
+    const std::vector<W> expected = [&] {
+      if constexpr (WeightTraits<W>::is_exact)
+        return exact_bellman_ford(r.c.g, s);
+      else
+        return sssp::baseline::bellman_ford(r.c.g, s).dist;
+    }();
     for (Vertex v = 0; v < n; ++v) {
       INFO("source " << s << " vertex " << v);
-      REQUIRE(dist[v] == oracle.dist[v]);
+      REQUIRE(dist[v] == expected[v]);
     }
+    // Restore on the original graph, mapping already-checked hierarchy labels through the
+    // actual contraction. Tree restoration cannot replace or repair a wrong label here.
+    const auto contraction = sssp::paper::outer::contract_zero_edges(r.c.g, s);
+    std::vector<W> labels(contraction.graph.num_vertices());
+    for (Vertex v = 0; v < n; ++v) labels[contraction.vertex_map[v]] = dist[v];
+    const auto result = sssp::paper::outer::restore_predecessor_tree(r.c.g, s, contraction, labels);
+    REQUIRE(result.dist == dist);
+    const auto certificate = sssp::verify_sssp(r.c.g, s, result, &expected);
+    INFO(certificate.summary());
+    REQUIRE(certificate.ok);
     ++cov.distance_checks;
   }
 }
@@ -575,11 +620,12 @@ TEMPLATE_TEST_CASE("Sec 8.2 / Lemma 8.4: scales and atoms up to N = 200 (SC-11)"
   CHECK(cov.distance_checks > 0);
 }
 
-TEST_CASE("Sec 8.2 / Lemma 8.4: unaligned blocks and their atoms on uint64 (P = 1, b = 3)",
+TEST_CASE("SC-14: 300 unaligned inputs have exact distances and verified trees (P = 1, b = 3)",
           "[property][outer_scales]") {
   using W = std::uint64_t;
   Coverage cov;
-  for (std::uint64_t seed = 1; seed <= 300; ++seed) {
+  std::size_t unaligned_inputs = 0;
+  for (std::uint64_t seed = 1; seed <= 3000 && unaligned_inputs < 300; ++seed) {
     std::size_t n = 0;
     const auto edges = two_scale(seed * 2654435761ULL, n);
     INFO("two-scale seed=" << seed << " n=" << n);
@@ -588,13 +634,18 @@ TEST_CASE("Sec 8.2 / Lemma 8.4: unaligned blocks and their atoms on uint64 (P = 
     const auto pe = sssp::paper::owner::projected_interowner_edges(g, od);
     auto [dictionary, name] = wide_names(pe.instance);
     auto c = to::make_outer_case_named<W>(n, edges, 3, std::move(dictionary), std::move(name));
-    // Everything up to Def 4.1 on the substituted hierarchy. The distances are not compared
-    // here: Evaluate's Sec 4 bookkeeping sums do not fit 64 bits for heights near 2^63 (it
-    // throws std::overflow_error), which is outside Sec 8.2.
-    check_all(c, true, cov, sssp::paper::kPaperLocalParams, false);
+    const auto before = cov.unaligned;
+    // Every candidate is checked; only candidates with an actual unaligned block count
+    // towards 300. No exception, rejected input or wrong distance is accepted or skipped.
+    check_all(c, true, cov, sssp::paper::kPaperLocalParams, true);
+    if (cov.unaligned > before) ++unaligned_inputs;
   }
   report(cov);
-  CHECK(cov.distance_checks == 0);
+  WARN("SC-14 verified unaligned inputs " << unaligned_inputs << ", candidates " << cov.cases
+                                          << ", exact distance and tree checks "
+                                          << cov.distance_checks);
+  CHECK(unaligned_inputs == 300);
+  CHECK(cov.distance_checks == 3 * cov.cases);
   CHECK(cov.unaligned > 0);
   CHECK(cov.unaligned_atoms > 0);
   CHECK(cov.aligned > 0);
