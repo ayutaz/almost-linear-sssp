@@ -2,7 +2,7 @@
 
 **English** | [日本語](0010-wide-owner-calendar-keys.ja.md) | [简体中文](0010-wide-owner-calendar-keys.zh-CN.md)
 
-Date: 2026-12-02. Status: accepted design; implementation verification pending.
+Date: 2026-12-02. Status: accepted; recorded implementation checks passed.
 Task: P3-WIDE-SCALED-KEYS. Extends D-36; supersedes the integer calendar range limit of D-20.
 
 RED on 302d808 (Actions 46695929215) built six regression items: five representable-input
@@ -34,3 +34,5 @@ a theorem proof. The boundary starts at a valid AuxGraph; projected routing-inst
 representation limits are recorded separately. Acceptance requires the range regressions,
 PL-7/PL-11 strengthened to zero violations, component checks, unchanged physical-overflow
 rejection and full CI/sanitizer. No success is claimed before those checks.
+
+Validation: final d328081 passed both 55-item phases in Actions 46718600103, full ci 46718598483 and sanitizer 46718603875; integrated locally in 747e769. This closes the valid-AuxGraph integer calendar range defect; combined-source validation remains separate.

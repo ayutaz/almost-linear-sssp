@@ -48,13 +48,15 @@
 // double inputs whose sums are exact. Components throw (std::overflow_error, std::domain_error,
 // std::logic_error) when a quantity they need is not representable; nothing is retried by
 // another method. Observed in the tests of note 04 PL-7, PL-10 and PL-11 (Mode B forcing):
-//   * std::uint64_t: the Sec 7.3 calendars reject R >= 2^54 (D-20). Sec 4.2 order_children and
-//     the Sec 5.1 root distances are exact in 128 bits (P3-CHILDORDER-OVERFLOW,
-//     P3-OWNERDECOMP-OVERFLOW, both on main). A state copy whose only offers lie beyond the
+//   * std::uint64_t: Sec 7.3 reconstructs exact T' root distances and uses UInt128 calendar
+//     keys; Sec 8 retains wide scaled J as radial coordinates (D-36 / ADR 0010). This removes
+//     the former D-20 range rejection for a valid AuxGraph, not every upstream projected-
+//     routing representation limit. Sec 5.1 physical tree root distances remain exact in
+//     128 bits. Other auxiliary sums saturate. A state copy whose only offers lie beyond the
 //     range stays at infinity; l.15 throws std::overflow_error only if, after such an offer,
 //     some vertex has no emitted copy (D-23, Q-83, least_value_per_vertex);
-//   * non-dyadic double: most runs are rejected, mainly by the tight-arc test of Lemma 8.5
-//     (restore_predecessor_tree, after this function); every result that was returned passed
+//   * non-dyadic double: inputs may be rejected, including by the tight-arc test of Lemma 8.5
+//     (restore_predecessor_tree, after this function); every result returned in the tests passed
 //     the tree verification within the documented tolerance.
 
 #include <cstddef>

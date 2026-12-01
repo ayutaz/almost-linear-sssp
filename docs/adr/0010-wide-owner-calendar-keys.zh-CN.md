@@ -2,7 +2,7 @@
 
 [English](0010-wide-owner-calendar-keys.md) | [日本語](0010-wide-owner-calendar-keys.ja.md) | **简体中文**
 
-日期：2026-12-02。状态：接受设计；实施验证待完成。
+日期：2026-12-02。状态：已接受；记录的实施检查已通过。
 任务：P3-WIDE-SCALED-KEYS。扩展 D-36，替代 D-20 的整数日历范围限制。
 
 302d808 的 Actions 46695929215 构建并运行六项回归：五项可表示输入因 scaled R / U+
@@ -26,3 +26,5 @@ C = CalendarKey<W>。shell 幂和 anchor 使用 C，弧、join、物理输出使
 数值表示偏离，不是替换为参考算法或定理证明。边界从有效 AuxGraph 开始；投影 routing
 instance 的表示限制另记。验收要求范围回归、PL-7/PL-11 加强为零违规、组件检查、真正
 物理溢出拒绝及完整 CI、sanitizer；完成这些检查前不声称成功。
+
+验证：最终 d328081 在 Actions 46718600103 的两个阶段均通过55项，完整 ci 46718598483 与 sanitizer 46718603875 通过，已合入本地 747e769。这完成有效 AuxGraph 的整数日历范围缺陷修复；合并源码验证单独处理。

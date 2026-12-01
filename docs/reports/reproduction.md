@@ -10,6 +10,8 @@ Targeted checkpoints (full gates pending): 42383f2 / Actions 46707103402 passed 
 
 SC-14 closure: f7a91f7 passed full ci 46708286668 and sanitizer 46708293153 and was integrated locally in c0f9abf. The earlier targeted-only wording above is a prior checkpoint; combined-source validation and final coverage remain separate.
 
+Wide-key closure: d328081 passed both 55-item phases in 46718600103, full ci 46718598483 and sanitizer 46718603875, then integrated locally in 747e769. At the valid-AuxGraph uint64 boundary, exact R is reconstructed from original T' edges and UInt128 keys/coordinates preserve scaled J and metadata through Sec 8 (D-36 / ADR 0010). The former D-20 integer calendar limit is superseded. Upstream projected-routing limits and double rejection conditions remain caveats; combined-source validation, final coverage and standard timings remain pending.
+
 **Status: draft for task P6-REPORT.** The structure and the settled content are written; every
 measured result is `not measured`. Nothing in this report is an estimate.
 

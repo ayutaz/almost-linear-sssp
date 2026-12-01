@@ -192,6 +192,8 @@ widened again; callers must establish that their auxiliary bound fits 128 bits.
 
 P3-WIDE-KEY-PRIMITIVES pins keys above 2^64, including 2^71, and sentinel boundaries. Its RED
 is the supported=false assertion on a771766 (Actions 46682633634); implementation 64cbc25 passed 134 targeted items (46684275153), full ci 46684272252
-and sanitizer 46684279426. This is a prerequisite, not completion of Alg 7/8 wide scaled keys (Q-85). The
+and sanitizer 46684279426. This was the primitive prerequisite for the Alg 7/8 integration recorded below (Q-85). The
 128-bit numeric representation is outside the paper's opaque-real model; primitive
 comparisons/additions keep their operation counts.
+
+Alg 7/8 integration: CalendarKey<uint64> is UInt128. Reconstruct exact T' distances from original edges before scaling; retain scaled J and all metadata without narrowing through Sec 8. The auxiliary input-unit distance view alone saturates on conversion to uint64. For fewer than 2^32 vertices with uint64 tree edges: R < 2^96, scaled R < 2^103, U+ < 2^104, grid top < 2^106. Physical arc weights remain uint64; radial coordinates are wide. Other auxiliary sums saturate. ADR 0010; d328081 passed the 55-item targeted phases, ci 46718598483 and sanitizer 46718603875, and was integrated in 747e769. The valid-AuxGraph boundary does not resolve every upstream projected-routing limit. Double rejection rules remain unchanged.

@@ -133,8 +133,8 @@ using Families = FamiliesData<CalendarKey<W>>;
 /// Alg 7 l.4-5 (Sec 7.4 l.1781-1787). The representatives are taken in T' preorder and then
 /// stably counting-sorted by width calendar and by tree piece, so families are numbered by
 /// (tree piece, calendar) and keep the preorder inside. Throws std::invalid_argument if `cal` /
-/// `atoms` do not belong to `aux`, and std::overflow_error if 2^7 R does not fit W (horizons and
-/// gaps saturate, D-?).
+/// `atoms` do not belong to `aux`. Double raises std::overflow_error if 2^7 R does not fit W;
+/// uint64 inputs reconstruct R in UInt128 before scaling (D-36). Horizons and gaps saturate.
 /// Counter "owner_distances.families".
 template <class W>
 Families<W> build_families(const AuxGraph<W>& aux, const Calendars<W>& cal, const Atoms<W>& atoms,
@@ -190,10 +190,11 @@ struct OwnerDistancesResult {
 };
 
 /// Alg 7 on (T', G') = aux. Throws std::invalid_argument for an inconsistent aux (via
-/// build_calendars); std::overflow_error ("calendars: ...") if 2^7 r, 2^7 R or an upper marker
-/// U+ <= 2^8 R does not fit W (D-20; sufficient for acceptance: 2^8 max R fits W). Scaled edge
-/// lengths 2^7 w', 2^7 L_Y, horizons, gaps and the top grid point saturate and never raise
-/// (D-?). std::logic_error if an invariant of Lemmas 7.8-7.9 fails (see the file comment);
+/// build_calendars). Double raises std::overflow_error if 2^7 r, 2^7 R or U+ does not fit W
+/// (D-20). A valid uint64 AuxGraph promotes to UInt128 and reconstructs R from T' before
+/// scaling (D-36 / ADR 0010); no old uint64 calendar-range rejection remains at this boundary.
+/// Other auxiliary scaled edge lengths, atom lengths, horizons, gaps and top grid values
+/// saturate. std::logic_error if an invariant of Lemmas 7.8-7.9 fails (see the file comment);
 /// std::domain_error from PortionedEvaluator for a double atom slot whose end s + nu rounds back
 /// to its start (D-24; no result is returned); plus what cap_local_hierarchy / local_hierarchy
 /// throw for unsupported Alg 4 parameters.

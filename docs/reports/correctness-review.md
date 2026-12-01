@@ -18,7 +18,7 @@ The PDF/text are local research inputs and are not redistributed here.
 | Sec 4 invalid inputs | Invalid root arcs and non-finite links were accepted or could hang (hierarchy F-2/F-3) | P3-NORMALIZE-INVALID, 8133b84; current base snapshot 7002050 passed ci 46704429788 / sanitizer 46704437143 | Regression checks verified |
 | Sec 5 / copy distances | A constrained state copy beyond uint64 range caused rejection of a representable vertex distance (local F-1) | Q-83 / P3-EVAL-RANGE-COPIES; current base snapshot 7002050 full gates passed | Recorded vertex/copy rule verified |
 | Sec 7 auxiliary arithmetic | Unrelaxable scaled edges raised overflow (owner-model F-1) | b80166f tested e2f2f61, ci 46669499057 / sanitizer 46669507887 | Earlier repair verified |
-| Sec 7/8 wide keys | Scaled R/U+ and radial coordinates can exceed 64 bits while physical distances fit | 42383f2 passed 12 items in 46707103402; a4fed1e strengthens legacy range tests | Full gates pending |
+| Sec 7/8 wide keys | Scaled R/U+ and radial coordinates can exceed 64 bits while physical distances fit | d328081: both 55-item phases in 46718600103; ci 46718598483 / sanitizer 46718603875; integrated 747e769 | Repair verified at valid-AuxGraph boundary |
 | Mode B | Four named Q-03 settings, all ten families, 20 seeds, two weight types, local clusters | ddb6b3e; ci 46691984229 / sanitizer 46691992397; distance/parent/branch mutants detected 3/3 | Verification task DONE |
 | Sec 8.2 SC-14 | Exact distances and trees on at least 300 actual unaligned inputs | f7a91f7 / 46707293822: 395 candidates, 300 qualifying, 1185 BF/tree checks; mutants detected 2/2 | Full ci 46708286668 / sanitizer 46708293153 passed; integrated c0f9abf |
 | Coverage | At least 90% of unique executable lines in src/paper; explain gaps | Strict LCOV accounting prepared at 7002050; actual final-source measurement not yet run | Unmeasured |
@@ -59,13 +59,13 @@ radial coordinates use CalendarKey<W>. Separate-grid origins are original edge w
 so conversion to input units fits; later table doublings retain their saturation rule.
 
 Targeted Actions 46718600103 validated d328081 in both 55-item phases; its exact source,
-task scope and unchanged event prefix were checked before importing evidence. This audit
-is separate from the pending full gates and is not a new independent-person review.
-The live mapping and API comments still need synchronization at integration.
+task scope and unchanged event prefix were checked before importing evidence. Full ci 46718598483 and sanitizer 46718603875 subsequently passed; integration 747e769
+preserves that exact tested source. This audit is not a new independent-person review.
+The live mapping and API comments are synchronized in the closure documentation.
 
 ## Remaining closure and limits
 
-Wide-key full CI/sanitizer, final combined-source validation and the final >=90% coverage
+Final combined-source validation and the final >=90% coverage
 report remain required. D-35's outward-rounded gaps may increase evaluator work. D-36 is a
 numeric-representation deviation; its valid-AuxGraph boundary does not establish every
 upstream projected-routing representation limit. Existing double rejection conditions and

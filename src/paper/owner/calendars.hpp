@@ -50,7 +50,6 @@
 // boundary recovers exact tree R before scaling, so 2^7 R and U+ do not lose high bits.
 // Double keeps W and its existing range checks. calendar_scale_saturating maps an overflow
 // to the infinity sentinel of CalendarKey<W>. Atom lengths L_Y use unscaled wide input units.
-// Atom lengths L_Y are not scaled.
 //
 // Numbering (interpretation; the paper fixes none): tree pieces, graph pieces and atoms are
 // numbered in the BFS order of T' (aux.tree_order) of their first vertex; a tree piece's root and
