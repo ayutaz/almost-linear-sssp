@@ -1,35 +1,27 @@
 {
-  "task_id": "P4-DIFF-MODE-B",
+  "task_id": "P4-SC14-UNALIGNED",
   "phases": [
     "GREEN",
     "REFACTOR"
   ],
-  "test_regex": "Mode B full matrix|PL-10: non-dyadic|Q-64",
+  "test_regex": "SC-14:|full-mantissa doubles",
   "targets": [
-    "sssp_differential_tests",
     "sssp_property_tests"
   ],
   "mutations": [
     {
-      "name": "incorrect-distance",
-      "file": "src/experimental/paper_experimental/sssp.cpp",
-      "before": "return r;",
-      "after": "r.dist[s] = W{1};\n  return r;",
-      "test_regex": "Mode B full matrix: tree / q03-both-forced-b64-l4"
+      "name": "wrong-evaluator-labels",
+      "file": "src/paper/hierarchy/evaluate.cpp",
+      "before": "ev.run(offers);",
+      "after": "ev.run(offers);\n  out.value.assign(out.value.size(), W{0});",
+      "test_regex": "SC-14:|full-mantissa doubles"
     },
     {
-      "name": "incorrect-parent-certificate",
-      "file": "src/experimental/paper_experimental/sssp.cpp",
-      "before": "return r;",
-      "after": "r.parent.assign(r.parent.size(), kNoVertex);\n  return r;",
-      "test_regex": "Mode B full matrix: tree / q03-both-forced-b64-l4"
-    },
-    {
-      "name": "incorrect-branch-accounting",
-      "file": "src/experimental/paper_experimental/sssp.cpp",
-      "before": "diag.counters[\"mode_b.branch.outer_construction\"] = 1;",
-      "after": "diag.counters[\"mode_b.branch.outer_construction\"] = 0;",
-      "test_regex": "Mode B full matrix: tree / q03-both-forced-b64-l4"
+      "name": "wrong-restored-parents",
+      "file": "src/paper/outer/contract_restore.cpp",
+      "before": "res.parent[v] = u;",
+      "after": "res.parent[v] = kNoVertex;",
+      "test_regex": "SC-14:"
     }
   ]
 }

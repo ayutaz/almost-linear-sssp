@@ -215,7 +215,7 @@ TEST_CASE("Evaluate on full-mantissa doubles is within k eps of the exact distan
     check(in, s, Producer::kAlg4BaseCase, out);
     check(in, s, Producer::kReference, out);
   }
-  INFO("runs " << out.runs << " vertices " << out.vertices << " max relative error "
+  WARN("runs " << out.runs << " vertices " << out.vertices << " max relative error "
                << out.max_rel);
   CHECK(out.runs == 600);
 }

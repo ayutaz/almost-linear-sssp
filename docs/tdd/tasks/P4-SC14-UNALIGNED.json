@@ -1,0 +1,24 @@
+{
+  "id": "P4-SC14-UNALIGNED",
+  "kind": "test-only",
+  "test_only_reason": "Complete the existing independent SC-14 verification and expose the existing strict double-error metric; no production behavior change. Temporary distance and parent mutants must be detected.",
+  "spec": "On at least 300 actual unaligned inputs, Alg 8 hierarchy distances equal independent 128-bit Bellman-Ford, restored trees pass exact verification for three sources, and no input exception counts as success. Preserve existing strict double tolerances and capture their observed maximum error.",
+  "paper_ref": "Sec 8.2 SC-14; Alg 8 l.12-17; Lemma 8.5; Q-79",
+  "files": {
+    "impl": [],
+    "tests": [
+      "tests/property/paper/test_outer_scales_property.cpp",
+      "tests/property/paper/test_evaluate_double_exact_property.cpp",
+      ".tdd/ci-task.json"
+    ],
+    "covers": [
+      "src/paper/outer/scales.cpp",
+      "src/paper/hierarchy/evaluate.cpp",
+      "src/paper/hierarchy/child_order.cpp",
+      "src/paper/outer/contract_restore.cpp"
+    ]
+  },
+  "phase": "GREEN",
+  "events": [],
+  "commit": null
+}
