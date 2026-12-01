@@ -1,0 +1,29 @@
+{
+  "id": "P3-WIDE-SCALED-KEYS",
+  "spec": "Alg 7/8 use exact wide integer scaled keys for uint64 inputs, so 2^7 R, U+ and radial coordinates above 64 bits do not cause auxiliary overflow rejection. Preserve physical uint64 outputs, shortest-path-tree verification and rejection of genuinely unrepresentable distances; accept the 2^62 path and PL-7 extreme ratio with zero range violations.",
+  "paper_ref": "Sec 7.3 Lemma 7.3, Alg 7, Sec 8.1 and Alg 8; Q-85, D-20, D-36",
+  "files": {
+    "impl": [
+      "src/paper/model/scaled_key.hpp",
+      "src/paper/owner/*.cpp",
+      "src/paper/owner/*.hpp",
+      "src/paper/local/*.cpp",
+      "src/paper/local/*.hpp",
+      "src/paper/hierarchy/*.cpp",
+      "src/paper/hierarchy/*.hpp",
+      "src/paper/primitives/*.cpp",
+      "src/paper/primitives/*.hpp",
+      "src/paper/outer/*.cpp",
+      "src/paper/outer/*.hpp"
+    ],
+    "tests": [
+      "tests/regression/test_wide_scaled_keys.cpp",
+      "tests/regression/cases/20261202-wide-scaled-keys.json",
+      "tests/unit/paper/owner/*.cpp",
+      "tests/differential/paper_experimental/test_outer_forced_vs_dijkstra.cpp"
+    ]
+  },
+  "phase": "RED",
+  "events": [],
+  "commit": null
+}

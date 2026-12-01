@@ -1,0 +1,15 @@
+{
+  "id": "20261202-wide-scaled-keys",
+  "task": "P3-WIDE-SCALED-KEYS",
+  "source": "Q-85; PL-11 minimal D-20 counterexample",
+  "paper": "Sec 7.3 Lemma 7.3; Algorithm 7; Sec 8.1 and Algorithm 8",
+  "graph": {
+    "vertices": 2,
+    "undirected_edges": [[0, 1, "144115188075855872"]],
+    "source": 0,
+    "weight_type": "uint64"
+  },
+  "expected_distances": ["0", "144115188075855872"],
+  "expected_derivation": "The only edge has weight 2^57. Its longest tentative backtrack is 2^58, below the physical sentinel, but its auxiliary calendar key 2^7 R is 2^64.",
+  "failure": "The calendar rejects a representable physical shortest path because the scaled auxiliary key does not fit uint64. Wide keys must continue through the evaluator and outer radial coordinates."
+}
