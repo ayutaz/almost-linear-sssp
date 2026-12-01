@@ -29,6 +29,13 @@ pe::PaperParams forced(std::uint64_t separator) {
   return {pe::LocalParams{}, outer};
 }
 
+// Keep the assertion buildable before the repair, when the actual field is still uint64.
+// Passing both operands as runtime wide values avoids a tautological-constant diagnostic;
+// the expected integer and exact comparison are unchanged.
+void check_scaled(Wide actual, Wide expected) {
+  CHECK((actual == expected));
+}
+
 void require_exact(const sssp::CsrGraph<W>& g, sssp::Vertex source,
                    const std::vector<W>& expected) {
   for (const W separator : {W{1}, W{3}, W{8}}) {
@@ -107,17 +114,17 @@ TEST_CASE("wide scaled keys: Alg 7 retains keys and metadata beyond 64 bits",
   owner::OwnerDistancesResult<W> result;
   REQUIRE_NOTHROW(result = owner::owner_distances(aux, nullptr, options));
   REQUIRE(result.distance == std::vector<W>{0, weight});
-  CHECK((result.scaled_distance[1] == Wide{1} << 69));
+  check_scaled(result.scaled_distance[1], Wide{1} << 69);
   // origin = R = r = 2^62; scaled q = (128 r)/32, U+ is strictly above 128 R.
-  CHECK((result.calendars.width[1] == Wide{1} << 64));
-  CHECK((result.calendars.upper[1] == Wide{1} << 70));
+  check_scaled(result.calendars.width[1], Wide{1} << 64);
+  check_scaled(result.calendars.upper[1], Wide{1} << 70);
   CHECK(owner::check_calendars(aux, result.calendars).empty());
   CHECK(owner::check_atoms(aux, result.calendars, result.atoms).empty());
   bool emitted = false;
   for (const auto& [vertex, value] : result.emissions) {
     if (vertex == 1) {
       emitted = true;
-      CHECK((value == Wide{1} << 69));
+      check_scaled(value, Wide{1} << 69);
     }
   }
   CHECK(emitted);
