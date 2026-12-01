@@ -10,8 +10,9 @@
 //   PL-11  unaligned blocks end to end (SC-7 exact); weights above 2^62 (Q-79): every run of
 //          SC-8, the 2^62 path, extreme_ratio (PL-7) and the minimal D-20 case must give the
 //          outcome predict_range derives from the input (exact distances, the D-20 rejection,
-//          or Evaluate's rejection of a state copy beyond the range), never "either"; each
-//          throw is also judged against the overflow rule of include/sssp/paper.hpp
+//          or Evaluate's rejection of a vertex whose distance does not fit, Q-83), never
+//          "either"; each throw is also judged against the overflow rule of
+//          include/sssp/paper.hpp
 //   PL-12  the cases without [slow] are the reduced-size inputs for the sanitizer build
 // PL-1 is in tests/differential/paper/test_paper_sssp_differential.cpp, PL-2, PL-3 and PL-9 in
 // tests/unit/paper/outer/test_shortest_paths.cpp and tests/unit/paper_experimental/.
@@ -433,10 +434,13 @@ using Wide = unsigned __int128;
 ///     "calendars:". For 2^56 <= R < 2^57 whether U+ (the least grid point origin 2^j above
 ///     2^7 R) fits depends on the grid origin, so inputs in that band are refused here (REQUIRE)
 ///     instead of being predicted. Below 2^56 (2^8 R fits) the calendars accept the input.
-///   * kEvaluate: some copy of a vertex in the outer state graph lies only on state walks of
-///     length >= 2^64 - 1 (exact 128-bit Dijkstra from the native inward copy of s); Evaluate
-///     throws "evaluate: state X received only offers beyond the range" for such a copy X.
-///   * kExact: neither; the run returns the exact distances.
+///   * kEvaluate: the exact distance (128 bits) of some vertex is >= 2^64 - 1. Under rule (a)
+///     of Q-83 Evaluate (or Alg 8 l.15) throws "evaluate: vertex v has no emitted copy after an
+///     offer beyond the range ..." for such a vertex v.
+///   * kExact: neither; the run returns the exact distances, also when some copy of a vertex
+///     in the outer state graph lies only on state walks of length >= 2^64 - 1 (exact 128-bit
+///     Dijkstra from the native inward copy of s; `copy_beyond`): such a copy stays at
+///     infinity while another copy realizes the distance (Lemma 5.7 l.1105-1107, Lemma 8.1).
 /// `tentative` is the overflow rule of include/sssp/paper.hpp: some reachable u has
 /// d[u] + w >= 2^64 - 1 (exact distances in 128 bits). Only then MAY a run throw.
 struct RangeCase {
@@ -445,7 +449,8 @@ struct RangeCase {
   bool tentative = false;
   Wide max_owner_distance = 0;
   std::vector<to::Exact> dist;       ///< exact distances from s (to::kExactInf: unreachable)
-  std::vector<std::uint8_t> beyond;  ///< per state of the substituted hierarchy (kEvaluate)
+  std::vector<std::uint8_t> beyond;  ///< per state of the substituted hierarchy
+  bool copy_beyond = false;          ///< some state of the substituted hierarchy is beyond
 };
 
 inline constexpr Wide kD20Accepted = Wide{1} << 56;  // R below this: accepted (2^8 R fits)
@@ -509,8 +514,11 @@ inline RangeCase predict_range(const CsrGraph<std::uint64_t>& h, Vertex s, std::
     const Wide d = sd[sub.old_state[x]];
     if (d != to::kExactInf && d >= kSentinel) {
       rc.beyond[x] = 1;
-      rc.kind = RangeCase::Kind::kEvaluate;
+      rc.copy_beyond = true;
     }
+  }
+  for (const to::Exact dv : rc.dist) {
+    if (dv != to::kExactInf && dv >= kSentinel) rc.kind = RangeCase::Kind::kEvaluate;
   }
   return rc;
 }
@@ -543,12 +551,13 @@ void require_predicted(const RangeCase& rc, const std::vector<to::Exact>& oracle
       REQUIRE(message.rfind("calendars:", 0) == 0);
       break;
     case RangeCase::Kind::kEvaluate: {
-      const std::string prefix = "evaluate: state ";
+      const std::string prefix = "evaluate: vertex ";
       REQUIRE(message.rfind(prefix, 0) == 0);
-      REQUIRE(message.find("received only offers beyond the range") != std::string::npos);
-      const auto x = static_cast<std::size_t>(std::stoul(message.substr(prefix.size())));
-      REQUIRE(x < rc.beyond.size());
-      REQUIRE(rc.beyond[x] == 1);
+      REQUIRE(message.find("has no emitted copy") != std::string::npos);
+      const auto v = static_cast<std::size_t>(std::stoul(message.substr(prefix.size())));
+      REQUIRE(v < rc.dist.size());
+      REQUIRE(rc.dist[v] != to::kExactInf);
+      REQUIRE(rc.dist[v] >= kSentinel);
       break;
     }
   }
@@ -968,14 +977,15 @@ TEST_CASE("PL-11: unaligned block with an atom end to end (SC-8 input, weights a
   REQUIRE(d[2][5] == Wide{corridor} + 1);  // by hand: the edge 2 - 5
 
   // Weights above 2^62 (Q-79), with the Sec 4.2 (P3-CHILDORDER-OVERFLOW), Sec 5.1
-  // (P3-OWNERDECOMP-OVERFLOW) and Evaluate (D-23) fixes on main. Every vertex distance fits,
-  // but from s = 0 and s = 3 one copy of a vertex lies only on state walks longer than
-  // 2^64 - 1 (its vertex is reached through another copy). Evaluate rejects such a copy
-  // instead of leaving it at infinity. The overflow rule allows that throw there: from s = 0,
-  // d(5) + w(5 - 2) = 2^64 + 6; from s = 3, d(0) + w(0 - 3) = 2^64 + 2. predict_range derives
-  // the outcome per source; it must be exact from s = 1, 2, 4, 5.
+  // (P3-OWNERDECOMP-OVERFLOW) and Evaluate (D-23, Q-83) fixes on main. Every vertex distance
+  // fits, but from s = 0 and s = 3 one copy of a vertex lies only on state walks longer than
+  // 2^64 - 1 (its vertex is reached through another copy). Under Q-83 such a copy stays at
+  // infinity and the run is exact from every source (P3-EVAL-RANGE-COPIES; before it,
+  // Evaluate rejected the copy at s = 0 and s = 3, which the overflow rule allowed: from s = 0,
+  // d(5) + w(5 - 2) = 2^64 + 6; from s = 3, d(0) + w(0 - 3) = 2^64 + 2).
   std::size_t exact_sources = 0;
   std::size_t rejected_sources = 0;
+  std::size_t copy_beyond_sources = 0;
   std::size_t violations = 0;
   for (Vertex s = 0; s < 6; ++s) {
     INFO("s=" << s);
@@ -993,11 +1003,15 @@ TEST_CASE("PL-11: unaligned block with an atom end to end (SC-8 input, weights a
         },
         violations);
     (rc.kind == RangeCase::Kind::kExact ? exact_sources : rejected_sources) += 1;
-    if (rc.kind == RangeCase::Kind::kEvaluate) CHECK(rc.tentative);
+    if (rc.copy_beyond) {
+      ++copy_beyond_sources;
+      CHECK(rc.tentative);
+    }
   }
-  CHECK(exact_sources == 4);
-  CHECK(rejected_sources == 2);
-  CHECK(violations == 0);  // both rejections are allowed by the overflow rule
+  CHECK(exact_sources == 6);
+  CHECK(rejected_sources == 0);
+  CHECK(copy_beyond_sources == 2);  // s = 0 and s = 3 still exercise a copy beyond the range
+  CHECK(violations == 0);
 }
 
 TEST_CASE("PL-11 / Q-79: a path of four edges of 2^62 (Sec 5.1 root distances)",

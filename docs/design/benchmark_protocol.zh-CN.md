@@ -36,7 +36,7 @@ Dijkstra 系基线进行比较时的测量步骤。这里**只写步骤和设定
 | `dijkstra-radix` | radix 堆 Dijkstra | `baseline` | **仅 `uint64`** |
 | `paper-faithful` | Mode A 的入口(Alg 8)。外层阈值 N > L_N^64 在实际规模下不成立,因此基底情形(l.5)用扫描型 Dijkstra(Lemma 3.2)求解。记录为 fallback | `paper-faithful` | `uint64`、`double` |
 | `paper-faithful-d1` | 同上。基底情形用二叉堆 Dijkstra 求解(偏离 D-1,ADR 0008) | `paper-faithful` | `uint64`、`double` |
-| `paper` | 论文算法的外层构造(Alg 8 l.8-15)。保留名称,尚未实现 | `paper-faithful` | `uint64`、`double` |
+| `paper` | 论文算法的外层构造(Alg 8 l.8-15)。保留名称,尚未在运行器中注册;外层构造已在 `src/paper/outer/` 中实现,但对任何 N < 2^64,Mode A 都不会到达它 | `paper-faithful` | `uint64`、`double` |
 | `paper-experimental` | 在论文框架内试验性地改变了部件和参数的版本 | `paper-experimental` | `uint64`、`double` |
 | `paper-optimized` | 以实用速度为目标的优化版。保留名称,尚未实现 | `practical-optimized` | `uint64`、`double` |
 | `practical-local` | Mode C 的局部 SSSP(`practical::local_sssp`)。参考论文(paper-inspired)的实现。见下文 | `practical-optimized` | **仅 `uint64`** |

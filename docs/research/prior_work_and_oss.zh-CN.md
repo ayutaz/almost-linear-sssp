@@ -16,7 +16,7 @@
 1. **对任何物理上可能的输入,论文的主算法(Algorithm 8 `ShortestPaths`)都一定进入基本情形(base case)。**
    - Algorithm 8 第 4 行写的是 "if `N ≤ L_N^64`,每个顶点对保留一条最轻的边,并用基于扫描的 Dijkstra 搜索求解(Lemma 3.2)"。其中 L_N = ⌈log2(N+2)⌉(定义见论文正文 Section 2 及 Algorithm 8;`.cache/paper/2611.34911v1.txt` 的第 283–290 行和第 2167–2185 行)。
    - Section 2 正文还写道 "The outer and local constructions assume N > L_N^64 and N > 2 L_N^4, respectively. The excluded sizes are absolutely bounded."
-   - 求满足 N > L_N^64 的最小 L_N,结果是 589。也就是说,只有当 N ≳ 2^589 时才会进入非平凡路径(此计算由本次调研完成:用 Python 在 L = 2..2000 中扫描,找第一个满足 2^L − 2 > L^64 的 L)。精确值见 [thresholds.md](thresholds.md):最小的 N 是 589^64 + 1 ≈ 1.94×10^177,该判定在 [2^589 − 1, 590^64] 上再次为假,而对所有 N ≥ 590^64 + 1 成立。
+   - 求满足 N > L_N^64 的最小 L_N,结果是 589。也就是说,只有当 N ≳ 2^589 时才会进入非平凡路径(此计算由本次调研完成:用 Python 在 L = 2..2000 中扫描,找第一个满足 2^L − 2 > L^64 的 L)。精确值见 [thresholds.zh-CN.md](thresholds.zh-CN.md):最小的 N 是 589^64 + 1 ≈ 1.94×10^177,该判定在 [2^589 − 1, 590^64] 上再次为假,而对所有 N ≥ 590^64 + 1 成立。
    - 因此,采用论文阈值的实现在任何可测量的规模上测到的都始终是 Dijkstra。要真正运行并测量分层构造,需要一个能缩小阈值的参数(例如下文 kingfree 实现中的 `--sep k`)。这超出了论文定理的范围,所以基准测试必须把 "paper thresholds"(论文阈值)和 "shrunk-threshold variant"(缩小阈值的变体)分开报告。
 2. **目标论文本身已有一个公开的 OSS 实现**(kingfree/sssp-almost-linear,创建于 2026-11-26)。不过它的 Evaluate 阶段不完整,默认不使用(§1.4)。
 3. 所要求的三个仓库(mizchi、lcs147、mjkozicki)实现的都是**有向**的 DMM+25(arXiv:2504.17033),其问题设定(有向对无向)与目标论文不同。

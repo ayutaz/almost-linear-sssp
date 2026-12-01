@@ -73,7 +73,7 @@
 
 - 途中で止まった Release は困るので、`concurrency` は `cancel-in-progress: false` にしている（4本のうち、これだけが例外）。
 - キャッシュは `actions/cache/restore`（読むだけ）で、タグからはキャッシュに書き込まない。
-- **注意**: `ci-release` preset は `SSSP_DIAGNOSTICS` を指定していないので、既定の ON（診断カウンタ入り）でビルドされる。診断を抜いた配布物にしたいなら、`-Werror` を付けた `release` 相当の preset を追加して、それに切り替える。
+- **注意**: `ci-release` preset は `-Werror` と合わせて `SSSP_DIAGNOSTICS=OFF`（計測に使う `release` preset と同じ）を指定しているので、配布するバイナリに診断カウンタは入らない。
 
 ## 共通の方針
 

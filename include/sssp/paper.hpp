@@ -68,22 +68,26 @@ constexpr std::optional<PaperVariant> parse_algorithm_name(std::string_view name
 /// counts of the contracted source component. Throws std::out_of_range if s is not a vertex and,
 /// for integer weights, std::overflow_error if a distance would reach the infinity sentinel.
 ///
-/// Overflow rule (lead's reading, 2026-11-27), for this function and every component on its path:
-///   * MAY throw std::overflow_error: a tentative path length d[u] + w of a reachable u reaches
-///     the infinity sentinel, even if every true distance is representable (as the baselines
-///     Bellman-Ford and Dijkstra do; e.g. the triangle 0-1:1, 1-2:1, 0-2:2^64 - 1).
-///   * MUST NOT throw: only an auxiliary quantity that is not a path length reaches the sentinel,
-///     such as the mass S(C) of Sec 4.1, upper bounds like the expiry D0 + S(C), slot ends or
-///     other grid values. These saturate at infinity (deviation candidate D-23,
-///     src/paper/hierarchy/evaluate.hpp); e.g. one edge of weight 2^63, where S(C) = 2^64.
+/// Overflow rule (decided, 2026-11-27), for this function and every component on its path:
+///   * MAY throw std::overflow_error: a tentative path length d[u] + w of a reachable vertex u
+///     reaches the infinity sentinel, even if every true distance is representable (e.g. the
+///     triangle 0-1:1, 1-2:1, 0-2:2^64 - 1). The baseline Dijkstra variants do so; the baseline
+///     Bellman-Ford does not: it skips an overflowing candidate and throws only when a distance
+///     itself is not representable. This function's base case (Dijkstra) evaluates d[u] + w
+///     also on the arcs back to settled vertices, so it MAY throw on such a return arc, e.g. on
+///     one edge of weight 2^63 (2^63 + 2^63 reaches the sentinel).
+///   * MUST NOT throw: only an auxiliary quantity that is not a tentative length of a vertex
+///     reaches the sentinel, such as the mass S(C) of Sec 4.1, upper bounds like the expiry
+///     D0 + S(C), slot ends or other grid values, forest path sums and root distances, or the
+///     constrained distance of one state copy (Lemma 5.7 l.1105-1107). These saturate at
+///     infinity or are computed exactly (D-23, src/paper/hierarchy/evaluate.hpp); e.g. Evaluate
+///     on one edge of weight 2^63, where S(C) = 2^64, returns the exact distances.
 /// Evaluate (Sec 4.3) is stricter than the first point: it skips a relaxation value beyond the
-/// range and throws only if a state that received nothing else never emits. For double weights
-/// Evaluate rejects a slot that rounds back to its start with std::domain_error (D-24). Neither
-/// is on this function's path for N < 2^64 (base case only); both are on the path of the outer
-/// construction. On that path two auxiliary quantities can still overflow while every distance
-/// fits (std::overflow_error, not a result): sums of forest path lengths in Sec 4.2
-/// order_children (P3-CHILDORDER-OVERFLOW) and the MST root distances of Sec 5.1
-/// owner_decomposition (P3-OWNERDECOMP-OVERFLOW); both fixes are not on main yet.
+/// range and leaves a state that received nothing else at infinity (Q-83); it throws only if,
+/// after such a skip, some vertex has no emitted copy (its distance then does not fit). Alg 8
+/// l.15 applies the same rule (least_value_per_vertex). For double weights Evaluate rejects a
+/// slot that rounds back to its start with std::domain_error (D-24). Evaluate is not on this
+/// function's path for N < 2^64 (base case only); it is on the path of the outer construction.
 template <class W>
 SsspResult<W> paper_sssp(const CsrGraph<W>& g, Vertex s, PaperOptions options = {});
 

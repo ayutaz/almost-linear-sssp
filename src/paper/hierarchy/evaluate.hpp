@@ -87,14 +87,33 @@
 //     eval_saturated_origins), so the origin is still the paper's;
 //   * a supplemental offer beyond the range is not posted (Lemma 4.6 does not use it, D-14);
 //   * a relaxation value beyond the range is not stored. Its head would hold it only if it has
-//     no finite key; such a head is marked, a later finite offer clears the mark, and if a
-//     marked state never emits, evaluate() (and PortionedEvaluator::take_result) throws
-//     std::overflow_error: its delta may not be representable, and "unreached" would be a
-//     silent wrong result (the Bellman-Ford rule of docs/design/numerics.md §6). The check is
-//     conservative: an unprotected state whose only offers exceed the range also throws.
-// Hence an integer evaluation throws std::overflow_error only if a value it would store (an
-// emission, or the only offer of a state that never emits) does not fit; the bookkeeping bounds
-// never cause it.
+//     no finite key; such a head is marked, a later finite offer clears the mark. A marked
+//     state that never emits stays at +infinity and is reported in EvalResult::beyond_range.
+//   * [Q-83, extension of D-23] The mark alone is not an error: a state is a copy of a vertex
+//     (Def 4.1 projection), and a copy may have a constrained distance far above the physical
+//     one (Sec 5.2, Lemma 5.7 l.1105-1107 for the phase copies of Alg 4), so a copy whose
+//     only offers exceed the range is legal while another copy of the same vertex emits its
+//     exact distance. A marked state does not emit, so the states behind it receive no offer
+//     at all (not even one beyond the range) and carry no mark. The error is therefore
+//     decided per evaluation, where the distance of a vertex is taken as the minimum over its
+//     copies (least_value_per_vertex below; Alg 8 l.15, Lemma 5.10 with Lemma 4.6): if any
+//     mark was set during the run (EvalResult::range_exceeded), every vertex with no emitted
+//     copy raises std::overflow_error. Reason: on a connected input every prefix of a
+//     shortest path to a vertex whose distance fits also fits, so the protected copies along
+//     it emit (Lemma 4.6); a vertex without an emitted copy then has a distance beyond the
+//     range, and some reachable u has d[u] + w at or above the sentinel, which the overflow
+//     rule of include/sssp/paper.hpp allows to report. "Unreached" would be a silent wrong
+//     result (the Bellman-Ford rule of docs/design/numerics.md §6). evaluate() (and
+//     PortionedEvaluator::take_result) apply the same rule to the vertices of the hierarchy's
+//     own projection, so no caller can read such a vertex as unreached. Without any mark, a
+//     vertex without an emitted copy is unreached in exact arithmetic (no error here; a caller
+//     whose input is connected treats it as an internal error). Conservative where the input
+//     is not connected: a run with a mark also throws for a vertex that is truly unreachable.
+//     For double "beyond the range" is a sum that rounds to +inf; it is distinct from the
+//     std::domain_error of D-24.
+// Hence an integer evaluation throws std::overflow_error only if a value it would have to store
+// does not fit and some vertex is left without an emitted copy; the bookkeeping bounds and the
+// constrained distances of individual copies never cause it.
 //
 // [Deviation D-24, proposed] Unsupported double inputs. If nu(C) is at most half the spacing of
 // doubles at a time s where C needs a slot, s + nu(C) rounds back to s: the slot [s, s + nu) is
@@ -188,17 +207,37 @@ struct EvalResult {
   std::vector<W> value;
   /// (state, value) in emission order.
   std::vector<std::pair<StateId, W>> emissions;
+  /// Per state (D-23, Q-83): 1 iff the state never emitted and every offer it received lies
+  /// beyond the range of W (its value is infinity although it was reached). Empty or all 0
+  /// when there is no such state.
+  std::vector<std::uint8_t> beyond_range;
+  /// Some state received an offer beyond the range of W while it had no finite key (a mark
+  /// was set during the run, even if a later finite offer cleared it). See least_value_per_vertex.
+  bool range_exceeded = false;
   /// Counters of normalize, order_children and Evaluate (names in evaluate.cpp), plus length
   /// operations in diag.ops. Evaluate has no fallback: diag.fallbacks stays empty.
   Diagnostics diag;
 };
+
+/// The least emitted value per vertex over the states projecting to it (`projection[x]` is
+/// pi(x), Def 4.1), as Alg 8 l.15 and Lemma 5.10 with Lemma 4.6 read the distances off an
+/// evaluation. Vertices without a copy, or whose copies never emitted, get infinity.
+/// [Q-83, D-23] Throws std::overflow_error if r.range_exceeded and some vertex < num_vertices
+/// gets infinity (its distance is beyond the range on a connected input, file comment);
+/// std::invalid_argument if projection and r.value differ in size, std::out_of_range for a
+/// projected vertex >= num_vertices.
+template <class W>
+std::vector<W> least_value_per_vertex(std::span<const Vertex> projection, const EvalResult<W>& r,
+                                      std::size_t num_vertices);
 
 /// Alg 3 on a seeded ordered hierarchy that satisfies Def 4.1 / 4.2 (the caller's obligation;
 /// validate_seeded_ordered_hierarchy checks it). Only s.offers are read; the sources define
 /// delta for the caller's checks. Throws std::out_of_range for an offer at a non-existent state
 /// and std::invalid_argument for an offer that is not finite and nonnegative, plus whatever
 /// normalize() / order_children() throw on a malformed hierarchy. Throws std::overflow_error if
-/// a state whose only offers exceed the range of W never emits, and (double only)
+/// an offer beyond the range of W was dropped and some vertex of the projection has no
+/// emitted copy (least_value_per_vertex; per state if the projection does not give one vertex
+/// per state), and (double only)
 /// std::domain_error if a slot or origin step rounds back to its start (D-23 / D-24 in the file
 /// comment); bookkeeping sums beyond the range saturate and never throw.
 template <class W>
@@ -318,8 +357,10 @@ class PortionedEvaluator {
 
   /// Calls on_finish and moves the result out (counters included when no `diag` was given).
   /// The evaluator is unusable afterwards (std::logic_error). Throws std::overflow_error, as
-  /// evaluate() does, if a state whose only offers exceed the range of W never emitted (D-23);
-  /// callers that never take the result must apply their own check. visit_cell may throw
+  /// evaluate() does, if an offer beyond the range of W was dropped and a vertex of the
+  /// hierarchy's projection has no emitted copy (D-23, Q-83); the check sees this
+  /// hierarchy only, so a caller that combines several (atoms) must apply
+  /// least_value_per_vertex to the combined result itself. visit_cell may throw
   /// std::domain_error for double (D-24).
   EvalResult<W> take_result();
 

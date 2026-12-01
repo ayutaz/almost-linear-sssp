@@ -72,7 +72,7 @@ The local quality gate is `make verify`, and CI follows the same commands (CMake
 
 - A half-finished Release is a problem, so `concurrency` uses `cancel-in-progress: false` (this is the only exception among the four).
 - The cache uses `actions/cache/restore` (read-only), and nothing is written to the cache from a tag.
-- **Note**: the `ci-release` preset does not set `SSSP_DIAGNOSTICS`, so it is built with the default ON (with diagnostic counters). If you want a distribution without diagnostics, add a `release`-equivalent preset with `-Werror` and switch to it.
+- **Note**: the `ci-release` preset sets `SSSP_DIAGNOSTICS=OFF` (like the `release` preset used for timing) together with `-Werror`, so the distributed binaries carry no diagnostic counters.
 
 ## Common policies
 

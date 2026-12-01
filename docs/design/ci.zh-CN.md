@@ -73,7 +73,7 @@
 
 - 中途停止的 Release 会带来麻烦,所以 `concurrency` 使用 `cancel-in-progress: false`(4 个 workflow 中只有它是例外)。
 - 缓存使用 `actions/cache/restore`(只读),不会从标签向缓存写入。
-- **注意**:`ci-release` preset 没有指定 `SSSP_DIAGNOSTICS`,所以按默认的 ON(带诊断计数器)构建。如果想要不含诊断的发布产物,请添加一个附带 `-Werror` 的、相当于 `release` 的 preset 并切换过去。
+- **注意**:`ci-release` preset 在附带 `-Werror` 的同时设置了 `SSSP_DIAGNOSTICS=OFF`(与用于计时的 `release` preset 相同),因此发布的二进制文件不含诊断计数器。
 
 ## 通用方针
 
