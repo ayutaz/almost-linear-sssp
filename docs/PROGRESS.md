@@ -325,3 +325,10 @@ Where the module proposals in the three analysis documents disagreed on names or
   integrated locally after both succeeded. The official full-gate observation was appended
   with tdd.py, then copied unchanged. This does not measure final project coverage or close
   P4-COVERAGE: the 90% threshold and gap explanation still need the final integrated source.
+
+- P4-REVIEW reconciliation is IN_PROGRESS in three language versions of
+  docs/reports/correctness-review.md. Historical independent reports keep their snapshot
+  verdicts; subsequent repairs are assessed by lead source audit and independent oracles,
+  with no claim of a newly recorded independent-person review. The report links each
+  historical failure to source/gate evidence and keeps wide-key full gates, final coverage
+  and combined-source checks explicitly open.
