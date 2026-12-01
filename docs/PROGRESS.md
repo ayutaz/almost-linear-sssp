@@ -248,3 +248,15 @@ Where the module proposals in the three analysis documents disagreed on names or
 - P0-CI-MUTATION-EVIDENCE is DONE on 9e70302, integrated locally in da52660. Full ci 46687854798 / sanitizer 46687861515 succeeded; real 3/3 C++ detection and byte-exact restoration are in ddb6b3e run 46688446487. Imported unchanged bootstrap evidence and recorded only observations of existing runs.
 - P3-WIDE-SCALED-KEYS started from 061e6d6 after both dependencies were DONE, on work/p3-wide-scaled-integration (.cache/work-wide-integration). Test-only source 7822769 / run 46694956324 stopped during compilation because the old uint64 fields were compared directly to out-of-range constants under Werror; the helper correctly recorded no RED. Source 302d808 adds a runtime-wide assertion helper with the same exact expected integers and is pushed to wip/task-evidence-wide-scaled for retry. Six regression cases include 2^56..2^62, the four-edge 2^62 path, 2^60 ratio, direct Alg 7 scaled metadata, largest finite distance and genuine physical overflow. No Alg 7/8 implementation change before intended RED.
 - Integration draft remains ignored at .cache/wide-integration-plan.md. Benchmark follow-through notes are in ignored .cache/benchmark-integration-plan.md: per-job Mode B settings, params-separated analysis, same-VM curves and complete-plan accounting. Current standard planner has 1728 runnable jobs, 64 explicit exclusions, 32 input curve groups, before the missing four Mode B settings are added. These are plan counts, not measured timings.
+
+- P4-DIFF-MODE-B is DONE after exact-source ddb6b3e passed ci 46691984229 and
+  sanitizer 46691992397. Integrated locally in 7ac801d. Official CI-generated
+  GREEN/REFACTOR evidence and the final gate observation were imported unchanged.
+  The 95-item selection passed both original runs and detected 3/3 temporary mutations
+  (wrong distance, wrong parent certificate, incorrect branch accounting); each original
+  source hash was restored. Its family/setting matrix has 1,600 solver runs and clustered
+  tests add 160 per pass. The fixed adversarial families repeat topology across graph seeds,
+  so this is not 20 distinct random topologies for every family. PL-10 recorded 134 verified
+  returns and 6 rejected non-dyadic inputs (3 invalid_argument, 3 logic_error); these rejects
+  remain failures of that input, never replacement successes. Standard benchmarking,
+  coverage, SC-14 end-to-end expansion and the wide-key integration remain pending.

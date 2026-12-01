@@ -133,6 +133,7 @@ Do not edit by hand; edit the evidence files and regenerate.
 | P3-WORD-OPS-NAMEROUTES | DONE | 1 | Sec 2 l.303-308 (tabulated ilog, uniform draws); Sec 6.1 Alg 5 l.6 | e1853aa | NameRoutes' partial Fisher-Yates (Alg 5 l.6) reads the bit counts of its changing draw ranges from one IlogTable built once per name_routes call instead of the word shift loop; every sample and certificate is unchanged |
 | P3-WORD-OPS | DONE | 1 | Sec 2 l.301-308 (word operations, tabulated ilog, scan-stored block index/offset, uniform draws); Sec 3.5 Lemma 3.11 | ab6a8ec | Per-operation Mode A paths take integer logarithms from IlogTable (or a value computed once per range) instead of a shift loop, and the blocked split-findmin reads block index and offset from a scan-built BlockLayout instead of integer division; all results unchanged |
 | P4-DIFF-ALL | DONE (test-only) | 0 | Sec 8.3 Algorithm 8 l.2-7, Theorem 1, Lemma 8.5, Lemma 3.2; Sec 2 thresholds | ffb6ad1 | Mode A paper_sssp (paper-faithful, paper-faithful-d1) equals Bellman-Ford, baseline Dijkstra and an exact rational reference on every generator family x >= 20 seeds for uint64 and double, passes verify_sssp, and records exactly one base-case FallbackRecord whose reason, vertices and edges match the contracted source component |
+| P4-DIFF-MODE-B | DONE (test-only) | 0 | Q-03; Q-63; Q-64; D-7 through D-11; Alg 7 and Alg 8 | e0c84b4eb93d63a8cc1575aa76fb5994a4444ddd | All four named Q-03 settings run the outer construction on every generator family for at least 20 graph and RNG seeds, with exact integer/dyadic distances, valid trees, explicit fallback accounting and clustered local-radial coverage; unverifiable non-dyadic input is failure, not replacement success. |
 | P4-LOCAL-LARGE | DONE (test-only) | 0 | Sec 5.4 Algorithm 4 l.2 and l.6-12, Lemma 5.10; Def 4.1, Def 4.2; Sec 4.3 Lemma 4.6 | cae3e81 | Mode A Algorithm 4 at the paper's radial sizes (k >= 209953) yields a hierarchy satisfying Def 4.1 (project validator and an independent checker), records no fallback, realizes every geodesic from the native entry, and Evaluate from a native entry equals an independent Dijkstra at every vertex; k = 209952 takes the recorded base case |
 | P4-OVERFLOW-E2E | DONE (test-only) | 0 | Sec 4.1-4.3 (Alg 3), Sec 5.1-5.4 (Alg 4, Lemma 5.10), Sec 8.3 (Alg 8); deviations D-23 to D-30 | 230e664 | Mode A paper_sssp and local_hierarchy->evaluate return the exact distances (verified by verify_sssp against the exact reference) on uint64 inputs whose auxiliary quantities leave 64 bits, and throw std::overflow_error when a distance reaches the sentinel |
 | P4-PROPERTY-EVAL | DONE (test-only) | 0 | Sec 4.3 Alg 2 l.2-12, Alg 3 l.3-11, Lemma 4.6 (l.885-920), Lemma 4.5 | f1a3619 | Seeded property tests with Catch2 generators and deterministic shrinking check the Evaluate invariants I1-I8 (research notes 02 sec 2.8) plus the hook-observable parts the I1-I8 checker leaves out (backward-rank offers >= nominal b, cursor order, per-node emission slots, nothing pending at the end) on shrinkable state-graph and base-case hierarchies, uint64 and exact dyadic double |
@@ -1403,6 +1404,17 @@ Do not edit by hand; edit the evidence files and regenerate.
 - Tests: `tests/differential/paper/test_paper_sssp_all_families.cpp`
 - Covers: `src/paper/sssp.cpp`, `src/paper/outer/*.cpp`, `src/paper/primitives/dijkstra.hpp`, `src/paper/primitives/edge_pairs*`
 - GREEN (exit 0, 2026-11-27T15:29:18+09:00) — `bash -c 'cmake --build --preset debug -j4 && ctest --preset debug -j4 -R "P4-DIFF-ALL"'`
+
+## P4-DIFF-MODE-B
+
+- Spec: All four named Q-03 settings run the outer construction on every generator family for at least 20 graph and RNG seeds, with exact integer/dyadic distances, valid trees, explicit fallback accounting and clustered local-radial coverage; unverifiable non-dyadic input is failure, not replacement success.
+- Test-only: Expand independent Bellman-Ford and shortest-path-tree verification; no solver behavior change. Mutation detection remains required before DONE.
+- Impl: -
+- Tests: `tests/differential/paper_experimental/test_thresholds_vs_bellman_ford.cpp`, `.tdd/ci-task.json`
+- Covers: `src/experimental/paper_experimental/sssp.cpp`, `src/paper/outer/shortest_paths.cpp`, `src/paper/owner/owner_distances.cpp`
+- GREEN (exit 0, 2026-12-01T16:22:31+00:00) — `ctest --preset ci -R 'Mode B full matrix\|PL-10: non-dyadic\|Q-64' --no-tests=error --output-on-failure`
+- REFACTOR (exit 0, 2026-12-01T16:27:04+00:00) — `ctest --preset ci -R 'Mode B full matrix\|PL-10: non-dyadic\|Q-64' --no-tests=error --output-on-failure`
+- REFACTOR (exit 0, 2026-12-02T02:17:40+09:00) — `uv run --offline python scripts/ci/wait.py ddb6b3e6843bc5fc982898a4e53e10a6ed1f21c9 --since 2026-12-01T00:00:00Z --timeout-min 1`
 
 ## P4-LOCAL-LARGE
 
