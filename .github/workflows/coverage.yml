@@ -1,0 +1,97 @@
+# Source-based line coverage (clang) for P4-COVERAGE. Dispatch only: it builds the `coverage`
+# preset (Debug, instrumented) and runs the whole ctest suite, which is slow.
+# Output: per-file line coverage of src/paper/ in the job summary, full report as an artifact.
+name: coverage
+
+run-name: ${{ inputs.ref != '' && format('{0} {1}', github.workflow, inputs.ref) || github.workflow }}
+
+on:
+  # A push to wip/coverage-* runs it before the file is on the default branch
+  # (workflow_dispatch only works for workflows that exist on the default branch).
+  push:
+    branches: ["wip/coverage-*"]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "commit to measure instead of the dispatched ref (empty = the dispatched ref)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.ref }}
+  cancel-in-progress: true
+
+env:
+  CTEST_OUTPUT_ON_FAILURE: "1"
+  CTEST_PARALLEL_LEVEL: "4"
+  CMAKE_BUILD_PARALLEL_LEVEL: "2"
+  # Same apt clang major as ci.yml; llvm-profdata/llvm-cov must match the compiler's version.
+  LLVM_MAJOR: "22"
+
+jobs:
+  coverage:
+    name: coverage (clang source-based)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+
+      - name: Install LLVM ${{ env.LLVM_MAJOR }} (apt)
+        run: |
+          set -euo pipefail
+          pkgs=()
+          command -v "clang++-${LLVM_MAJOR}" >/dev/null || pkgs+=("clang-${LLVM_MAJOR}")
+          command -v "llvm-profdata-${LLVM_MAJOR}" >/dev/null || pkgs+=("llvm-${LLVM_MAJOR}")
+          command -v ninja >/dev/null || pkgs+=(ninja-build)
+          if [ "${#pkgs[@]}" -gt 0 ]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends "${pkgs[@]}"
+          fi
+          {
+            echo "CXX=clang++-${LLVM_MAJOR}"
+            echo "LLVM_PROFDATA=$(command -v "llvm-profdata-${LLVM_MAJOR}")"
+            echo "LLVM_COV=$(command -v "llvm-cov-${LLVM_MAJOR}")"
+          } >> "$GITHUB_ENV"
+          "clang++-${LLVM_MAJOR}" --version
+          "llvm-cov-${LLVM_MAJOR}" --version
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Coverage accounting checks
+        run: uv run --locked pytest tests/python/test_coverage_report.py
+
+      # Same steps as `make coverage` (configure + build + ctest + merge + report), plus the
+      # HTML and lcov outputs. A failing test fails the job: no coverage number from a red suite.
+      - name: Build, test and measure
+        run: scripts/coverage.sh --html --lcov
+
+      - name: Validate and gate unique source line coverage
+        run: |
+          set -euo pipefail
+          report=build/coverage/coverage
+          git rev-parse HEAD > "$report/source-sha.txt"
+          python3 scripts/ci/coverage_report.py "$report/coverage.lcov" \
+            --out "$report/paper-lines.json" --markdown "$report/paper-lines.md"
+
+      - name: Publish coverage accounting summary
+        if: ${{ always() }}
+        run: |
+          report=build/coverage/coverage/paper-lines.md
+          if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Upload coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-report
+          path: build/coverage/coverage/
+          if-no-files-found: error
+          retention-days: 30

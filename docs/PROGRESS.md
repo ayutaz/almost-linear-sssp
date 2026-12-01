@@ -312,3 +312,11 @@ Where the module proposals in the three analysis documents disagreed on names or
   relative error 4.39043e-16, without tolerance changes. Original task JSONs were imported
   byte-for-byte after exact SHA/scope/event-prefix and mutation-hash validation. Full gates
   for both source snapshots were dispatched; neither task is DONE or integrated yet.
+
+- P4-COVERAGE accounting preparation: a strict LCOV reader now unions duplicate source/line
+  hits, validates each LF/LH against DA, rejects truncation or missing src/paper translation
+  units, retains missed line IDs, and checks 90% before rounding. Ten synthetic-fixture
+  tests passed through official RED/GREEN/REFACTOR; this is not measured project coverage.
+  The Linux coverage workflow preserves exact source SHA, uses four CTest processes,
+  keeps Werror, and permits no empty suite. Final coverage must be measured after the
+  wide-key and other test changes; no project percentage or DONE claim exists yet.
