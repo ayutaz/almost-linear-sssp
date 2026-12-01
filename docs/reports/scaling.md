@@ -93,6 +93,9 @@ timing samples per complete configuration, p95 is descriptive only.
 Fallback quantities are kept per reason, with original and contracted sizes and
 positive-denominator sample counts. Missing contraction counters and zero denominators
 remain undefined. Different reasons are never added into one coverage share.
+Even within one reason, region sizes are summed without deduplicating repeated regions
+or state copies. These normalized volumes can exceed 1 (Q-69); they are not unique
+physical-input coverage or the occurrence fractions `fallback_rate`/`reason_rate`.
 Operation counters measure specific instrumented work; constant parameter fields and
 branch flags are not work estimates. Zero counters cannot support a multiplicative fit.
 

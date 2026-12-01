@@ -52,6 +52,9 @@ The current reproduction assessment now includes freshly recounted mapping class
 92 component rows, 53 VERIFIED, 38 GREEN, 1 DEVIATES and 0 TODO, excluding the separate
 16-row threshold table. The two base-branch-only rows and numeric/model limits are explicit;
 these labels are not percentages of the theorem proved. Historical report bodies are retained.
+The protocol and scaling report now state Q-69's fallback-size units explicitly: sums of
+recorded region sizes are not deduplicated unique-input coverage and can exceed the
+normalizing denominator. Occurrence rates remain distinct; reported size ratios are not clipped.
 
 ## Continuation plan (2026-12-01)
 

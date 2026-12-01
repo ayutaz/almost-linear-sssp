@@ -83,7 +83,14 @@ About `practical-local` (task P5-PRACTICAL-LOCAL-BENCH):
   add different reasons (Q-69). A full fallback after zero-edge contraction has contracted
   vertex share 1 even when its original-input share is only `1/n`. Put both denominators and
   the shares next to timings; an undefined edge share is not zero.
-- Performance is **not measured** (it was not measured in this task). No number appears in this table.
+- Current measurements and results are tracked in the [reproduction report](../reports/reproduction.md).
+
+Fallback sizes describe the graphs passed to the recorded calls. Within one reason, the
+analysis sums record sizes without deduplicating repeated regions or state copies. The
+resulting size ratios can exceed 1 (Q-69); they describe normalized recorded fallback
+volume, not unique physical-input coverage. `fallback_rate` and `reason_rate` instead
+describe occurrence fractions. Do not clip the size ratios to 1 or treat them as percentages
+of distinct vertices or edges.
 
 ### 1.3 Weight types (`weight_type`)
 
