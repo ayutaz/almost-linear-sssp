@@ -274,13 +274,18 @@ OuterStates<W> build_outer_states(const CsrGraph<W>& g, const OwnerDecomposition
   return out;
 }
 
-#define SSSP_INSTANTIATE_OUTER_STATES(W)                                                          \
-  template bool outer_radial_deleted<W>(W, W, CalendarKey<W>, CalendarKey<W>);                    \
-  template OuterStates<W> build_outer_states<W>(                                                  \
-      const CsrGraph<W>&, const OwnerDecomposition<W>&, const owner::OuterEdgeClassification<W>&, \
-      const owner::AuxGraph<W>&, const std::vector<CalendarKey<W>>&, Diagnostics*);
-SSSP_INSTANTIATE_OUTER_STATES(std::uint64_t)
-SSSP_INSTANTIATE_OUTER_STATES(double)
-#undef SSSP_INSTANTIATE_OUTER_STATES
+template bool outer_radial_deleted<std::uint64_t>(std::uint64_t, std::uint64_t,
+                                                  CalendarKey<std::uint64_t>,
+                                                  CalendarKey<std::uint64_t>);
+template bool outer_radial_deleted<double>(double, double, CalendarKey<double>,
+                                           CalendarKey<double>);
+template OuterStates<std::uint64_t> build_outer_states<std::uint64_t>(
+    const CsrGraph<std::uint64_t>&, const OwnerDecomposition<std::uint64_t>&,
+    const owner::OuterEdgeClassification<std::uint64_t>&, const owner::AuxGraph<std::uint64_t>&,
+    const std::vector<CalendarKey<std::uint64_t>>&, Diagnostics*);
+template OuterStates<double> build_outer_states<double>(
+    const CsrGraph<double>&, const OwnerDecomposition<double>&,
+    const owner::OuterEdgeClassification<double>&, const owner::AuxGraph<double>&,
+    const std::vector<CalendarKey<double>>&, Diagnostics*);
 
 }  // namespace sssp::paper::outer
