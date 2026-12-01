@@ -8,6 +8,8 @@ As of 2026-12-02, origin saturation (382fe33, tested cb795f8; ci 46668717385 / s
 
 Targeted checkpoints (full gates pending): 42383f2 / Actions 46707103402 passed 12 wide-key/range items, including exact representable 2^62 paths, PL-7/PL-11 and genuine physical-overflow rejection. f7a91f7 / Actions 46707293822 checked 395 candidates, of which 300 had actual unaligned blocks, and completed 1,185 exact distance/tree checks at three sources per candidate. Exact P=1 route names isolate Sec 8.2; this is not a NameRoutes random-search trial. It detected 2/2 evaluator/parent mutations with restored source hashes. The strict double property recorded 600 evaluations / 13,096 vertex evaluations and maximum relative error 4.39043e-16, with unchanged hop-based tolerance. Mode B benchmark registration (79087f9, ci 46707632965 / sanitizer 46707639532) and coverage-accounting preparation (7002050, ci 46704429788 / sanitizer 46704437143) have passed their full gates and are integrated locally. Standard timings and final project coverage remain unmeasured.
 
+SC-14 closure: f7a91f7 passed full ci 46708286668 and sanitizer 46708293153 and was integrated locally in c0f9abf. The earlier targeted-only wording above is a prior checkpoint; combined-source validation and final coverage remain separate.
+
 **Status: draft for task P6-REPORT.** The structure and the settled content are written; every
 measured result is `not measured`. Nothing in this report is an estimate.
 
@@ -17,8 +19,6 @@ table), `docs/research/open-questions.md`, `docs/TASKS.md`, `docs/PROGRESS.md`, 
 `docs/design/benchmark_protocol.md`. Statuses below are copied from `PAPER_MAPPING.md`; if they
 change, regenerate the affected sections. Work that exists only on task branches is not a result
 of this report; it is listed with its state in 7.3.
-
-SC-14 closure: f7a91f7 passed full ci 46708286668 and sanitizer 46708293153 and was integrated locally in c0f9abf. The earlier targeted-only wording above is a prior checkpoint; combined-source validation and final coverage remain separate.
 
 ## 1. Subject
 
