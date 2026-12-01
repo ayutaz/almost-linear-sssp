@@ -16,6 +16,18 @@
     ]
   },
   "phase": "RED",
-  "events": [],
+  "events": [
+    {
+      "phase": "RED",
+      "tests": [
+        "unit:wide keys preserve scaled uint64 values and exact sentinel semantics"
+      ],
+      "command": "ctest --preset ci -R 'wide keys preserve' --no-tests=error --output-on-failure",
+      "exit_code": 8,
+      "reason": "The explicit UInt128 key is rejected by WeightTraits, LengthScalar and SplitFindminKey in strict C++20; the new support assertion must fail before enabling wide scaled Alg 7 keys.",
+      "timestamp": "2026-12-01T15:48:08+00:00",
+      "output_tail": "  REQUIRE( supported )\nwith expansion:\n  false\n\n===============================================================================\ntest cases: 1 | 1 failed\nassertions: 1 | 1 failed\n\n\n\n0% tests passed, 1 tests failed out of 1\n\nLabel Time Summary:\nunit    =   0.01 sec*proc (1 test)\n\nTotal Test time (real) =   0.08 sec\n\nThe following tests FAILED:\n\t554 - unit:wide keys preserve scaled uint64 values and exact sentinel semantics (Failed) unit\nErrors while running CTest"
+    }
+  ],
   "commit": null
 }

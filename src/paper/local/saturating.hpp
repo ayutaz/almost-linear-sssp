@@ -20,7 +20,7 @@ namespace sssp::paper::sat {
 /// a + b, or infinity if the sum does not fit (integers) or overflows (floating point).
 template <class W>
 W add(W a, W b) {
-  if constexpr (std::is_integral_v<W>) {
+  if constexpr (sssp::detail::is_unsigned_integer_v<W>) {
     constexpr W kInf = WeightTraits<W>::infinity();
     if (a >= kInf - b) return kInf;
     return static_cast<W>(a + b);

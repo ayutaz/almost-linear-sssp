@@ -28,7 +28,7 @@
 namespace sssp::paper::model {
 
 template <class W>
-concept LengthScalar = std::unsigned_integral<W> || std::floating_point<W>;
+concept LengthScalar = sssp::detail::is_unsigned_integer_v<W> || std::floating_point<W>;
 
 /// A nonnegative length or +infinity. Default-constructed value is the finite zero.
 template <LengthScalar W>

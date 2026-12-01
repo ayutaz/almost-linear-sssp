@@ -172,3 +172,19 @@ only comparison-addition operations on weights. Overflow guards in `checked_add`
 counted (bookkeeping outside the model). Limitation: `validate_edges` only validates signed
 or floating-point `W`, so a negative or NaN `Counted<double>` weight is not rejected at graph
 construction; build the graph from validated raw weights first.
+
+## 9. Internal wide keys (D-36)
+
+`sssp::detail::UInt128` is an explicit unsigned 128-bit representation for internal scaled
+keys. WeightTraits reserves its maximum (2^128 - 1) for infinity; checked additions reaching
+that sentinel throw, and auxiliary saturating sums clamp there without wrapping. LenOps and
+split-findmin accept this scalar explicitly even when strict C++20 standard-library integral
+traits do not recognise it. No standard-library trait is specialised. The existing uint64
+and double contracts and external input formats stay the same. A wide forest sum is not
+widened again; callers must establish that their auxiliary bound fits 128 bits.
+
+P3-WIDE-KEY-PRIMITIVES pins keys above 2^64, including 2^71, and sentinel boundaries. Its RED
+is the supported=false assertion on a771766 (Actions 46682633634); implementation CI is
+pending. This is a prerequisite, not completion of Alg 7/8 wide scaled keys (Q-85). The
+128-bit numeric representation is outside the paper's opaque-real model; primitive
+comparisons/additions keep their operation counts.

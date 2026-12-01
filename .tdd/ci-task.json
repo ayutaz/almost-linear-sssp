@@ -1,7 +1,6 @@
 {
   "task_id": "P3-WIDE-KEY-PRIMITIVES",
-  "phases": ["RED"],
-  "reason": "The explicit UInt128 key is rejected by WeightTraits, LengthScalar and SplitFindminKey in strict C++20; the new support assertion must fail before enabling wide scaled Alg 7 keys.",
-  "test_regex": "wide keys preserve",
+  "phases": ["GREEN", "REFACTOR"],
+  "test_regex": "wide keys preserve|length|split.findmin",
   "targets": ["sssp_unit_tests"]
 }

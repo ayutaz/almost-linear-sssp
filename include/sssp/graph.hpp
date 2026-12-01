@@ -14,6 +14,8 @@
 #include <type_traits>
 #include <vector>
 
+#include "sssp/detail/wide_integer.hpp"
+
 namespace sssp {
 
 using Vertex = std::uint32_t;
@@ -28,7 +30,7 @@ template <class W, class Enable = void>
 struct WeightTraits;
 
 template <class W>
-struct WeightTraits<W, std::enable_if_t<std::is_integral_v<W> && std::is_unsigned_v<W>>> {
+struct WeightTraits<W, std::enable_if_t<detail::is_unsigned_integer_v<W>>> {
   static constexpr bool is_exact = true;
   static constexpr W infinity() noexcept { return std::numeric_limits<W>::max(); }
   static constexpr W zero() noexcept { return W{0}; }
