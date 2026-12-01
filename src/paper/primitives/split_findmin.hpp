@@ -72,7 +72,7 @@ struct SfmMin {
 
 /// Keys: unsigned integers or floating point, with WeightTraits<Key>::infinity() as +inf.
 template <class Key>
-concept SplitFindminKey = (std::unsigned_integral<Key> || std::floating_point<Key>) &&
+concept SplitFindminKey = (sssp::detail::is_unsigned_integer_v<Key> || std::floating_point<Key>) &&
                           requires { WeightTraits<Key>::infinity(); };
 
 /// Strict order on records: (key, index) lexicographic, see the header comment.
