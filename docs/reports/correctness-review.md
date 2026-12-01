@@ -21,7 +21,29 @@ The PDF/text are local research inputs and are not redistributed here.
 | Sec 7/8 wide keys | Scaled R/U+ and radial coordinates can exceed 64 bits while physical distances fit | d328081: both 55-item phases in 46718600103; ci 46718598483 / sanitizer 46718603875; integrated 747e769 | Repair verified at valid-AuxGraph boundary |
 | Mode B | Four named Q-03 settings, all ten families, 20 seeds, two weight types, local clusters | ddb6b3e; ci 46691984229 / sanitizer 46691992397; distance/parent/branch mutants detected 3/3 | Verification task DONE |
 | Sec 8.2 SC-14 | Exact distances and trees on at least 300 actual unaligned inputs | f7a91f7 / 46707293822: 395 candidates, 300 qualifying, 1185 BF/tree checks; mutants detected 2/2 | Full ci 46708286668 / sanitizer 46708293153 passed; integrated c0f9abf |
-| Coverage | At least 90% of unique executable lines in src/paper; explain gaps | Strict LCOV accounting prepared at 7002050; actual final-source measurement not yet run | Unmeasured |
+| Coverage | At least 90% of unique executable lines in src/paper; explain gaps | 2c44d5d / 46726451195: 1650 CTest passed; accounting failed. 68277c2 / 46743115824: strict HTML/DA + full mapping denominator rerun | Final percentage not accepted |
+
+## Combined-source validation
+
+Frozen combined C++ source 2c44d5d passed ci 46726448088 and sanitizer 46726454516.
+The built-tool repair 2cf8ceb retains identical src/include/tools/build inputs and passed
+ci 46733989041 and sanitizer 46733996187. Its actual Debug Python suite recorded 988
+passes / 2 conditional skips; Release interoperability recorded 104 passes / no skips.
+These are separate compiled modes, not additional benchmark samples.
+
+Coverage 46726451195 on 2c44d5d passed every one of 1650 CTest items and exported its
+profile. Its accounting gate failed; no final percentage is accepted. Strict HTML/DA
+cross-checking and a mapping-only denominator that retains omitted profile lines are
+being validated at 68277c2 / coverage 46743115824. The 90% criterion is unchanged.
+
+Q-79 now records the finite uint64 SC-14/PL-11 closure. Q-82 records the implemented
+original/contracted per-reason fallback policy. Q-87 explicitly documents the double
+range and rejected inputs; broader real-weight outer support remains open. Other report
+caveats include Q-05/43 (word-model choices), Q-45 (small-P acceptance), Q-50
+(contracted-height interpretation), Q-86 (numeric exception type), Q-88 (outer t=1),
+Q-89 (test-side outer checker), Q-90 (large caller-supplied c0), Q-91 (mutated normalized
+inputs), and Q-92 (large atoms are necessary, not guaranteed). See the current
+[question register](../research/open-questions.md); none is silently resolved by a green CI.
 
 ## Scope of the recorded observations
 
@@ -65,8 +87,8 @@ The live mapping and API comments are synchronized in the closure documentation.
 
 ## Remaining closure and limits
 
-Final combined-source validation and the final >=90% coverage
-report remain required. D-35's outward-rounded gaps may increase evaluator work. D-36 is a
+Combined-source gates have passed at the snapshots above. The final >=90% coverage
+report remains required. D-35's outward-rounded gaps may increase evaluator work. D-36 is a
 numeric-representation deviation; its valid-AuxGraph boundary does not establish every
 upstream projected-routing representation limit. Existing double rejection conditions and
 open questions remain explicit caveats. Finite differential samples and operation counters
