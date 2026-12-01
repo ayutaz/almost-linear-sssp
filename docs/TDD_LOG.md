@@ -143,6 +143,8 @@ Do not edit by hand; edit the evidence files and regenerate.
 | P5-LOCAL-UNIFY | DONE | 2 | Sec 5.4 l.1182-1243, Alg 4 l.10-12, Lemma 5.10 proof l.1265-1300; Sec 8.2 l.2081-2091 (entry point only) | 4cf78b0 | One shared, constant-injectable Sec 5.4 assembly core (support grid, simultaneous merges, links, child order) in src/paper/local/assembly_core; Mode A calls it with the paper's constants (c = 10, N^16) and Mode B with D-8 / D-11, with outputs and counters bit-identical to the pre-refactor code (pinned hashes); the support-grid entry point is callable from the header for Sec 8.2 |
 | P5-PRACTICAL-LOCAL-BENCH | DONE | 1 | none (Mode C, paper-inspired; no Theorem 1 claim) | 9a122d0 | sssp_bench_runner accepts practical-local (uint64 only, mode practical-optimized), refuses double with exit 3, and the record carries the per-record fallback block |
 | P5-PRACTICAL-LOCAL | DONE | 1 | Alg 8 l.2 and l.6 (Lemma 8.5), Alg 4 l.6-12 (Sec 5.1-5.4, Lemma 5.10), Sec 4.1-4.3 (Alg 2, Alg 3, Lemma 4.6); deviations D-8, D-11, D-14; Mode C steps not in the paper are labelled | 2d293fd | Mode C practical::local_sssp: zero-edge contraction, local hierarchy (exact-height D-11 or Lambda grid D-8) with one reused normalisation, Evaluate and Lemma 8.5 tree restoration give distances equal to Bellman-Ford and Dijkstra and pass verify_sssp; every chosen optimisation is logged by name and every direct-search region is a FallbackRecord |
+| P6-BENCH-PLAN-PRACTICAL | DONE | 1 | none | 6df64ec2e6dbf04625958c70990e0d62884e403b | Every default profile schedules practical-local for each supported uint64 graph configuration and build, and never schedules it for double weights; plotting keeps the existing neutral fallback colour. |
+| P6-FALLBACK-SHARE-DENOM | DONE | 2 | Q-82; P4-REVIEW-outer item 16; CLAUDE fallback reporting policy | 10ef2c88b2f65c9390345b1d1ef3f97331b90b6b | Fallback tables distinguish original and contracted graph sizes and shares per reason, report full contracted fallback as one even after zero-edge contraction, and leave missing or zero denominators unknown rather than fabricating a share. |
 | P6-SCALING-TOOL | DONE | 1 | none | 3d36aba | scripts/scaling_fit.py fits c*m, c*(m + n logloglog n), c*(m + n log n), c*m log n and c*m^alpha to release timing medians and release-diag operation counts per algorithm/family/weight type, and refuses with a stated reason when there are fewer than 4 sizes, less than 2 orders of magnitude, or no recorded fallback share |
 
 ## P0-BOOTSTRAP
@@ -1483,6 +1485,29 @@ Do not edit by hand; edit the evidence files and regenerate.
 - Covers: `src/paper/outer/contract_restore.hpp`, `src/paper/local/owner_decomposition.hpp`, `src/paper/local/radial_states.hpp`, `src/paper/local/threshold_joins.hpp`, `src/experimental/paper_experimental/local_assembly.hpp`, `src/paper/hierarchy/normalize.hpp`, `src/paper/hierarchy/child_order.hpp`, `src/paper/hierarchy/evaluate.hpp`
 - RED (exit 1, 2026-11-27T15:23:43+09:00): missing header experimental/practical/local_sssp.hpp: practical::local_sssp, PracticalOptions, option_log, record_options and the fallback reasons do not exist yet — `bash -c 'cmake --build --preset debug -j4 --target sssp_unit_tests sssp_differential_tests 2>&1 \| grep -E "error\|FAILED\|ninja:" \| head -12; test ${PIPESTATUS[0]} -eq 0 && ctest --preset debug -j4 -R "practical"'`
 - GREEN (exit 0, 2026-11-27T15:38:34+09:00) — `bash -c 'cmake --build --preset debug -j4 --target sssp_unit_tests sssp_differential_tests sssp_property_tests 2>&1 \| tail -3 && ctest --preset debug -j4 -R "practical" 2>&1 \| tail -40'`
+
+## P6-BENCH-PLAN-PRACTICAL
+
+- Spec: Every default profile schedules practical-local for each supported uint64 graph configuration and build, and never schedules it for double weights; plotting keeps the existing neutral fallback colour.
+- Impl: `scripts/bench/plan.py`
+- Tests: `tests/python/test_bench_plan.py`
+- RED (exit 1, 2026-12-01T23:33:30+09:00): Default smoke, standard and full job plans omit the registered practical-local solver although explicitly requesting it already produces its supported uint64 jobs. — `uv run --offline pytest tests/python/test_bench_plan.py -k default_profiles_include`
+- GREEN (exit 0, 2026-12-01T23:34:23+09:00) — `uv run --offline pytest tests/python/test_bench_plan.py`
+- REFACTOR (exit 0, 2026-12-01T23:35:56+09:00) — `uv run --offline pytest tests/python/test_bench_plan.py tests/python/test_bench_schema.py tests/python/test_bench_analyze.py --basetemp .cache/pytest-bench-plan --tb=short`
+- REFACTOR (exit 0, 2026-12-02T00:43:33+09:00) — `python scripts/ci/wait.py 132a6791e22851a529a1cfe96bed1e26bb1d9e01 --since 2026-12-01T14:50:00Z --timeout-min 1 --interval 30`
+
+## P6-FALLBACK-SHARE-DENOM
+
+- Spec: Fallback tables distinguish original and contracted graph sizes and shares per reason, report full contracted fallback as one even after zero-edge contraction, and leave missing or zero denominators unknown rather than fabricating a share.
+- Impl: `scripts/analyze_results.py`, `scripts/scaling_fit.py`
+- Tests: `tests/python/test_bench_analyze.py`, `tests/python/test_scaling_fit.py`
+- RED (exit 1, 2026-12-01T23:46:19+09:00): Existing fallback summaries have no contracted denominators or sample coverage and aggregate different reasons into one share, so a fully-fallback zero-contracted graph appears as only 1/64 covered. — `uv run --offline pytest tests/python/test_bench_analyze.py -k 'fallback_shares_distinguish or fallback_reasons_are_never or contracted_fallback_share' --tb=short`
+- GREEN (exit 0, 2026-12-01T23:46:57+09:00) — `uv run --offline pytest tests/python/test_bench_analyze.py -k 'fallback_shares_distinguish or fallback_reasons_are_never or contracted_fallback_share' --tb=short`
+- RED (exit 1, 2026-12-01T23:48:56+09:00): The scaling report repeats the original denominator bug, sums different fallback reasons, and prefers incomplete release metadata over available contracted sizes from diagnostics; the same per-reason policy must apply to every fit. — `uv run --offline pytest tests/python/test_scaling_fit.py -k 'scaling_fallback_preserves or scaling_prefers_complete' --tb=short`
+- RED (exit 1, 2026-12-01T23:49:11+09:00): Corrects the preceding RED setup mistake (missing json import). Both failures now test the intended behaviour: missing per-reason contracted metadata column and selection of incomplete release metadata instead of complete diagnostics. — `uv run --offline pytest tests/python/test_scaling_fit.py -k 'scaling_fallback_preserves or scaling_prefers_complete' --tb=short`
+- GREEN (exit 0, 2026-12-01T23:49:48+09:00) — `uv run --offline pytest tests/python/test_bench_analyze.py tests/python/test_scaling_fit.py -k 'fallback_shares_distinguish or fallback_reasons_are_never or contracted_fallback_share or scaling_fallback_preserves or scaling_prefers_complete' --tb=short`
+- REFACTOR (exit 0, 2026-12-01T23:51:26+09:00) — `uv run --offline pytest tests/python/test_bench_analyze.py tests/python/test_scaling_fit.py tests/python/test_bench_schema.py --basetemp .cache/pytest-fallback --tb=short`
+- REFACTOR (exit 0, 2026-12-02T00:43:28+09:00) — `python scripts/ci/wait.py 132a6791e22851a529a1cfe96bed1e26bb1d9e01 --since 2026-12-01T14:50:00Z --timeout-min 1 --interval 30`
 
 ## P6-SCALING-TOOL
 

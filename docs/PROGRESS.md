@@ -2,7 +2,7 @@
 
 Read this first when resuming work (then `docs/TASKS.md`, then `uv run python scripts/tdd.py status`).
 
-Last updated: 2026-12-01 (execution of the six-stage continuation plan authorised).
+Last updated: 2026-12-02 (execution of the authorised six-stage continuation plan).
 
 ## Continuation plan (2026-12-01)
 
@@ -217,3 +217,11 @@ Where the module proposals in the three analysis documents disagreed on names or
 - Double RED: completed Ubuntu Debug labels job 142724160662 of run 46670505823 shows 704 property assertion failures and both regression cases fail, including actual distance 4 instead of exact 5. Full run is still being tracked; no implementation change yet.
 - Task-specific CI infrastructure: work/p0-ci-task-evidence in .cache/work-ci-evidence, implementation 117fafa. It validates configure/build/nonempty discovery before calling tdd.py and uploads the unchanged generated evidence plus exact source SHA and logs. Related checks: 39 tests passed; targeted Windows encoding/temp checks also pass with UTF-8 and an ignored TMPDIR. A broader Windows harness run had 100 passed and 2 environment failures, which were not recorded as REFACTOR. Full CI will run on Linux.
 - The same infrastructure fixes escaped Windows path redaction and adds audited redact-task for text-only privacy cleanup. Phases, outcomes and timestamps are preserved. New evidence was sanitised before committing; raw local logs remain ignored.
+
+## Important changes after measurement-preparation CI (2026-12-02)
+
+- Remote main e7c63e8 contains the origin/calendar repairs. Combined-main ci 46680753611 and sanitizer 46680754107 are queued; benchmark smoke 46680753730 is running, not a standard measurement.
+- Measurement preparation 132a679: ci 46672965164 and sanitizer 46672974662 succeeded; integrated locally in b12b6a8. P6-FALLBACK-SHARE-DENOM and P6-BENCH-PLAN-PRACTICAL are DONE via the official CLI. The wait commands observe existing runs, not additional executions. Standard measurements remain unmeasured.
+- Double implementation 46f8f18 with CI infrastructure is a9560bd on wip/task-evidence-rounding. Targeted Linux run 46681686666 succeeded: 26 CTest items, including 600 full-mantissa exact-reference evaluations, both regressions and overflow/subnormal interval bounds, GREEN then REFACTOR. Unchanged artifact evidence and source SHA were checked and imported into the worktree. Full ci 46681686728 and sanitizer 46681696574 remain pending; no DONE or main merge yet.
+- CI infrastructure 117fafa: targeted bootstrap 46678029246 and sanitizer 46678043293 succeeded; full ci 46678033270 has all test/lint jobs green and its result job queued. Do not treat this as a final success until the result completes.
+- Wide-key prerequisite P3-WIDE-KEY-PRIMITIVES is test-only a771766 on wip/task-evidence-wide-primitives (.cache/work-wide). It pins exact keys above 2^64, LenOps, split-findmin and sentinel semantics; targeted RED run 46682633634 is queued. No primitive implementation changed before RED. Alg 7 integration remains a separate pending step.

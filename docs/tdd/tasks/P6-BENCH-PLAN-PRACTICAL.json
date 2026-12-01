@@ -10,7 +10,7 @@
       "tests/python/test_bench_plan.py"
     ]
   },
-  "phase": "REFACTOR",
+  "phase": "DONE",
   "events": [
     {
       "phase": "RED",
@@ -36,7 +36,17 @@
       "exit_code": 0,
       "timestamp": "2026-12-01T23:35:56+09:00",
       "output_tail": "........................................................................ [ 62%]\n...........................................                              [100%]\n115 passed in 21.77s"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "Full CI and sanitizer for combined 132a6791e22851a529a1cfe96bed1e26bb1d9e01 (existing Actions runs; observation only)"
+      ],
+      "command": "python scripts/ci/wait.py 132a6791e22851a529a1cfe96bed1e26bb1d9e01 --since 2026-12-01T14:50:00Z --timeout-min 1 --interval 30",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T00:43:33+09:00",
+      "output_tail": "00:43 132a679 ci run 46672965164: success\n00:43 132a679 sanitizer run 46672974662: success\n132a679 GREEN"
     }
   ],
-  "commit": null
+  "commit": "6df64ec2e6dbf04625958c70990e0d62884e403b"
 }
