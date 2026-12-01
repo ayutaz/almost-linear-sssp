@@ -1,0 +1,42 @@
+{
+  "id": "P6-BENCH-PLAN-PRACTICAL",
+  "spec": "Every default profile schedules practical-local for each supported uint64 graph configuration and build, and never schedules it for double weights; plotting keeps the existing neutral fallback colour.",
+  "paper_ref": "none",
+  "files": {
+    "impl": [
+      "scripts/bench/plan.py"
+    ],
+    "tests": [
+      "tests/python/test_bench_plan.py"
+    ]
+  },
+  "phase": "REFACTOR",
+  "events": [
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_bench_plan.py -k default_profiles_include",
+      "exit_code": 1,
+      "reason": "Default smoke, standard and full job plans omit the registered practical-local solver although explicitly requesting it already produces its supported uint64 jobs.",
+      "timestamp": "2026-12-01T23:33:30+09:00",
+      "output_tail": "\ntests\\python\\test_bench_plan.py:26: AssertionError\n___ test_default_profiles_include_every_supported_practical_local_job[full] ___\n\nprofile = 'full'\n\n    @pytest.mark.parametrize(\"profile\", tuple(plan.PROFILES))\n    def test_default_profiles_include_every_supported_practical_local_job(profile):\n        jobs = plan.build_jobs(profile, order_seed=7)\n        actual = {job for job in jobs if job.algorithm == \"practical-local\"}\n>       assert actual, \"the registered Mode C solver must participate in default comparisons\"\nE       AssertionError: the registered Mode C solver must participate in default comparisons\nE       assert set()\n\ntests\\python\\test_bench_plan.py:26: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/python/test_bench_plan.py::test_default_profiles_include_every_supported_practical_local_job[smoke]\nFAILED tests/python/test_bench_plan.py::test_default_profiles_include_every_supported_practical_local_job[standard]\nFAILED tests/python/test_bench_plan.py::test_default_profiles_include_every_supported_practical_local_job[full]\n3 failed, 14 deselected in 1.04s"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_bench_plan.py",
+      "exit_code": 0,
+      "timestamp": "2026-12-01T23:34:23+09:00",
+      "output_tail": ".................                                                        [100%]\n17 passed in 1.53s"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_bench_plan.py tests/python/test_bench_schema.py tests/python/test_bench_analyze.py --basetemp .cache/pytest-bench-plan --tb=short",
+      "exit_code": 0,
+      "timestamp": "2026-12-01T23:35:56+09:00",
+      "output_tail": "........................................................................ [ 62%]\n...........................................                              [100%]\n115 passed in 21.77s"
+    }
+  ],
+  "commit": null
+}

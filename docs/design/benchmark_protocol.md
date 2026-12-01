@@ -50,6 +50,8 @@ Meaning of `mode`:
 
 Jobs of `dijkstra-radix` × `double` are not created by the plan (`scripts/bench/plan.py`). They are out of scope and are not made into failure records either.
 `practical-local` × `double` is treated the same way (the runner refuses with exit code 3; it does not substitute another algorithm).
+All default profiles include `practical-local` for supported `uint64` configurations. Plots use
+the existing neutral colour for this algorithm; adding it does not introduce a ninth palette slot.
 
 About `paper-faithful` / `paper-faithful-d1`:
 
