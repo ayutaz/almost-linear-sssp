@@ -44,8 +44,10 @@
 // Range of the arithmetic (overflow rule of include/sssp/paper.hpp). Root distances and charges
 // are auxiliary quantities, not path lengths, so they never raise:
 //   * integer W: root distances and charges are formed in ForestLength<W> = unsigned __int128
-//     and are exact (fewer than 2^32 links of less than 2^64 each on a root path; a charge is
-//     saturated at 2^128 - 1, which no input that fits in memory reaches). A gap below the
+//     with saturating additions (D-36 also instantiates wide Alg 7 keys). For uint64 inputs,
+//     root paths have fewer than 2^32 links of less than 2^64 each and remain exact. Saturated
+//     endpoint root sums give an infinite distance bound, never infinity minus infinity.
+//     A gap below the
 //     sentinel WeightTraits<W>::infinity() is returned exactly; a larger one is returned as
 //     infinity(), which is still an upper bound on the walk (the saturation of D-13 applied to
 //     g). [Deviation candidate: the 128-bit intermediate is a numeric representation the

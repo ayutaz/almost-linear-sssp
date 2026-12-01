@@ -83,8 +83,8 @@ AuxGraph<W> make_aux(std::size_t n, std::vector<Edge<W>> edges, std::vector<Edge
 }
 
 template <class W>
-W scaled(W x) {
-  return W{128} * x;
+sssp::paper::CalendarKey<W> scaled(W x) {
+  return sssp::paper::CalendarKey<W>{128} * x;
 }
 
 template <class W>
@@ -171,7 +171,8 @@ TEMPLATE_TEST_CASE("Alg 7 on example A: root shortcut and padded family proposal
   const auto res = owner_distances(aux, &diag, opt);
   CHECK(res.distance == std::vector<W>{W{0}, W{10}, W{20}, W{11}, W{21}});
   CHECK(res.scaled_distance ==
-        std::vector<W>{W{0}, scaled(W{10}), scaled(W{20}), scaled(W{11}), scaled(W{21})});
+        std::vector<sssp::paper::CalendarKey<W>>{W{0}, scaled(W{10}), scaled(W{20}), scaled(W{11}),
+                                                 scaled(W{21})});
 
   // Alg 7 l.4-5.
   const auto& fam = res.families;
@@ -179,14 +180,15 @@ TEMPLATE_TEST_CASE("Alg 7 on example A: root shortcut and padded family proposal
   REQUIRE(fam.num_families() == 1);
   CHECK(fam.offsets == std::vector<std::uint32_t>{0, 4});
   CHECK(fam.order == std::vector<std::uint32_t>{0, 1, 2, 3});
-  CHECK(fam.gap == std::vector<W>{scaled(W{10}), scaled(W{10}), scaled(W{10}), W{0}});
-  CHECK(fam.horizon == std::vector<W>{scaled(W{40})});
+  CHECK(fam.gap == std::vector<sssp::paper::CalendarKey<W>>{scaled(W{10}), scaled(W{10}),
+                                                            scaled(W{10}), W{0}});
+  CHECK(fam.horizon == std::vector<sssp::paper::CalendarKey<W>>{scaled(W{40})});
   CHECK(fam.preorder == std::vector<std::uint32_t>{0, 1, 2, 3, 4});
   CHECK(res.activation_records == 129);
 
   // Registrations at the due minima; every singleton atom lives for one cell.
-  CHECK(res.registration ==
-        std::vector<W>{scaled(W{10}), scaled(W{20}), scaled(W{11}), scaled(W{21})});
+  CHECK(res.registration == std::vector<sssp::paper::CalendarKey<W>>{scaled(W{10}), scaled(W{20}),
+                                                                     scaled(W{11}), scaled(W{21})});
   CHECK(res.atom_cells == std::vector<std::uint32_t>{1, 1, 1, 1});
   CHECK(res.radial_atom == std::vector<std::uint8_t>{0, 0, 0, 0});
 
@@ -228,14 +230,15 @@ TEMPLATE_TEST_CASE("Alg 7 on example B: a two-atom family with an internal chord
   CHECK(res.distance == std::vector<W>{W{0}, W{1000}, W{1003}, W{1001}, W{1101}, W{1105}});
 
   REQUIRE(res.atoms.num_atoms() == 2);
-  CHECK(res.atoms.length == std::vector<W>{W{6}, W{4}});
+  CHECK(res.atoms.length == std::vector<sssp::paper::CalendarKey<W>>{W{6}, W{4}});
   const auto& fam = res.families;
   REQUIRE(fam.num_families() == 1);
   CHECK(fam.order == std::vector<std::uint32_t>{0, 1});
-  CHECK(fam.gap == std::vector<W>{scaled(W{106}), W{0}});
-  CHECK(fam.horizon == std::vector<W>{scaled(W{1110})});
+  CHECK(fam.gap == std::vector<sssp::paper::CalendarKey<W>>{scaled(W{106}), W{0}});
+  CHECK(fam.horizon == std::vector<sssp::paper::CalendarKey<W>>{scaled(W{1110})});
   CHECK(res.activation_records == 36);
-  CHECK(res.registration == std::vector<W>{scaled(W{1000}), scaled(W{1101})});
+  CHECK(res.registration ==
+        std::vector<sssp::paper::CalendarKey<W>>{scaled(W{1000}), scaled(W{1101})});
   CHECK(res.atom_cells == std::vector<std::uint32_t>{1, 1});
 
   // The exit 3 -> 4 is the only effective interatom decrease; the family proposal is capped.

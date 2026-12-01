@@ -50,11 +50,13 @@
 //
 // Units (Lemma 7.3 l.1723-1724, "after scaling all quantities by a fixed power of two"): the
 // calendars store every value as 2^7 times the length it stands for (calendars.hpp). Alg 7 runs
-// entirely in those units: R is scaled by calendar_scale (which must fit, D-20), and w', L_Y,
+// entirely in those units: D-36 uses UInt128 keys for unsigned integer inputs, and R, w', L_Y,
 // horizons and gaps by saturating doublings and sums (D-?: they are only compared with finite
 // scaled values, so a saturated value acts as the exact one), so the cells [i q, (i + 1) q) are
 // exact for integer lengths. The scaled distances
-// 2^7 J are returned in scaled_distance; distance = J is obtained by seven exact halvings.
+// 2^7 J are returned in wide scaled_distance; distance = J is obtained by seven exact halvings.
+// The auxiliary input-unit distance view saturates at W's sentinel when needed; Sec 8 uses
+// scaled_distance directly, retaining every high bit. For double, D-20's checks remain.
 // [D-21] The halvings are a deviation: halving is not one of the Sec 2 operations. Every emitted
 // value is a sum of scaled lengths, so for integers the low seven bits are zero (checked) and for
 // double the halvings are exact for normal values. Sec 8 consumes scaled_distance, taken before

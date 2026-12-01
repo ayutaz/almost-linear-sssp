@@ -112,7 +112,7 @@ TEMPLATE_TEST_CASE("build_outer_states: hand example in Mode A (one pivot)", "[o
   EdgeClassification expected_cls{std::vector<EdgeClass>(7, EdgeClass::kRadial),
                                   std::vector<std::uint32_t>(7, sssp::paper::kNoCorridor)};
   expected_cls.edge_class[5] = EdgeClass::kOmitted;
-  std::vector<W> coord;
+  std::vector<sssp::paper::CalendarKey<W>> coord;
   for (const W x : j_expected) coord.push_back(W{128} * x);
   const auto ref = sssp::paper::build_radial_states(c.g, coord, expected_cls, 4);
   CHECK(os.states.shell_ratio_log2 == 4);

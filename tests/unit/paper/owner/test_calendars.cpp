@@ -136,7 +136,14 @@ TEMPLATE_TEST_CASE("calendar_scale multiplies by 2^7", "[unit][calendars]", std:
   CHECK(calendar_scale(W{0}) == W{0});
   CHECK(calendar_scale(W{3}) == W{384});
   if constexpr (std::is_floating_point_v<W>) CHECK(calendar_scale(W{0.25}) == W{32});
-  CHECK_THROWS_AS(calendar_scale(std::numeric_limits<W>::max()), std::overflow_error);
+  if constexpr (std::is_floating_point_v<W>) {
+    CHECK_THROWS_AS(calendar_scale(std::numeric_limits<W>::max()), std::overflow_error);
+  } else {
+    using Key = sssp::paper::CalendarKey<W>;
+    CHECK(calendar_scale(std::numeric_limits<W>::max()) == sssp::WeightTraits<Key>::infinity());
+    const W finite = std::numeric_limits<W>::max() - 1;
+    CHECK(calendar_scale(finite) == Key{finite} * 128);
+  }
 }
 
 TEMPLATE_TEST_CASE("Sec 7.3 pieces, grids, widths and upper markers on the hand example",
@@ -173,15 +180,17 @@ TEMPLATE_TEST_CASE("Sec 7.3 pieces, grids, widths and upper markers on the hand 
   CHECK(cal.radius_index == std::vector<std::uint32_t>{nr, 7, 7, 7, 9, 7, 7, 7, 9});
   CHECK(cal.width_index == std::vector<std::uint32_t>{nr, 2, 2, 2, 4, 2, 2, 2, 4});
   CHECK(cal.upper_index == std::vector<std::uint32_t>{nr, 8, 8, 8, 10, 8, 8, 8, 10});
-  CHECK(cal.width == std::vector<W>{W{0}, W{256}, W{256}, W{256}, W{1024}, W{400000}, W{400000},
-                                    W{400000}, W{1024}});
-  CHECK(cal.upper == std::vector<W>{W{0}, W{16384}, W{16384}, W{16384}, W{65536}, W{25600000},
-                                    W{25600000}, W{25600000}, W{65536}});
+  CHECK(cal.width == std::vector<sssp::paper::CalendarKey<W>>{W{0}, W{256}, W{256}, W{256}, W{1024},
+                                                              W{400000}, W{400000}, W{400000},
+                                                              W{1024}});
+  CHECK(cal.upper == std::vector<sssp::paper::CalendarKey<W>>{W{0}, W{16384}, W{16384}, W{16384},
+                                                              W{65536}, W{25600000}, W{25600000},
+                                                              W{25600000}, W{65536}});
   CHECK(cal.calendar == std::vector<std::uint32_t>{kNoCalendar, 1, 1, 1, 0, 2, 2, 2, 0});
   // Every vertex: 32 q <= 2^7 r < 64 q and 2^7 R < U+ <= 2^8 R.
   for (Vertex v = 1; v < aux.num_vertices(); ++v) {
-    const W sr = calendar_scale(aux.radius[v]);
-    const W sR = calendar_scale(aux.owner_distance[v]);
+    const auto sr = calendar_scale(aux.radius[v]);
+    const auto sR = calendar_scale(aux.owner_distance[v]);
     CHECK(W{32} * cal.width[v] <= sr);
     CHECK(sr < W{64} * cal.width[v]);
     CHECK(sR < cal.upper[v]);
@@ -308,7 +317,7 @@ TEMPLATE_TEST_CASE("Lemma 7.5: atoms of the light auxiliary edges", "[unit][atom
   CHECK(atoms.representative == std::vector<Vertex>{1, 5, 4});
   CHECK(atoms.tree_offsets == std::vector<std::uint32_t>{0, 2, 4, 5});
   CHECK(atoms.tree_edges == std::vector<EdgeId>{1, 2, 5, 6, 11});
-  CHECK(atoms.length == std::vector<W>{W{5}, W{107}, W{5}});
+  CHECK(atoms.length == std::vector<sssp::paper::CalendarKey<W>>{W{5}, W{107}, W{5}});
   CHECK(atoms.calendar == std::vector<std::uint32_t>{1, 2, 0});
 #if SSSP_DIAGNOSTICS
   CHECK(diag.counters["atoms.atoms"] == 3);
@@ -330,7 +339,7 @@ TEMPLATE_TEST_CASE("a defining chord that closes a cycle stays out of the discov
   const auto atoms = find_atoms(aux, cal, &diag);
   REQUIRE(atoms.num_atoms() == 1);
   CHECK(atoms.tree_edges == std::vector<EdgeId>{1, 2});
-  CHECK(atoms.length == std::vector<W>{W{5}});
+  CHECK(atoms.length == std::vector<sssp::paper::CalendarKey<W>>{W{5}});
 #if SSSP_DIAGNOSTICS
   CHECK(diag.counters["atoms.defining_edges"] == 3);
 #endif
@@ -368,7 +377,7 @@ TEMPLATE_TEST_CASE("degenerate auxiliary graphs", "[unit][calendars]", std::uint
     CHECK(check_calendars(aux, cal).empty());
     const auto atoms = find_atoms(aux, cal);
     CHECK(atoms.num_atoms() == 1);
-    CHECK(atoms.length == std::vector<W>{W{0}});
+    CHECK(atoms.length == std::vector<sssp::paper::CalendarKey<W>>{W{0}});
     CHECK(check_atoms(aux, cal, atoms).empty());
   }
 }
@@ -386,17 +395,17 @@ TEMPLATE_TEST_CASE("build_calendars rejects malformed input", "[unit][calendars]
     CHECK_THROWS_AS(build_calendars(aux), std::invalid_argument);
   }
   SECTION("U+ or 2^7 R does not fit the type") {
-    // P3-CALENDAR-SCALE-OVERFLOW (lead's decision on the D-20 counterexample of the outer
-    // construction): the top grid point 2^9 max R saturates; U+ <= 2^8 R must fit. One edge of
-    // 2^55: U+ = 2^63 fits, accepted. One edge of 2^56: U+ = 2^64 does not fit.
+    // D-36 supersedes the integer D-20 range limit: independently pin U+ and grid top
+    // on both sides of the old boundary, without narrowing a wide key.
     if constexpr (std::is_integral_v<W>) {
-      const auto ok = make_aux<W>(2, {{0, 1, W{1} << 55}}, {0}, 2);
-      const auto cal = build_calendars(ok);
-      CHECK(cal.upper[1] == W{1} << 63);
-      CHECK(cal.graph_pieces[0].grid.back() == sssp::WeightTraits<W>::infinity());
-      CHECK(check_calendars(ok, cal).empty());
-      const auto aux = make_aux<W>(2, {{0, 1, W{1} << 56}}, {0}, 2);
-      CHECK_THROWS_AS(build_calendars(aux), std::overflow_error);
+      using Key = sssp::paper::CalendarKey<W>;
+      for (unsigned k : {55U, 56U, 62U}) {
+        const auto aux = make_aux<W>(2, {{0, 1, W{1} << k}}, {0}, 2);
+        const auto cal = build_calendars(aux);
+        CHECK(cal.upper[1] == Key{1} << (k + 8));
+        CHECK(cal.graph_pieces[0].grid.back() == Key{1} << (k + 9));
+        CHECK(check_calendars(aux, cal).empty());
+      }
     } else {
       const auto aux = make_aux<W>(2, {{0, 1, std::numeric_limits<W>::max() / 4}}, {0}, 2);
       CHECK_THROWS_AS(build_calendars(aux), std::overflow_error);

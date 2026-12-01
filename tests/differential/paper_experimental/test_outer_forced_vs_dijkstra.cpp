@@ -773,12 +773,9 @@ TEMPLATE_TEST_CASE("PL-7: zero edges, unreachable vertices, loops and parallel e
   CHECK(contracted_away > 0);
   if constexpr (WeightTraits<W>::is_exact) {
     CHECK(range_runs == 5 * std::size(kSeparators));
-    // No tentative length reaches 2^64 - 1 on extreme_ratio, so every D-20 rejection there is
-    // outside the overflow rule of include/sssp/paper.hpp (reported; covered by D-20 only).
+    // No tentative length reaches the physical sentinel; D-36 must accept every case.
     CHECK(range_violations == 0);
-    INFO("PL-7 extreme_ratio: " << range_violations << " of " << range_runs
-                                << " runs rejected by D-20 where the overflow rule does not "
-                                   "allow a throw");
+    INFO("PL-7 extreme_ratio: " << range_runs << " representable runs checked");
   }
 }
 

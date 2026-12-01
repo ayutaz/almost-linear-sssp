@@ -34,7 +34,7 @@ class Arith {
   explicit Arith(Diagnostics* diag) : ops_(diag != nullptr ? &diag->ops : nullptr) {}
 
   /// rd(child) = rd(parent) + len. Integer: exact (a root path has fewer than 2^32 links of
-  /// less than 2^64 each). double: rounded, +infinity beyond the range.
+  /// less than 2^64 each for physical uint64 inputs); wide keys saturate. double: rounded.
   [[nodiscard]] Wide extend(Wide rd, W len) const {
     count(1);
     if constexpr (sssp::detail::is_unsigned_integer_v<W>) {
