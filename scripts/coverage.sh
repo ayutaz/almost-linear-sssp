@@ -105,7 +105,7 @@ obj_args=("${objects[0]}")
 for o in "${objects[@]:1}"; do obj_args+=(-object "$o"); done
 
 IGNORE='(_deps|/tests/|/benchmarks/|/build/)'
-"$COV" report "${obj_args[@]}" -instr-profile="$OUT/merged.profdata" \
+"$COV" report "${obj_args[@]}" -instr-profile="$OUT/merged.profdata" -dump \
   -ignore-filename-regex="$IGNORE" | tee "$OUT/summary.txt"
 
 if [ "$HTML" -eq 1 ]; then
@@ -117,5 +117,16 @@ if [ "$LCOV" -eq 1 ]; then
   "$COV" export "${obj_args[@]}" -instr-profile="$OUT/merged.profdata" \
     -ignore-filename-regex="$IGNORE" -format=lcov > "$OUT/coverage.lcov"
   echo "lcov: $OUT/coverage.lcov"
+fi
+
+# A hash-mismatched profile record is omitted by LLVM, which must never shrink the
+# executable-line denominator. Collect a zero-hit universe from these SAME binaries.
+# It is a mapping inventory, not an execution or a coverage-success measurement.
+if [ "$HTML" -eq 1 ] && [ "$LCOV" -eq 1 ]; then
+  "$COV" export "${obj_args[@]}" -empty-profile \
+    -ignore-filename-regex="$IGNORE" -format=lcov > "$OUT/universe.lcov"
+  "$COV" show "${obj_args[@]}" -empty-profile \
+    -ignore-filename-regex="$IGNORE" -format=html -output-dir="$OUT/html-universe" \
+    -show-line-counts-or-regions
 fi
 echo "summary: $OUT/summary.txt"

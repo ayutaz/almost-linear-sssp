@@ -1,15 +1,18 @@
 {
   "id": "P4-COVERAGE",
-  "spec": "Measure unique executable lines in src/paper from a fully passing Linux suite, reject malformed or incomplete LCOV, union duplicate source records, enforce an exact 90 percent gate and expose missed lines and source SHA.",
-  "paper_ref": "none; repository coverage acceptance criterion",
+  "spec": "Measure unique executable src/paper lines from a fully passing Linux suite, cross-check LLVM LCOV line maps against primary HTML rows and aggregate summaries, audit hash-pinned inline-only units, reject incomplete data, and enforce an exact 90 percent gate.",
+  "paper_ref": "none; coverage run 46726451195 all 1650 tests passed, LLVM 22 aggregate LF/LH differ from DA",
   "files": {
     "impl": [
       "scripts/ci/coverage_report.py",
       "scripts/coverage.sh",
-      ".github/workflows/coverage.yml"
+      ".github/workflows/coverage.yml",
+      "scripts/ci/coverage_normalize.py",
+      ".github/workflows/coverage-audit.yml"
     ],
     "tests": [
-      "tests/python/test_coverage_report.py"
+      "tests/python/test_coverage_report.py",
+      "tests/python/test_coverage_normalize.py"
     ]
   },
   "phase": "REFACTOR",
@@ -46,6 +49,73 @@
       "exit_code": 0,
       "timestamp": "2026-12-02T03:05:47+09:00",
       "output_tail": "03:05 7002050 ci run 46704429788: success\n03:05 7002050 sanitizer run 46704437143: success\n7002050 GREEN"
+    },
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_coverage_normalize.py tests/python/test_coverage_report.py -q --basetemp .cache/pytest-llvm-coverage-red",
+      "exit_code": 2,
+      "reason": "Actual LLVM 22 coverage passed 1650 tests but aggregate LF/LH differ from unique DA lines; no checked normalization against primary HTML rows and summary exists. Four header-only explicit-instantiation units have no executable CPP mapping.",
+      "timestamp": "2026-12-02T05:45:53+09:00",
+      "output_tail": "\n=================================== ERRORS ====================================\n__________ ERROR collecting tests/python/test_coverage_normalize.py ___________\nImportError while importing test module '.\\tests\\python\\test_coverage_normalize.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n~/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\python\\test_coverage_normalize.py:6: in <module>\n    from ci import coverage_normalize as norm\nE   ImportError: cannot import name 'coverage_normalize' from 'ci' (unknown location)\n=========================== short test summary info ===========================\nERROR tests/python/test_coverage_normalize.py\n!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_coverage_normalize.py tests/python/test_coverage_report.py -q --basetemp .cache/pytest-llvm-coverage-green-fixed",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T05:47:50+09:00",
+      "output_tail": ".......................                                                  [100%]"
+    },
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_coverage_normalize.py -q --basetemp .cache/pytest-llvm-expansion-red",
+      "exit_code": 1,
+      "reason": "LLVM HTML lists zero-function preprocessor expansion files in a separate one-column section; their mapped primary lines still need cross-checking, and a one-column row outside that section must be rejected.",
+      "timestamp": "2026-12-02T05:48:56+09:00",
+      "output_tail": "    k = self.parse_endtag(i)\n        ^^^^^^^^^^^^^^^^^^^^\n~/parser.py:493: in parse_endtag\n    self.handle_endtag(tag)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <ci.coverage_normalize.Index object at 0x0000019C49798230>, tag = 'tr'\n\n    def handle_endtag(self, tag):\n        if tag == \"td\" and self.cell is not None:\n            self.cells.append(\"\".join(self.cell).strip())\n            self.cell = None\n        elif tag == \"tr\" and self.href is not None:\n            if len(self.cells) != 5:\n>               raise ValueError(f\"unexpected LLVM index columns ({len(self.cells)}): {self.cells[:1]}\")\nE               ValueError: unexpected LLVM index columns (1): ['src/paper/a.cpp']\n\nscripts\\ci\\coverage_normalize.py:68: ValueError\n=========================== short test summary info ===========================\nFAILED tests/python/test_coverage_normalize.py::test_llvm_no_function_expansion_section_still_cross_checks_mapped_lines"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_coverage_normalize.py tests/python/test_coverage_report.py -q --basetemp .cache/pytest-llvm-expansion-green",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T05:49:16+09:00",
+      "output_tail": "........................                                                 [100%]"
+    },
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_coverage_report.py -q --basetemp .cache/pytest-coverage-universe-red",
+      "exit_code": 1,
+      "reason": "LLVM skips function mappings on profile hash mismatch. A mapping-only empty profile must supply the full executable-line denominator; missing actual-profile lines count as uncovered, never disappear.",
+      "timestamp": "2026-12-02T05:51:06+09:00",
+      "output_tail": "tests\\python\\test_coverage_report.py:86: TypeError\n_ test_mapping_universe_must_be_zero_hit_and_contain_every_observed_line[SF:src/paper/a.cpp\\nDA:1,0\\nLF:1\\nLH:0\\nend_of_record\\n] _\n\nrepo = WindowsPath('./.cache/pytest-coverage-universe-red/test_mapping_universe_must_be_1')\nuniverse = 'SF:src/paper/a.cpp\\nDA:1,0\\nLF:1\\nLH:0\\nend_of_record\\n'\n\n    @pytest.mark.parametrize(\n        \"universe\",\n        [record(\"src/paper/a.cpp\", {1: 1, 2: 0}), record(\"src/paper/a.cpp\", {1: 0})],\n    )\n    def test_mapping_universe_must_be_zero_hit_and_contain_every_observed_line(repo, universe):\n        with pytest.raises(ValueError):\n>           summarize(record(\"src/paper/a.cpp\", {1: 1, 2: 0}), repo, universe_text=universe)\nE           TypeError: summarize() got an unexpected keyword argument 'universe_text'\n\ntests\\python\\test_coverage_report.py:86: TypeError\n=========================== short test summary info ===========================\nFAILED tests/python/test_coverage_report.py::test_empty_profile_mapping_preserves_lines_missing_from_profile\nFAILED tests/python/test_coverage_report.py::test_mapping_universe_must_be_zero_hit_and_contain_every_observed_line[SF:src/paper/a.cpp\\nDA:1,1\\nDA:2,0\\nLF:2\\nLH:1\\nend_of_record\\n]\nFAILED tests/python/test_coverage_report.py::test_mapping_universe_must_be_zero_hit_and_contain_every_observed_line[SF:src/paper/a.cpp\\nDA:1,0\\nLF:1\\nLH:0\\nend_of_record\\n]"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_coverage_report.py tests/python/test_coverage_normalize.py -q --basetemp .cache/pytest-coverage-universe-green",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T05:51:46+09:00",
+      "output_tail": "...........................                                              [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_coverage_report.py tests/python/test_coverage_normalize.py tests/python/test_ci_built_tools.py tests/python/test_ci_wait.py -q --basetemp .cache/pytest-coverage-final-refactor",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T05:52:26+09:00",
+      "output_tail": "................................................                         [100%]\n============================== warnings summary ===============================\n..\\venv-windows\\Lib\\site-packages\\_pytest\\cacheprovider.py:487\n  ~/cacheprovider.py:487: PytestCacheWarning: could not create cache path .\\.pytest_cache\\v\\cache\\nodeids: [WinError 5] アクセスが拒否されました。: '.\\\\.pytest_cache\\\\v\\\\cache'\n    config.cache.set(\"cache/nodeids\", sorted(str(n) for n in self.cached_nodeids))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_coverage_report.py tests/python/test_coverage_normalize.py tests/python/test_ci_built_tools.py tests/python/test_ci_wait.py -q --basetemp .cache/pytest-coverage-final-formatted -o cache_dir=.cache/pytest-cache-final",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T05:54:55+09:00",
+      "output_tail": "................................................                         [100%]"
     }
   ],
   "commit": null

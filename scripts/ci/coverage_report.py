@@ -20,7 +20,7 @@ def _source_name(value: str) -> str | None:
     return suffix
 
 
-def summarize(text: str, root: Path) -> dict:
+def _parse(text: str) -> dict[str, dict[int, bool]]:
     """Union hits by source and line; LF/LH must agree with every complete record's DA data."""
     files: dict[str, dict[int, bool]] = {}
     current: str | None = None
@@ -57,6 +57,25 @@ def summarize(text: str, root: Path) -> dict:
         raise ValueError("truncated LCOV source record")
     if not files or not any(files.values()):
         raise ValueError("no executable src/paper lines in report")
+    return files
+
+
+def summarize(text: str, root: Path, *, universe_text: str | None = None) -> dict:
+    files = _parse(text)
+    unprofiled = {}
+    if universe_text is not None:
+        universe = _parse(universe_text)
+        if any(hit for lines in universe.values() for hit in lines.values()):
+            raise ValueError("mapping-only universe must contain no hits")
+        for name, lines in files.items():
+            if name not in universe or not lines.keys() <= universe[name].keys():
+                raise ValueError(f"observed line missing from mapping-only universe: {name}")
+        for name, lines in universe.items():
+            missing = sorted(lines.keys() - files.get(name, {}).keys())
+            if missing:
+                unprofiled[name] = missing
+            lines.update(files.get(name, {}))
+        files = universe
     required = {p.relative_to(root).as_posix() for p in (root / "src/paper").rglob("*.cpp")}
     if not required:
         raise ValueError("no src/paper translation units found for inventory check")
@@ -73,7 +92,14 @@ def summarize(text: str, root: Path) -> dict:
         for name, lines in sorted(files.items())
     ]
     lines, hit = sum(r["lines"] for r in rows), sum(r["hit"] for r in rows)
-    return {"lines": lines, "hit": hit, "percent": 100 * hit / lines, "files": rows}
+    return {
+        "lines": lines,
+        "hit": hit,
+        "percent": 100 * hit / lines,
+        "files": rows,
+        "unprofiled_lines": unprofiled,
+        "mapping_universe_checked": universe_text is not None,
+    }
 
 
 def meets_threshold(report: dict, minimum: str) -> bool:
@@ -95,8 +121,8 @@ def markdown(report: dict, minimum: str) -> str:
     ]
     for row in report["files"]:
         n, hit = row["lines"], row["hit"]
-        pct = 100 * hit / n if n else 100
-        rows.append(f"| `{row['file']}` | {n} | {hit} | {n - hit} | {pct:.2f}% |")
+        pct = f"{100 * hit / n:.2f}%" if n else "n/a (no executable lines)"
+        rows.append(f"| `{row['file']}` | {n} | {hit} | {n - hit} | {pct} |")
     rows.append(
         f"| **total** | **{report['lines']}** | **{report['hit']}** | "
         f"**{report['lines'] - report['hit']}** | **{report['percent']:.2f}%** |"
@@ -104,6 +130,12 @@ def markdown(report: dict, minimum: str) -> str:
     rows += [
         "",
         f"Required: at least {minimum}%, checked before rounding. Missed line IDs are in JSON.",
+        (
+            "Mapping-only lines absent from the measured profile are retained as uncovered: "
+            f"{sum(map(len, report.get('unprofiled_lines', {}).values()))}."
+            if report.get("mapping_universe_checked")
+            else "Mapping-only universe not supplied: denominator completeness is not established."
+        ),
     ]
     return "\n".join(rows) + "\n"
 
@@ -115,9 +147,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--markdown", type=Path, required=True)
     parser.add_argument("--minimum", default="90")
+    parser.add_argument("--universe", type=Path, help="normalized mapping-only empty-profile LCOV")
     args = parser.parse_args(argv)
     try:
-        report = summarize(args.lcov.read_text(encoding="utf-8"), args.root)
+        report = summarize(
+            args.lcov.read_text(encoding="utf-8"),
+            args.root,
+            universe_text=args.universe.read_text(encoding="utf-8") if args.universe else None,
+        )
         passed = meets_threshold(report, args.minimum)
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.markdown.parent.mkdir(parents=True, exist_ok=True)

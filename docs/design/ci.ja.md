@@ -234,3 +234,22 @@ CI 定義を変えた場合は WIP ref の定義から dispatch して変更を�
 実行ファイルを呼び出した結果である。残る Debug のスキップは、Linux 上の Apple Silicon
 照会と、一時ディレクトリが /tmp 以下にある場合の既存 harness ポリシーテストによる。
 workflow 全体の結論は、この完了した job の結果と区別する。
+
+## 重複を除いた行カバレッジの集計
+
+2c44d5d の coverage 46726451195 は全1650件の CTest に成功し、その後の集計で失敗した。
+LLVM 22 は DA を主ソースの行マッピング、LF/LH を集約値から出力するため、テンプレートや
+展開で値が異なる場合がある。正規化処理は、元の LF/LH と HTML index、DA と主ソース各行を
+照合し、入れ子のインスタンス表を除く。生データを保存し、集約値の変更をすべて記録する。
+
+元の実行には profile hash 不一致214件の警告もあった。LLVM は該当関数のマッピングを省く
+場合があるため、同じ計測用バイナリから `-empty-profile` でも実行可能行の全体を出力する。
+実測 profile にない行は分母に未実行として残す。人工的なゼロはマッピング一覧を示すだけで、
+テスト実行の証拠にはしない。丸める前の90%基準は変えない。明示的インスタンス化だけの
+CPP 4件（model の length/random、primitives の dijkstra/split_findmin）は LF 正規化
+ソース hash を固定し、対応する実行可能ヘッダーを必須にする。hash の変更や他の翻訳単位の
+欠落は失敗とし、実行可能行は除去しない。割合の確定には新しい Actions 実行が必要である。
+
+LLVM 22 の一次資料：[LCOV exporter](https://github.com/llvm/llvm-project/blob/llvmorg-22.1.0/llvm/tools/llvm-cov/CoverageExporterLcov.cpp)、
+[profile 読み込み](https://github.com/llvm/llvm-project/blob/llvmorg-22.1.0/llvm/lib/ProfileData/Coverage/CoverageMapping.cpp)、
+[empty-profile オプション](https://github.com/llvm/llvm-project/blob/llvmorg-22.1.0/llvm/tools/llvm-cov/CodeCoverage.cpp)。

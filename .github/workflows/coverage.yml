@@ -66,7 +66,7 @@ jobs:
           enable-cache: true
           cache-dependency-glob: uv.lock
       - name: Coverage accounting checks
-        run: uv run --locked pytest tests/python/test_coverage_report.py
+        run: uv run --locked pytest tests/python/test_coverage_report.py tests/python/test_coverage_normalize.py
 
       # Same steps as `make coverage` (configure + build + ctest + merge + report), plus the
       # HTML and lcov outputs. A failing test fails the job: no coverage number from a red suite.
@@ -78,7 +78,15 @@ jobs:
           set -euo pipefail
           report=build/coverage/coverage
           git rev-parse HEAD > "$report/source-sha.txt"
-          python3 scripts/ci/coverage_report.py "$report/coverage.lcov" \
+          for mode in coverage universe; do
+            html=html
+            if [ "$mode" = universe ]; then html=html-universe; fi
+            python3 scripts/ci/coverage_normalize.py "$report/$mode.lcov" \
+              --html "$report/$html" --out "$report/$mode-lines.lcov" \
+              --audit "$report/$mode-normalization.json"
+          done
+          python3 scripts/ci/coverage_report.py "$report/coverage-lines.lcov" \
+            --universe "$report/universe-lines.lcov" \
             --out "$report/paper-lines.json" --markdown "$report/paper-lines.md"
 
       - name: Publish coverage accounting summary

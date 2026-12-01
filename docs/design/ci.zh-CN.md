@@ -231,3 +231,21 @@ self-hosted-runner:
 为104通过/无跳过。这些结果包含真实可执行文件调用，而不仅是路径选择的 mock 检查。
 剩余 Debug 跳过分别是 Linux 上的 Apple Silicon 查询，以及临时目录位于 /tmp 下时的
 既有 harness 策略测试。整个 workflow 的结论与这些已完成 job 的结果分别记录。
+
+## 唯一源码行覆盖率核算
+
+2c44d5d 的 coverage 46726451195 通过全部1650项 CTest，随后在核算步骤失败。LLVM 22
+从主源码行映射导出 DA，从聚合摘要导出 LF/LH；模板与展开的总数可能不同。规范化步骤将
+原 LF/LH 与 HTML index 对照，逐行核对 DA 与主源码，并忽略嵌套实例表。保留原始数据，
+记录每项摘要调整。
+
+原运行还报告214项 profile hash 不匹配。LLVM 可能省略对应函数的映射，因此同一插桩二进制
+还使用 `-empty-profile` 导出完整可执行行集合。实测 profile 缺失的行作为未覆盖保留在分母。
+人工零仅建立映射清单，不是测试执行证据。仍使用舍入前90%阈值。仅含显式实例化的4个 CPP
+（model length/random、primitives dijkstra/split_findmin）固定 LF 规范化源码 hash，
+并要求对应可执行头文件存在。hash 改变或其他翻译单元缺失均失败，不移除任何可执行行。
+接受覆盖率之前仍需新的 Actions 运行。
+
+LLVM 22 一手源码：[LCOV exporter](https://github.com/llvm/llvm-project/blob/llvmorg-22.1.0/llvm/tools/llvm-cov/CoverageExporterLcov.cpp)、
+[profile 加载](https://github.com/llvm/llvm-project/blob/llvmorg-22.1.0/llvm/lib/ProfileData/Coverage/CoverageMapping.cpp)、
+[empty-profile 选项](https://github.com/llvm/llvm-project/blob/llvmorg-22.1.0/llvm/tools/llvm-cov/CodeCoverage.cpp)。
