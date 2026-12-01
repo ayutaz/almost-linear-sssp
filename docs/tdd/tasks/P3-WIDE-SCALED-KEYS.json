@@ -25,7 +25,9 @@
       "tests/unit/paper/local/*.cpp",
       "tests/property/paper/test_outer*.cpp",
       "tests/support/*.hpp",
-      ".tdd/ci-task.json"
+      ".tdd/ci-task.json",
+      "tests/property/paper/test_calendars_property.cpp",
+      "tests/property/paper/test_owner_distances_property.cpp"
     ]
   },
   "phase": "RED",
