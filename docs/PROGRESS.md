@@ -37,6 +37,9 @@ All three README versions now describe the integrated repairs, accepted coverage
 measurement protocol. Their final results section remains pending the whole-suite report.
 The three-language scaling report defines the observed-size/fit gates, bootstrap scope,
 per-reason fallback denominators and resource censoring; fitted results remain pending.
+The English/Japanese paper-mapping rows now replace stale repair-in-progress notes for
+slots/Scan/Evaluate, OwnerDistances and the outer construction with the recorded repairs
+and tests. Broader GREEN scopes and historical review verdicts remain unchanged.
 
 ## Continuation plan (2026-12-01)
 
