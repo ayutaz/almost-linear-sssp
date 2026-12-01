@@ -12,6 +12,8 @@
 #include <utility>
 #include <vector>
 
+#include "bench_runner/mode_b_options.hpp"
+#include "experimental/paper_experimental/sssp.hpp"
 #include "experimental/practical/local_sssp.hpp"
 #include "sssp/baseline.hpp"
 #include "sssp/bench_runner.hpp"
@@ -71,6 +73,16 @@ SsspResult<W> run_practical_local(const CsrGraph<W>& g, Vertex source, const Jso
   return timer.time(PhaseTimer::Phase::kSssp, [&] { return practical::local_sssp(g, source); });
 }
 
+// The named settings are parsed outside the timed region. No reference solver is substituted.
+template <class W>
+SsspResult<W> run_mode_b(const CsrGraph<W>& g, Vertex source, const Json& params,
+                         PhaseTimer& timer) {
+  const auto selected = detail::mode_b_options(params);
+  return timer.time(PhaseTimer::Phase::kSssp, [&] {
+    return paper_experimental::paper_sssp(g, source, selected.params, selected.rng_seed);
+  });
+}
+
 using U64 = std::uint64_t;
 using paper::PaperVariant;
 
@@ -78,7 +90,7 @@ using paper::PaperVariant;
 // double distances are bit-identical to Dijkstra's (numerics.md §2); a non-baseline result is
 // compared with a relaxation reference under Tolerance::for_path_hops(2(n-1)) (numerics.md §3.2,
 // §3.4). Integer weights are compared exactly regardless (runner.cpp).
-constexpr std::array<AlgorithmEntry, 8> kRegistry{{
+constexpr std::array<AlgorithmEntry, 9> kRegistry{{
     {"bellman-ford", "baseline", &run_baseline<U64, &baseline::bellman_ford<U64>>,
      &run_baseline<double, &baseline::bellman_ford<double>>, true, false, kBellmanFordMaxWork},
     {"dijkstra-binary", "baseline", &run_baseline<U64, &baseline::dijkstra_binary_heap<U64>>,
@@ -96,6 +108,8 @@ constexpr std::array<AlgorithmEntry, 8> kRegistry{{
     {paper::algorithm_name(PaperVariant::kFaithfulD1), "paper-faithful",
      &run_paper<U64, PaperVariant::kFaithfulD1>, &run_paper<double, PaperVariant::kFaithfulD1>,
      false, false, 0, 0},
+    {"paper-experimental", "paper-experimental", &run_mode_b<U64>, &run_mode_b<double>, false, true,
+     0, 0},
     // No double solver (nullptr -> exit 3 for double weights, never a substitute algorithm).
     {practical::kLocalSsspName, practical::kLocalSsspMode, &run_practical_local<U64>, nullptr,
      false, false, 0, 0},

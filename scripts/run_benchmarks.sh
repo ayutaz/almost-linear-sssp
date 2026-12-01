@@ -145,12 +145,23 @@ log "output: $OUT"
 
 n_ok=0 n_timeout=0 n_mem=0 n_err=0 i=0
 # ---------------------------------------------------------------- jobs
-while IFS=$'\t' read -r build gt n deg shape wd wt algo trials warmup sources seed; do
+while IFS=$'\t' read -r build gt n deg shape wd wt algo trials warmup sources seed job_params; do
   i=$((i + 1))
   runner="$BUILD_ROOT/$build/sssp_bench_runner"
   env_json="$RAW_DIR/$RUN_ID.$build.env.json"
   extra=()
   case "$algo" in dijkstra-* | bellman-ford) ;; *) extra=("${PARAM_ARGS[@]+"${PARAM_ARGS[@]}"}") ;; esac
+  if [ -n "$job_params" ] && [ "$job_params" != - ]; then
+    IFS=',' read -r -a _job_params <<<"$job_params"
+    # Refuse conflicts rather than silently overriding requested or planned settings.
+    for kv in "${_params[@]+"${_params[@]}"}"; do
+      case "$kv" in setting=* | rng_seed=*)
+        err "BENCH_PARAMS conflicts with the named Mode B job plan; use the runner CLI for a custom setting/seed"
+        exit 2 ;;
+      esac
+    done
+    for kv in "${_job_params[@]}"; do extra+=(--param "$kv"); done
+  fi
   shape_args=() deg_args=()
   if [ "$shape" != - ]; then
     read -r -a shape_args <<<"$shape" # e.g. "--avg-degree 4", "--degree 4", "--attach 2"

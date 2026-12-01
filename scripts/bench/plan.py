@@ -65,6 +65,7 @@ BENCH_ALGORITHMS = (
     "paper-faithful-d1",
     # Mode C is registered for uint64 only; INTEGER_ONLY_ALGORITHMS excludes double jobs.
     "practical-local",
+    "paper-experimental",
 )
 #: Algorithms that the runner refuses (exit 3) above a vertex count, with the reason. Jobs beyond
 #: the limit are left out of the plan (see excluded_jobs) instead of being run to a refusal.
@@ -78,6 +79,12 @@ VERTEX_LIMITS: dict[str, tuple[int, str]] = {
 }
 BUILDS = ("release", "release-diag")
 GRAPH_SEED = 1
+MODE_B_SETTINGS = (
+    "q03-outer-forced-b64",
+    "q03-both-forced-b64-l4",
+    "q03-both-forced-b1024-l31",
+    "q03-scaled-L3-L2",
+)
 
 
 @dataclass(frozen=True)
@@ -143,6 +150,7 @@ class Job(NamedTuple):
     warmup: int
     sources: int
     seed: int
+    params: str = NONE  # per-process parameters, comma-separated key=value
 
 
 def _check(kind: str, values: Sequence[str] | None, allowed: Sequence[str]) -> None:
@@ -241,6 +249,15 @@ def _all_jobs(
                                     seed=GRAPH_SEED,
                                 )
                             )
+    jobs = {
+        variant
+        for j in jobs
+        for variant in (
+            [j._replace(params=f"setting={setting},rng_seed=1") for setting in MODE_B_SETTINGS]
+            if j.algorithm == "paper-experimental"
+            else [j]
+        )
+    }
     ordered = sorted(jobs)
     random.Random(order_seed).shuffle(ordered)
     return ordered

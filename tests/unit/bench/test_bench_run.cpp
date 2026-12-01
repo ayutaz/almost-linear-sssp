@@ -461,3 +461,50 @@ TEST_CASE("bench run: --list and --version", "[bench]") {
   CHECK(h.code == 0);
   CHECK(h.out.find("--algorithms") != std::string::npos);
 }
+
+TEST_CASE("bench Mode B: each Q-03 setting runs the construction and records parameters",
+          "[bench]") {
+  const std::vector<std::string> settings{"q03-outer-forced-b64", "q03-both-forced-b64-l4",
+                                          "q03-both-forced-b1024-l31", "q03-scaled-L3-L2"};
+  for (const auto& setting : settings) {
+    for (const std::string wt : {"uint64", "double"}) {
+      INFO(setting << " / " << wt);
+      TempDir dir;
+      const auto path = dir.file("mode-b.jsonl");
+      const auto result = run(args_for(dir, path, {"--type",        "tree",
+                                                   "--n",           "1600",
+                                                   "--weights",     "constant",
+                                                   "--weight-type", wt,
+                                                   "--source-list", "0",
+                                                   "--algorithms",  "paper-experimental",
+                                                   "--trials",      "1",
+                                                   "--warmup",      "0",
+                                                   "--verify",      "bellman-ford",
+                                                   "--param",       "setting=" + setting,
+                                                   "--param",       "rng_seed=19"}));
+      INFO(result.err);
+      REQUIRE(result.code == 0);
+      const auto records = read_records(path);
+      REQUIRE(records.size() == 1);
+      const auto& record = records[0];
+      CHECK(record.find("mode")->as_string() == "paper-experimental");
+      CHECK(record.find("status")->as_string() == "ok");
+      CHECK(record.find("params")->find("setting")->as_string() == setting);
+      CHECK(as_u64(*record.find("params")->find("rng_seed")) == 19);
+      CHECK(record.find("correctness")->find("verified")->as_bool());
+      CHECK(record.find("correctness")->find("ok")->as_bool());
+      REQUIRE_FALSE(record.find("fallback")->is_null());
+      const auto& counters = *record.find("counters");
+      if constexpr (sssp::bench::kDiagnosticsCompiled) {
+        REQUIRE_FALSE(counters.is_null());
+        CHECK(as_u64(*counters.find("mode_b.branch.outer_construction")) == 1);
+        CHECK(as_u64(*counters.find("mode_b.branch.outer_base_case")) == 0);
+      } else {
+        CHECK(counters.is_null());
+      }
+      for (const auto& fallback : record.find("fallback")->find("records")->elements()) {
+        CHECK(fallback.find("reason")->as_string().rfind("local:", 0) == 0);
+      }
+    }
+  }
+}

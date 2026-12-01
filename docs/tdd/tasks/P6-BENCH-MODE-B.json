@@ -1,0 +1,35 @@
+{
+  "id": "P6-BENCH-MODE-B",
+  "spec": "Benchmark paper-experimental under each named Q-03 setting with an explicit RNG seed, verified results and fallback records; retain parameter identity in plans, failures, summaries, fits and figures, and reject unsupported or unknown options.",
+  "paper_ref": "Q-03; Alg 7/8; D-7; benchmark protocol",
+  "files": {
+    "impl": [
+      "src/bench_runner/*.cpp",
+      "src/bench_runner/*.hpp",
+      "scripts/bench/plan.py",
+      "scripts/run_benchmarks.sh",
+      "scripts/analyze_results.py",
+      "scripts/scaling_fit.py"
+    ],
+    "tests": [
+      "tests/unit/bench/*.cpp",
+      "tests/python/test_bench_mode_b.py",
+      "tests/python/test_bench_plan.py",
+      "tests/python/test_bench_run_script.py",
+      ".tdd/ci-task.json"
+    ]
+  },
+  "phase": "RED",
+  "events": [
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_bench_mode_b.py -q --basetemp .cache/pytest-mode-b-plan-red",
+      "exit_code": 1,
+      "reason": "Default plans omit paper-experimental entirely and therefore have no distinct named Q-03 parameter variants.",
+      "timestamp": "2026-12-02T02:23:49+09:00",
+      "output_tail": "F                                                                        [100%]\n================================== FAILURES ===================================\n________ test_mode_b_default_plan_has_four_distinct_variants_per_input ________\n\n    def test_mode_b_default_plan_has_four_distinct_variants_per_input():\n        jobs = plan.build_jobs(\"smoke\", order_seed=1)\n        mode_b = [j for j in jobs if j.algorithm == \"paper-experimental\"]\n>       assert mode_b, \"Mode B must be in the default comparisons\"\nE       AssertionError: Mode B must be in the default comparisons\nE       assert []\n\ntests\\python\\test_bench_mode_b.py:17: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/python/test_bench_mode_b.py::test_mode_b_default_plan_has_four_distinct_variants_per_input"
+    }
+  ],
+  "commit": null
+}
