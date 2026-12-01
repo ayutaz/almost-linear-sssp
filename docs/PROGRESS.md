@@ -332,3 +332,12 @@ Where the module proposals in the three analysis documents disagreed on names or
   with no claim of a newly recorded independent-person review. The report links each
   historical failure to source/gate evidence and keeps wide-key full gates, final coverage
   and combined-source checks explicitly open.
+
+- P6-BENCH-MODE-B is DONE: tested source 79087f9 passed ci 46707632965 and sanitizer
+  46707639532, then integrated locally in 2635fbf. Official full-gate observation and DONE
+  metadata were imported unchanged after scope/prefix validation. The supplemental
+  46707633799 setup matched an unbuilt integration executable; it was not a valid GREEN.
+  Full CI built and passed the integration test and all benchmark unit/Python checks.
+  The configuration now anchors ^unit:bench to its declared unit executable. Three-language
+  CLI/protocol notes document defaults, strict settings/seeds, four variants and parameter
+  separation. This verifies measurement capability, not standard performance results.

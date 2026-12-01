@@ -425,3 +425,15 @@ results/raw/<run_id>.jsonl          (already gitignored, one record per line)
 - The expected complexity of `paper` is an expectation over the randomisation. The variation between trials includes both the randomisation and the variability of the system.
 - Advantages and disadvantages can change with graph type and weight distribution. Do not generalise the result of a particular combination.
 - Always state in the report that results on macOS were obtained without CPU pinning.
+
+## 16. Mode B job and analysis identity
+
+Every default profile includes four `paper-experimental` jobs per supported input/build,
+one for each named Q-03 setting, with solver RNG seed 1. A trailing `params` field in the
+saved TSV plan identifies the per-job setting/seed. Other algorithms keep the `-` placeholder.
+`BENCH_PARAMS` conflicts with these planned `setting` or `rng_seed` values are rejected;
+use the runner CLI for a custom setting/seed. Failure records retain the same parameters.
+Timing/fallback summaries, scaling series and figure labels separate canonical parameter
+objects, including the RNG seed. A fixed seed gives a conditional timing observation,
+not an estimate of expected running time over the solver's randomness. Registration and
+synthetic-fixture checks do not constitute standard measurements.

@@ -107,3 +107,12 @@ build/release/sssp_bench_runner \
 - ジョブの順序は order seed でシャッフル済み。1 ジョブ = 1 プロセス(`--isolate`)。
 - ランナーが無いとき: `run_benchmarks.sh` は「sssp_bench_runner が見つかりません」と出して終了コード 2。
   `smoke --allow-missing-runner`(CI 用)のときだけ、`計測をスキップしました` を含む行(CI はこの文言で照合する)を出して終了コード 0。
+
+## 6. Mode B の名前付き設定
+
+`paper-experimental` は uint64 と double で登録済み、`takes_params = true`。
+`--param setting=NAME`、`--param rng_seed=SEED` を使う。名前は `q03-outer-forced-b64`, `q03-both-forced-b64-l4`, `q03-both-forced-b1024-l31`, `q03-scaled-L3-L2`。
+省略時も `setting=q03-outer-forced-b64` と `rng_seed=1` を明示的に記録する。
+seed は [0, 2^64-1] の整数。不明なキー・設定や不正な seed は計測前に終了コード2で拒否する。
+SSSP フェーズは縮約・構築・木の復元を含む solver 全体。設定の選択はそのタイマーの前、
+検証は外側で行う。検証不能な入力は失敗とし、参照 solver に置き換えない。基準手法の params は空。

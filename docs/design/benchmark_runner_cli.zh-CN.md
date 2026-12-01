@@ -107,3 +107,12 @@ build/release/sssp_bench_runner \
 - 作业顺序已由 order seed 打乱。1 个作业 = 1 个进程(`--isolate`)。
 - 运行器不存在时:`run_benchmarks.sh` 输出"sssp_bench_runner が見つかりません"(找不到 sssp_bench_runner)并以退出码 2 结束。
   仅在 `smoke --allow-missing-runner`(用于 CI)时输出包含 `計測をスキップしました`(“已跳过测量”;CI 按此字符串匹配)的一行,并以退出码 0 结束。
+
+## 6. Mode B 命名设置
+
+`paper-experimental` 已注册 uint64 和 double，`takes_params = true`。
+使用 `--param setting=NAME` 和 `--param rng_seed=SEED`，名称为 `q03-outer-forced-b64`, `q03-both-forced-b64-l4`, `q03-both-forced-b1024-l31`, `q03-scaled-L3-L2`。
+省略时也明确记录 `setting=q03-outer-forced-b64` 和 `rng_seed=1`。
+seed 是 [0, 2^64-1] 内的整数。未知键/设置或无效 seed 在测量前以退出码2拒绝。
+SSSP阶段包含完整solver调用 (缩约、构造、树恢复)，设置选择在该计时之前，验证在计时之外。
+无法验证的输入失败，不以参考solver替代。基线的params仍为空。

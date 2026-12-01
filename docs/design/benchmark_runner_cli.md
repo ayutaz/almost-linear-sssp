@@ -107,3 +107,13 @@ For families whose degree is fixed by the family (`grid`, `road`, `tree`, `adver
 - The job order is already shuffled by the order seed. One job = one process (`--isolate`).
 - When the runner is missing: `run_benchmarks.sh` prints "sssp_bench_runner が見つかりません" (sssp_bench_runner not found) and exits with code 2.
   Only with `smoke --allow-missing-runner` (for CI) does it print a line containing `計測をスキップしました` ("measurement skipped"; CI matches this string) and exit with code 0.
+
+## 6. Named Mode B settings
+
+`paper-experimental` is registered for uint64 and double, with `takes_params = true`.
+Use `--param setting=NAME` and `--param rng_seed=SEED`; the allowed names are `q03-outer-forced-b64`, `q03-both-forced-b64-l4`, `q03-both-forced-b1024-l31`, `q03-scaled-L3-L2`.
+Omitted values are explicitly recorded as `setting=q03-outer-forced-b64` and `rng_seed=1`.
+The seed is an integer in [0, 2^64-1]. Unknown keys/settings or invalid seeds exit 2 before
+measurement. The SSSP phase includes the complete solver call (contraction, construction,
+tree restoration); option selection is before that timer and verification is outside it.
+Unverifiable inputs fail; no reference solver replaces them. Baselines retain empty params.

@@ -422,3 +422,12 @@ results/raw/<run_id>.jsonl          (已 gitignore,每行 1 条记录)
 - `paper` 的期望复杂度是对随机化的期望。试验间的波动既包含随机化,也包含系统的波动。
 - 根据图类型和权重分布,优劣可能发生变化。不要将特定组合的结果一般化。
 - 报告中必须写明:macOS 上的结果是在没有固定 CPU 的条件下取得的。
+
+## 16. Mode B 作业及分析标识
+
+每个默认profile为每种支持的输入/构建创建四个 `paper-experimental` 作业，分别使用Q-03
+命名设置，solver RNG seed为1。保存TSV计划末尾的 `params` 字段标识设置和seed，其他算法
+仍用 `-`。`BENCH_PARAMS` 的 `setting` 或 `rng_seed` 与计划值冲突时拒绝；自定义值通过
+runner CLI指定。失败记录保留相同参数。计时/fallback汇总、scaling系列和图例按包含RNG seed
+的规范参数对象区分。固定seed计时是条件观测，不估计solver随机性上的期望时间。注册和
+合成夹具检查不计作标准测量结果。
