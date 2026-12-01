@@ -497,8 +497,12 @@ TEST_CASE("bench Mode B: each Q-03 setting runs the construction and records par
       const auto& counters = *record.find("counters");
       if constexpr (sssp::bench::kDiagnosticsCompiled) {
         REQUIRE_FALSE(counters.is_null());
-        CHECK(as_u64(*counters.find("mode_b.branch.outer_construction")) == 1);
-        CHECK(as_u64(*counters.find("mode_b.branch.outer_base_case")) == 0);
+        const auto* construction = counters.find("mode_b.branch.outer_construction");
+        REQUIRE(construction != nullptr);
+        CHECK(as_u64(*construction) == 1);
+        // The solver records only the selected branch; an absent counter denotes no call.
+        const auto* base = counters.find("mode_b.branch.outer_base_case");
+        CHECK((base == nullptr || as_u64(*base) == 0));
       } else {
         CHECK(counters.is_null());
       }
