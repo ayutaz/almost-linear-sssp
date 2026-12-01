@@ -41,6 +41,28 @@ all 1185 distance/tree checks passed. Mutations built successfully, failed real 
 randomized-search coverage. Fixed adversarial families in the Mode B matrix repeat topology
 while varying solver RNG; they are not 20 distinct random topologies.
 
+## Lead audit of the wide-key boundary
+
+At d328081, the uint64 wrapper narrows only the auxiliary input-unit distance view,
+with sentinel saturation. Scaled distances, calendars, atoms, families, registration,
+arrival/emission records, branch metadata and scan counts retain their wide values.
+The promotion reconstructs R from the original parent edges of T', checks root/order/
+endpoints and the supplied finite or saturated R, and preserves vertex/edge identities.
+T' contains the uncut MST edges after pivot identification, not collapsed radius spokes.
+
+For fewer than 2^32 vertices and uint64 tree edges, R < 2^96, scaled R < 2^103,
+U+ < 2^104 and the first grid point at least four times scaled R is < 2^106.
+Other auxiliary sums saturate conservatively. The integer outer deletion test first
+rejects deletion if any nonnegative right-hand term reaches 128w; every remaining term
+is below 2^71, so adding three cannot wrap UInt128. Physical arcs remain W while outer
+radial coordinates use CalendarKey<W>. Separate-grid origins are original edge weights,
+so conversion to input units fits; later table doublings retain their saturation rule.
+
+Targeted Actions 46718600103 validated d328081 in both 55-item phases; its exact source,
+task scope and unchanged event prefix were checked before importing evidence. This audit
+is separate from the pending full gates and is not a new independent-person review.
+The live mapping and API comments still need synchronization at integration.
+
 ## Remaining closure and limits
 
 Wide-key full CI/sanitizer, final combined-source validation and the final >=90% coverage
