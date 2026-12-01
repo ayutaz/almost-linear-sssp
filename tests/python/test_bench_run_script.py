@@ -5,6 +5,7 @@ The stub only logs its arguments or sleeps; it produces no measurements.
 
 from __future__ import annotations
 
+import json
 import os
 import stat
 import subprocess
@@ -119,6 +120,13 @@ def test_timeout_is_recorded_as_a_failure_record(build_root, tmp_path):
     assert errors == []
     assert [r["status"] for r in records] == ["timeout"]
     assert records[0]["algorithm"] == "dijkstra-binary"
+    receipts_path = out.parent / "SYNTHETIC-TEST-DATA-run.jobs" / "receipts.jsonl"
+    receipts = [json.loads(line) for line in receipts_path.read_text().splitlines()]
+    assert [r["phase"] for r in receipts] == ["started", "finished"]
+    assert receipts[-1]["exit_code"] in (124, 142)
+    assert receipts[0]["job_hash"] == receipts[-1]["job_hash"]
+    assert len(receipts[0]["source_sha"]) == 40
+    assert (receipts_path.parent / "1.log").is_file()
 
 
 def test_runner_crash_is_recorded_as_error(build_root, tmp_path):

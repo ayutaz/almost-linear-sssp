@@ -1,0 +1,150 @@
+# Shared hosted VMs: exploratory observations only, not performance regression evidence.
+# Each matrix member keeps every size/algorithm/setting/build of one input curve together.
+name: benchmark standard
+run-name: benchmark standard ${{ github.sha }}
+
+on:
+  push:
+    branches: ["wip/measure-standard-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  UV_PYTHON: "3.12"
+  LLVM_MAJOR: "22"
+  CTEST_OUTPUT_ON_FAILURE: "1"
+  CTEST_PARALLEL_LEVEL: "4"
+  CMAKE_BUILD_PARALLEL_LEVEL: "2"
+  PYTHONPATH: scripts
+
+jobs:
+  checked-binaries:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 150
+    outputs:
+      curves: ${{ steps.plan.outputs.curves }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Require full correctness gates on this exact source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ github.sha }}
+          SSSP_REPO: ${{ github.repository }}
+        run: |
+          uv sync --locked
+          since="$(git show -s --format=%cI "$SOURCE")"
+          uv run python scripts/ci/wait.py "$SOURCE" --since "$since" --timeout-min 5
+      - name: Toolchain
+        run: |
+          set -euo pipefail
+          pkgs=()
+          command -v "clang++-${LLVM_MAJOR}" >/dev/null || pkgs+=("clang-${LLVM_MAJOR}")
+          command -v ninja >/dev/null || pkgs+=(ninja-build)
+          if [ "${#pkgs[@]}" -gt 0 ]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends "${pkgs[@]}"
+          fi
+          echo "CXX=clang++-${LLVM_MAJOR}" >> "$GITHUB_ENV"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/fetchcontent/standard
+          key: fetchcontent-standard-${{ runner.os }}-${{ runner.arch }}-clang22-${{ hashFiles('cmake/Dependencies.cmake') }}
+      - name: Build and verify both archived binaries
+        run: |
+          set -euo pipefail
+          for preset in release release-diag; do
+            cmake --preset "$preset" -DSSSP_WERROR=ON -DFETCHCONTENT_BASE_DIR="$GITHUB_WORKSPACE/.cache/fetchcontent/standard"
+            cmake --build --preset "$preset"
+            ctest --test-dir "build/$preset" --output-on-failure --timeout 900 -j 4 --no-tests=error
+          done
+      - name: Pin actual compiler, flags and executable bytes
+        env:
+          SOURCE: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          uv run python scripts/ci/bench_binaries.py create --source "$SOURCE" --manifest .cache/binary-manifest.json
+          tar -czf .cache/checked-binaries.tar.gz .cache/binary-manifest.json \
+            build/{release,release-diag}/{sssp_bench_runner,CMakeCache.txt,compile_commands.json}
+      - id: plan
+        name: Complete input curve catalog
+        run: echo "curves=$(uv run python -m bench.plan standard --order-seed 12345 --list-curves-json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checked-binaries-${{ github.sha }}
+          path: .cache/checked-binaries.tar.gz
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+
+  measure:
+    needs: checked-binaries
+    runs-on: ubuntu-26.04
+    # 108 planned processes * (120s + 10s hard-kill grace) < 235min; leave overhead.
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        curve: ${{ fromJSON(needs.checked-binaries.outputs.curves) }}
+    env:
+      BENCH_CURVE: ${{ matrix.curve }}
+      BENCH_RUN_ID: standard-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.curve }}
+      BENCH_ORDER_SEED: "12345"
+      BENCH_TIMEOUT: "120"
+      BENCH_MEM_LIMIT_MB: "6000"
+      BENCH_NO_BUILD: "1"
+      BENCH_BINARY_MANIFEST: .cache/binary-manifest.json
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: checked-binaries-${{ github.sha }}
+          path: .cache
+      - name: Restore the exact checked executables
+        env:
+          SOURCE: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          uv sync --locked
+          tar -xzf .cache/checked-binaries.tar.gz
+          uv run python scripts/ci/bench_binaries.py verify --source "$SOURCE" --manifest "$BENCH_BINARY_MANIFEST"
+      - name: Measure every planned process on this VM
+        run: scripts/run_benchmarks.sh standard
+      - name: Audit complete, partial, failed and missing attempts
+        if: ${{ !cancelled() }}
+        env:
+          SOURCE: ${{ github.sha }}
+        run: |
+          uv run python -m bench.inventory audit --profile standard --curve "$BENCH_CURVE" \
+            --source "$SOURCE" --run-id "$BENCH_RUN_ID" --order-seed "$BENCH_ORDER_SEED" \
+            --plan "results/raw/$BENCH_RUN_ID.plan.tsv" --raw "results/raw/$BENCH_RUN_ID.jsonl" \
+            --receipts "results/raw/$BENCH_RUN_ID.jobs/receipts.jsonl" --logs "results/raw/$BENCH_RUN_ID.jobs" \
+            --out "results/inventory/$BENCH_RUN_ID.json" --usable-out "results/audited/$BENCH_RUN_ID.jsonl"
+      - name: Upload raw evidence and audited inventory
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: standard-${{ matrix.curve }}-${{ github.sha }}
+          path: results/
+          if-no-files-found: error
+          retention-days: 30

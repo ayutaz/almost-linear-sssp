@@ -22,6 +22,8 @@
 #   BENCH_PARAMS         comma-separated key=value passed as --param to non-baseline algorithms
 #   BENCH_COOLDOWN_SEC   pause between jobs (default 0)
 #   BENCH_RUN_ID, BENCH_RESULTS_DIR, BENCH_BUILD_ROOT, BENCH_NO_BUILD=1, BENCH_PYTHON
+#   BENCH_CURVE          one complete input curve (all sizes/settings/builds on this VM)
+#   BENCH_BINARY_MANIFEST checked runner/metadata archive; verify before any process
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -64,6 +66,7 @@ JOBS="$(sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4)"
 
 TIMEOUT="${BENCH_TIMEOUT:-$("${PY[@]}" -m bench.plan "$PROFILE" --order-seed 0 --timeout-sec)}"
 case "$TIMEOUT" in '' | *[!0-9]*) err "BENCH_TIMEOUT は正の整数(秒): '$TIMEOUT'"; exit 2 ;; esac
+[ "$TIMEOUT" -gt 0 ] || { err "BENCH_TIMEOUT must be positive"; exit 2; }
 
 # ---------------------------------------------------------------- build
 IFS=',' read -r -a PRESETS <<<"$BUILDS"
@@ -99,12 +102,26 @@ fi
 # Expected failure outside a git checkout (e.g. a source tarball): the run id then says
 # "nogit" visibly, and envinfo records git_sha as null.
 SHA="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo nogit)"
+SOURCE_SHA="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo nogit)"
 RUN_ID="${BENCH_RUN_ID:-$PROFILE-$(date -u +%Y%m%dT%H%M%SZ)-$SHA}"
 OUT="$RAW_DIR/$RUN_ID.jsonl"
 mkdir -p "$RAW_DIR"
+if [ -e "$OUT" ] || [ -e "$RAW_DIR/$RUN_ID.plan.tsv" ]; then
+  err "run id already exists; use a new id rather than mixing VM attempts"
+  exit 2
+fi
+if [ -n "${BENCH_BINARY_MANIFEST:-}" ]; then
+  "${PY[@]}" "$ROOT/scripts/ci/bench_binaries.py" verify --root "$ROOT" \
+    --source "$SOURCE_SHA" --manifest "$BENCH_BINARY_MANIFEST" || exit 1
+fi
 for preset in "${PRESETS[@]}"; do
   "${PY[@]}" -m bench.envinfo --build-dir "$BUILD_ROOT/$preset" \
     --out "$RAW_DIR/$RUN_ID.$preset.env.json" || { err "envinfo に失敗しました"; exit 1; }
+  if [ -n "${BENCH_BINARY_MANIFEST:-}" ]; then
+    "${PY[@]}" "$ROOT/scripts/ci/bench_binaries.py" stamp-env --source "$SOURCE_SHA" \
+      --manifest "$BENCH_BINARY_MANIFEST" --preset "$preset" \
+      --env "$RAW_DIR/$RUN_ID.$preset.env.json" || exit 1
+  fi
 done
 
 MEM_KB=""
@@ -120,9 +137,9 @@ if [ -n "${BENCH_MEM_LIMIT_MB:-}" ]; then
 fi
 
 if command -v timeout >/dev/null 2>&1; then
-  TIMEOUT_CMD=(timeout "$TIMEOUT")
+  TIMEOUT_CMD=(timeout --kill-after=10s "$TIMEOUT")
 elif command -v gtimeout >/dev/null 2>&1; then
-  TIMEOUT_CMD=(gtimeout "$TIMEOUT")
+  TIMEOUT_CMD=(gtimeout --kill-after=10s "$TIMEOUT")
 else # macOS default: SIGALRM via perl (exit status 142)
   TIMEOUT_CMD=(perl -e 'alarm shift; exec @ARGV or die "exec failed: $!\n"' "$TIMEOUT")
 fi
@@ -137,11 +154,15 @@ plan_args=("$PROFILE" --order-seed "$ORDER_SEED" --builds "$BUILDS")
 [ -n "${BENCH_ALGORITHMS:-}" ] && plan_args+=(--algorithms "$BENCH_ALGORITHMS")
 [ -n "${BENCH_GRAPH_TYPES:-}" ] && plan_args+=(--graph-types "$BENCH_GRAPH_TYPES")
 [ -n "${BENCH_SIZES:-}" ] && plan_args+=(--sizes "$BENCH_SIZES")
+[ -n "${BENCH_CURVE:-}" ] && plan_args+=(--curve "$BENCH_CURVE")
 PLAN_FILE="$RAW_DIR/$RUN_ID.plan.tsv"
 "${PY[@]}" -m bench.plan "${plan_args[@]}" >"$PLAN_FILE" || exit 2
 TOTAL="$(wc -l <"$PLAN_FILE" | tr -d ' ')"
 log "profile=$PROFILE run_id=$RUN_ID jobs=$TOTAL timeout=${TIMEOUT}s order_seed=$ORDER_SEED"
 log "output: $OUT"
+JOB_DIR="$RAW_DIR/$RUN_ID.jobs"
+RECEIPTS="$JOB_DIR/receipts.jsonl"
+mkdir -p "$JOB_DIR"
 
 n_ok=0 n_timeout=0 n_mem=0 n_err=0 i=0
 # ---------------------------------------------------------------- jobs
@@ -173,11 +194,16 @@ while IFS=$'\t' read -r build gt n deg shape wd wt algo trials warmup sources se
     --timeout-sec "$TIMEOUT" --verify reference --env-json "$env_json"
     --run-id "$RUN_ID" --out "$OUT" --isolate "${extra[@]+"${extra[@]}"}")
   log "[$i/$TOTAL] $build $algo $gt n=$n d=$deg $wd/$wt"
+  "${PY[@]}" -m bench.inventory receipt --plan "$PLAN_FILE" --out "$RECEIPTS" \
+    --index "$i" --phase started --source "$SOURCE_SHA" --run-id "$RUN_ID" || exit 1
   (
     [ -n "$MEM_KB" ] && ulimit -v "$MEM_KB"
     exec "${TIMEOUT_CMD[@]}" "${cmd[@]}"
-  ) </dev/null
+  ) </dev/null >"$JOB_DIR/$i.log" 2>&1
   rc=$?
+  "${PY[@]}" -m bench.inventory receipt --plan "$PLAN_FILE" --out "$RECEIPTS" \
+    --index "$i" --phase finished --exit-code "$rc" --source "$SOURCE_SHA" --run-id "$RUN_ID" || exit 1
+  cat "$JOB_DIR/$i.log"
   status="" msg=""
   case "$rc" in
     0) n_ok=$((n_ok + 1)) ;;
@@ -208,6 +234,12 @@ for preset in "${PRESETS[@]}"; do
     err "終了時の環境情報を取得できませんでした: preset=$preset ($env_end)。"
     err "  熱の状態を開始時と比べられないため、この run は無効です(benchmark_protocol.md 7.3)。"
     n_env_end_failed=$((n_env_end_failed + 1))
+  elif [ -n "${BENCH_BINARY_MANIFEST:-}" ]; then
+    if ! "${PY[@]}" "$ROOT/scripts/ci/bench_binaries.py" stamp-env --source "$SOURCE_SHA" \
+      --manifest "$BENCH_BINARY_MANIFEST" --preset "$preset" --env "$env_end"; then
+      err "end environment does not match the checked source/build"
+      n_env_end_failed=$((n_env_end_failed + 1))
+    fi
   fi
 done
 
@@ -228,7 +260,7 @@ EOF
 else
   log "レコードはありません: $OUT"
 fi
-log "done: ok=$n_ok timeout=$n_timeout memory_limit=$n_mem error=$n_err / $TOTAL" \
+log "done: exit0=$n_ok timeout=$n_timeout memory_limit=$n_mem error=$n_err / $TOTAL" \
   "env_end_failed=$n_env_end_failed"
 [ "$n_err" -gt 0 ] && rc_final=1
 [ "$n_env_end_failed" -gt 0 ] && rc_final=1
