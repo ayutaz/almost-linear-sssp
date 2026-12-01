@@ -46,6 +46,8 @@
 // itself, grid[7] = 2^7 origin, and every marker is an integer multiple of a grid value, so the
 // integer instantiation is exact. Compare an auxiliary length x with them through
 // calendar_scale(x) = 2^7 x. For double the doublings are exact and the cell sums round (Q-06).
+// calendar_scale throws if 2^7 x does not fit W (the range of D-20 for R and L_Y);
+// calendar_scale_saturating returns infinity() instead, for the edge lengths w' of Alg 7 l.6 (D-?).
 // Atom lengths L_Y are not scaled.
 //
 // Numbering (interpretation; the paper fixes none): tree pieces, graph pieces and atoms are
@@ -85,6 +87,13 @@ inline constexpr unsigned kCalendarScaleLog2 = kGridOctavesBelow;
 /// it would reach infinity(); double: it is not finite).
 template <class W>
 W calendar_scale(W x);
+
+/// 2^7 x by seven saturating doublings: infinity() if the result does not fit W (integers: it
+/// would reach infinity(); double: it is not finite), otherwise exact. For auxiliary lengths
+/// that are only compared with finite scaled values (the edge lengths w' of Alg 7 l.6, D-?):
+/// the comparison stays exact, because a true 2^7 x that does not fit exceeds every finite one.
+template <class W>
+W calendar_scale_saturating(W x);
 
 /// One graph piece C (Sec 7.3 l.1696-1698).
 template <class W>
@@ -158,7 +167,8 @@ struct Calendars {
 
 /// Alg 7 l.2 (Lemma 7.6). Throws std::invalid_argument if `aux` is inconsistent (sizes, T' not
 /// rooted at a) or a nonroot vertex has r_v = 0 (the input is positive, l.1642),
-/// std::overflow_error if 2^7 R or a grid point up to 2^10 max R does not fit W, and
+/// std::overflow_error if 2^7 r, 2^7 R or an upper marker U+ (<= 2^8 R) does not fit W (D-20;
+/// grid points above, up to the top 2^9 max R, saturate to infinity() and end the grid, D-?), and
 /// std::logic_error if the binary searches leave their windows (the input violates R <= h r of
 /// Lemma 7.2). Counters "calendars.*": overlap_edges, tree_pieces, graph_pieces, grid_points,
 /// grid_search_steps (comparisons in the window searches), calendars, cells, markers,

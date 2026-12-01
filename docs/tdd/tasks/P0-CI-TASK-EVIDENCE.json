@@ -14,7 +14,7 @@
       ".tdd/ci-task.json"
     ]
   },
-  "phase": "REFACTOR",
+  "phase": "DONE",
   "events": [
     {
       "phase": "RED",
@@ -83,9 +83,45 @@
       "exit_code": 0,
       "timestamp": "2026-12-02T00:13:57+09:00",
       "output_tail": ".......................................                                  [100%]\n39 passed in 2.70s"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "unit:bench run: --list and --version",
+        "unit:timed conversion reports a non-negative duration and the result",
+        "unit:uniform draws through the ilog table request the same bits as the word version",
+        "unit:library exposes version and target paper"
+      ],
+      "command": "ctest --preset ci -R version --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-01T15:24:40+00:00",
+      "output_tail": "Test project ./build/ci\n    Start  115: unit:bench run: --list and --version\n    Start  197: unit:timed conversion reports a non-negative duration and the result\n    Start  559: unit:uniform draws through the ilog table request the same bits as the word version\n    Start 1070: unit:library exposes version and target paper\n1/4 Test  #197: unit:timed conversion reports a non-negative duration and the result ..................   Passed    0.01 sec\n2/4 Test  #115: unit:bench run: --list and --version ..................................................   Passed    0.01 sec\n3/4 Test #1070: unit:library exposes version and target paper .........................................   Passed    0.01 sec\n4/4 Test  #559: unit:uniform draws through the ilog table request the same bits as the word version ...   Passed    0.01 sec\n\n100% tests passed out of 4\n\nLabel Time Summary:\nunit    =   0.04 sec*proc (4 tests)\n\nTotal Test time (real) =   0.03 sec"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "unit:bench run: --list and --version",
+        "unit:timed conversion reports a non-negative duration and the result",
+        "unit:uniform draws through the ilog table request the same bits as the word version",
+        "unit:library exposes version and target paper"
+      ],
+      "command": "ctest --preset ci -R version --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-01T15:24:40+00:00",
+      "output_tail": "Test project ./build/ci\n    Start  559: unit:uniform draws through the ilog table request the same bits as the word version\n    Start  115: unit:bench run: --list and --version\n    Start 1070: unit:library exposes version and target paper\n    Start  197: unit:timed conversion reports a non-negative duration and the result\n1/4 Test  #115: unit:bench run: --list and --version ..................................................   Passed    0.01 sec\n2/4 Test #1070: unit:library exposes version and target paper .........................................   Passed    0.01 sec\n3/4 Test  #197: unit:timed conversion reports a non-negative duration and the result ..................   Passed    0.01 sec\n4/4 Test  #559: unit:uniform draws through the ilog table request the same bits as the word version ...   Passed    0.02 sec\n\n100% tests passed out of 4\n\nLabel Time Summary:\nunit    =   0.04 sec*proc (4 tests)\n\nTotal Test time (real) =   0.03 sec"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "Existing complete CI and sanitizer for exact source 117fafaf8267f56876ea939129d79bff644c2fd9 (observation only)"
+      ],
+      "command": "python scripts/ci/wait.py 117fafaf8267f56876ea939129d79bff644c2fd9 --since 2026-12-01T15:15:00Z --timeout-min 1 --interval 30",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T00:59:51+09:00",
+      "output_tail": "00:59 117fafa ci run 46678033270: success\n00:59 117fafa sanitizer run 46678043293: success\n117fafa GREEN"
     }
   ],
-  "commit": null,
+  "commit": "117fafaf8267f56876ea939129d79bff644c2fd9",
   "redactions": [
     {
       "timestamp": "2026-12-02T00:04:01+09:00",

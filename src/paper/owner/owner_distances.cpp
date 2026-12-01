@@ -39,14 +39,6 @@ constexpr W inf() noexcept {
   return WeightTraits<W>::infinity();
 }
 
-/// a + b for finite scaled lengths; std::overflow_error if the sum does not fit W.
-template <class W>
-W add_fit(W a, W b) {
-  const W s = sat::add(a, b);
-  if (s == inf<W>()) throw std::overflow_error("owner_distances: a scaled length does not fit");
-  return s;
-}
-
 /// x / 2^7 by seven halvings (see the units note in owner_distances.hpp). Every value passed
 /// here is a sum of scaled lengths: for integers its low seven bits are zero.
 template <class W>
@@ -184,12 +176,18 @@ class OwnerDistances {
  private:
   // ------------------------------------------------------------------ setup
 
-  /// Every length used below in calendar units (2^7 x, Lemma 7.3 l.1723-1724).
+  /// Every length used below in calendar units (2^7 x, Lemma 7.3 l.1723-1724). 2^7 R fits (it is
+  /// formed by build_calendars first). [D-?] 2^7 L_Y saturates: it enters only the deadline
+  /// z + L_Y and the proposals z + L_i + g, both saturating sums compared with finite scaled
+  /// values (a deadline beyond every finite value, a proposal above R_v and discarded), so the
+  /// outcome equals that of the exact value.
   void scale_lengths() {
     rs_.resize(na_);
     for (Vertex v = 0; v < na_; ++v) rs_[v] = calendar_scale(aux_.owner_distance[v]);
     ls_.resize(num_atoms_);
-    for (std::uint32_t a = 0; a < num_atoms_; ++a) ls_[a] = calendar_scale(atoms_.length[a]);
+    for (std::uint32_t a = 0; a < num_atoms_; ++a) {
+      ls_[a] = calendar_scale_saturating(atoms_.length[a]);
+    }
     local_.assign(na_, kNil);
     for (std::uint32_t a = 0; a < num_atoms_; ++a) {
       const auto mem = atoms_.members(a);
@@ -234,6 +232,16 @@ class OwnerDistances {
   /// Alg 7 l.6 (l.1816-1818, l.1823-1824): one edge scan sorts every edge of G' into root
   /// edges, internal edges of one atom (chords included) and interatom exits at their tails;
   /// between graph pieces only the direction from the smaller range is kept.
+  ///
+  /// [D-?] An edge whose 2^7 w' does not fit W gets the saturated length infinity(). It cannot
+  /// be relaxed: build_calendars has formed 2^7 R of every vertex, so w' > R_u and w' > R_v,
+  /// while Alg 7 discards every offer above R at its head (l.1821-1823, Lemma 7.8). Hence
+  ///   * an exit keeps the saturated length, and relax_exits discards it as the paper does;
+  ///   * a root edge posts no direct offer (Q-47): w' would not lower the initial offer R_v;
+  ///   * an internal edge of an atom is left out of G'[Y]: it is in no MST of G'[Y] (the
+  ///     discovery tree spans Y with edges 2^7 w' < 2 q), and every walk over it is longer than
+  ///     the atom's deadline, so it is never emitted.
+  /// J is unchanged; the third case changes the input of Alg 4 (the deviation).
   void edge_scan() {
     const auto edges = aux_.graph.edges();
     std::vector<Vertex> tail_only(edges.size(), kNoVertex);
@@ -244,19 +252,29 @@ class OwnerDistances {
     std::vector<std::pair<Vertex, Exit<W>>> exits;
     for (EdgeId e = 0; e < edges.size(); ++e) {
       const auto& ed = edges[e];
-      const W w = calendar_scale(ed.weight);
+      const W w = calendar_scale_saturating(ed.weight);
+      const bool saturated = w == inf<W>();
       if (ed.u == kAuxRoot || ed.v == kAuxRoot) {
         if (ed.u == ed.v) continue;  // a loop at a (build_aux_graph removes them)
+        if (saturated) {
+          count(diag_, "owner_distances.root_edges_saturated");
+          continue;
+        }
         root_edges_.push_back({ed.u == kAuxRoot ? ed.v : ed.u, w});
         continue;
       }
       const std::uint32_t au = atoms_.atom[ed.u];
       const std::uint32_t av = atoms_.atom[ed.v];
       if (au == av) {
+        if (saturated) {
+          count(diag_, "owner_distances.internal_edges_saturated");
+          continue;
+        }
         internal_id_[e] = static_cast<EdgeId>(internal_[au].size());
         internal_[au].push_back({local_[ed.u], local_[ed.v], w});
         continue;
       }
+      if (saturated) count(diag_, "owner_distances.exits_saturated");
       for (const auto& [x, y] : {std::pair{ed.u, ed.v}, std::pair{ed.v, ed.u}}) {
         if (tail_only[e] != kNoVertex && tail_only[e] != x) {
           count(diag_, "owner_distances.exits_wrong_direction");
@@ -558,8 +576,11 @@ Families<W> build_families(const AuxGraph<W>& aux, const Calendars<W>& cal, cons
     }
     fam.family[a] = static_cast<std::uint32_t>(fam.tree_piece.size() - 1);
     fam.position[a] = k;
-    // l.1786-1787: horizon max_Y (R_rep(Y) + L_Y), scaled.
-    const W reach = add_fit(calendar_scale(aux.owner_distance[r]), calendar_scale(atoms.length[a]));
+    // l.1786-1787: horizon max_Y (R_rep(Y) + L_Y), scaled. [D-?] Saturating: the horizon is
+    // only compared with the (finite) cell starts of the calendar, so infinity() activates the
+    // same cells as the exact value.
+    const W reach =
+        sat::add(calendar_scale(aux.owner_distance[r]), calendar_scale_saturating(atoms.length[a]));
     fam.horizon.back() = std::max(fam.horizon.back(), reach);
   }
   if (num_atoms != 0) fam.offsets.push_back(num_atoms);
@@ -576,7 +597,8 @@ Families<W> build_families(const AuxGraph<W>& aux, const Calendars<W>& cal, cons
         const W rx = calendar_scale(aux.owner_distance[x]);
         const W ry = calendar_scale(aux.owner_distance[y]);
         const W rl = calendar_scale(aux.owner_distance[l]);
-        fam.gap[k] = add_fit(rx - rl, ry - rl);
+        // [D-?] Saturating: g enters only the proposal z + L_i + g, discarded above R_v.
+        fam.gap[k] = sat::add(rx - rl, ry - rl);
       }
     }
   }

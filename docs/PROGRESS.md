@@ -2,9 +2,100 @@
 
 Read this first when resuming work (then `docs/TASKS.md`, then `uv run python scripts/tdd.py status`).
 
-Last updated: 2026-11-30T11:15+0900 (work moved to another machine; resume from "Resume here").
+Last updated: 2026-12-02 (execution of the authorised six-stage continuation plan).
+
+## Continuation plan (2026-12-01)
+
+The requested end state includes correctness repairs, verification, measurements,
+scaling analysis, the reproduction report and README updates. It does not stop at CI or a
+benchmark smoke run. Release tagging is a subsequent task.
+
+1. Use GitHub Actions for Linux builds and verification; reconcile CI and evidence records.
+2. Complete and integrate P3-EVAL-ORIGIN-SATURATION, then P3-CALENDAR-SCALE-OVERFLOW.
+3. Fix P3-EVAL-DOUBLE-ROUNDING and P3-WIDE-SCALED-KEYS with regression evidence.
+4. Complete P4-DIFF-MODE-B (four settings, all families, at least 20 seeds),
+   P4-SC14-UNALIGNED (at least 300 inputs), coverage measurement and correctness review.
+5. Fix P6-FALLBACK-SHARE-DENOM and P6-BENCH-PLAN-PRACTICAL before the standard run;
+   add the missing Mode B runner registration (P6-BENCH-MODE-B), then smoke-test generation,
+   execution, failure recording and analysis.
+6. Run the standard suite on GitHub Actions, collect separate operation counts,
+   analyse at least four sizes spanning two orders of magnitude, and synchronise the
+   reproduction report and README language variants.
+
+Every algorithmic change retains the TDD cycle and independent checks. Record the exact
+tested SHA for CI/sanitizers; timing and diagnostics builds are separate. A rejected input,
+timeout or unmeasured configuration is never counted as a correct result or a timing sample.
+P3-OUTER-DEDUP and additional practical optimisations are deferred until after the first report.
+
+Execution preference (user, 2026-12-01): use GitHub Actions for Linux environments and minimise
+local work. The WSL toolchain installation was stopped at apt metadata download; no C++
+packages were installed by that attempt. Local work is editing, lightweight checks and CI
+evidence retrieval. Hosted-runner timings will be labelled exploratory shared-VM measurements,
+with machine metadata and failures; they cannot establish dedicated-machine performance or
+the paper's theoretical bound. This explicitly replaces the idle-local-machine measurement
+step of the original plan, without reducing the required suite or scaling-size coverage.
+
+Initial environment: Windows checkout was clean at 49ac792; GitHub main was independently
+confirmed at the same SHA. TDD check: 137 files, zero invalid; status: 123 DONE, 14 REFACTOR,
+no active task. The 14 legacy REFACTOR records need reconciliation with TASKS' DONE rows,
+not fabricated historical events. Windows Python dependencies were installed from uv.lock
+in an ignored dedicated environment; the 14 existing benchmark-plan tests passed. A separate
+LF checkout contains the origin-saturation repair plus main, with no merge conflicts.
+No local C++ build or benchmark has passed on this machine yet.
+
+### Live continuation checkpoints
+
+- `work/p3-eval-origin-saturation` (`.cache/work-origin`), SHA cb795f8, is the
+  conflict-free merge of public origin repair 382fe33 with main. Public safety: 643 files,
+  zero findings; TDD check: 138 files, zero invalid. Pushed as
+  `wip/resume-origin-saturation`; ci 46668717385 and sanitizer 46668724620 are running.
+- `work/p3-calendar-scale-overflow` (`.cache/work-calendar`), SHA e2f2f61, merges b80166f
+  with main. One comment conflict was resolved preserving the calendar range change and
+  main's Q-83 copy-distance semantics. Public safety: 644 files, zero findings; TDD check:
+  138 files, zero invalid. Pushed as `wip/resume-calendar-scale-overflow`; ci 46669499057
+  and sanitizer 46669507887 are queued/running. GREEN evidence is still pending.
+- `work/p3-eval-double-rounding` (`.cache/work-rounding`), SHA 843f729, contains the
+  imported handoff regression/property tests, a minimised case record and the started TDD
+  task, with no implementation change. Formatted with clang-format 22.1.2. Public safety:
+  644 files, zero findings. Pushed as `wip/resume-eval-double-rounding`; ci 46670505823
+  is the intended RED reproduction and must be inspected for the actual failure reason
+  before recording RED or changing implementation.
+- `work/p6-bench-plan-practical` (`.cache/work-bench-plan`), SHA 99890af (implementation
+  6df64ec), adds practical-local to every default profile for uint64 and keeps double
+  excluded. TDD RED/GREEN/REFACTOR recorded, related Python tests 115 passed, Ruff check
+  and format passed. Three language versions of the protocol are updated. Not pushed or
+  DONE yet; full CI remains pending. Windows-generated evidence line endings were
+  normalised through Git without editing the recorded events.
+- The initial uncommitted origin merge made the commit-reachability check fail because
+  main was not in HEAD yet; after the merge commit, all 138 files passed. Initial Python
+  refactor runs hit sandbox temporary-directory errors; the passing run uses an ignored
+  repository-local basetemp. Neither failure was recorded as a passing TDD event.
+- The v1 PDF checksum matches the pinned value; text was extracted into ignored
+  `.cache/paper/`. No paper copy is staged. An unused clean worktree
+  `.cache/work-ci-evidence` exists; no CI infrastructure change has been made there.
+- `work/p6-fallback-share-denom` (`.cache/work-fallback`) now includes the practical-plan
+  branch. Combined SHA 132a679 (fallback implementation 10ef2c8, practical implementation
+  6df64ec) is pushed as `wip/resume-measurement-preparation`, with CI dispatches requested.
+  Fallback and scaling CSVs distinguish original/contracted denominators and separate reasons,
+  expose missing-denominator sample counts, and preserve per-size details beside every fit.
+  Related Python tests: 130 passed; Ruff check/format passed; public safety: 642 files,
+  zero findings; TDD check: 139 files, zero invalid. Both tasks remain pending full CI.
+- Last live check: sanitizer 46668724620 on cb795f8 succeeded; ci 46668717385 still
+  runs its Debug slow shards. Calendar runs 46669499057 / 46669507887 and double RED
+  run 46670505823 are in progress. Measurement-preparation runs 46672965164 /
+  46672974662 are queued. These are existing live runs; do not redispatch them merely
+  because observation timed out. No repair has been marked DONE or merged into main.
+- The double-rounding task's file scope was corrected through `tdd.py start` after the
+  test commit (repeatable flags in argparse replace earlier values). The work-rounding
+  tree therefore has an uncommitted evidence-scope update; it now lists both child_order
+  files and all three new regression/property data files. No implementation was changed.
+- Newly confirmed measurement prerequisite: `paper-experimental` exists only in the schema
+  table, not the C++ solver registry; no registered algorithm accepts params yet. Added
+  P6-BENCH-MODE-B rather than silently omitting Mode B from the requested measurements.
 
 ## Current phase
+Origin saturation and calendar auxiliary-overflow repairs are integrated in local main (a0cc26b / 523a3d5). Both task branches passed ci and sanitizer; their missing TDD phases are now recorded. Combined-main verification/publication remains pending. Double gap rounding and wide scaled keys remain required before verification and measurement.
+
 Phase 3 (paper components) is complete on `main`, including the Alg 8 l.8-17 outer construction
 (P3-OUTER-PIPELINE). Phase 4/5 (verification fixes, Mode B thresholds) are in progress.
 Phase 6 (measurements, report) and Phase 7 (README, release) have not started, except the
@@ -14,8 +105,13 @@ report draft `docs/reports/reproduction.md` (all result cells say "not measured"
 Not measured. No benchmark result is reported yet.
 
 ## CI
-- `main` b9a3f76: ci 45979821820 and sanitizer 45979821739 green; d0bd0cf: green.
-- `main` 8133b84 and later: pushed, CI was running when work paused; check it first.
+- Last code change `main` 6a54f66: ci 46344555806 and sanitizer 46344555763 succeeded
+  (live GitHub verification on 2026-12-01). Later main commits through 49ac792 change docs only.
+- Subsequent scheduled sanitizer 46458809926 on 49ac792 failed: macos-26 slow-3 timed out
+  on `practical-local equals Bellman-Ford and Dijkstra on larger generated graphs` (uint64).
+  The other jobs succeeded. This is not a successful full gate and not a wrong-answer
+  counterexample; preserve the complete test coverage when resolving the timeout.
+- Scheduled benchmark 46468266860 was cancelled; it provides no published measurement.
 - CI is sharded (P0-CI-SANITIZER-SHARD): sanitizer about 18 min, ci slow about 14 min on
   ubuntu (measured on run 45977998172 / 45978003463).
 
@@ -28,9 +124,9 @@ machine. Check out a branch with `git fetch <url> wip/<name> && git switch -c <n
 |---|---|---|---|
 | P5-EXP-THRESHOLDS | merged into `main` (7214201) | done; branch CI green (ci 46333257986, sanitizer 46333261653); D-7 values and the Mode B threshold row are in PAPER_MAPPING | DONE (main 6a54f66: ci 46344555806, sanitizer 46344555763 green) |
 | P3-EVAL-RANGE-COPIES | merged into `main` (e031252, from a2e8cb0) | done; branch CI green (ci 46338920667, sanitizer 46338923524) | DONE (main 6a54f66: ci 46344555806, sanitizer 46344555763 green) |
-| P3-EVAL-ORIGIN-SATURATION | `wip/p3-eval-origin-saturation` 382fe33 (its RANGE-COPIES commits are already on `main`) | fix committed, evidence at GREEN (REFACTOR and done missing); CI green on the branch (ci 46338930751, sanitizer 46338933400, ubuntu); not merged because REFACTOR/done are missing | merge `main`, check `test_evaluate_invariants_property.cpp`, `tdd.py refactor`, `tdd.py done --commit <sha>`, offload |
+| P3-EVAL-ORIGIN-SATURATION | integrated into local main (implementation 382fe33) | DONE; tested cb795f8, ci 46668717385 and sanitizer 46668724620 succeeded | Combined-main verification/publication pending |
 | P3-EVAL-DOUBLE-ROUNDING | drafts on `wip/handoff` (`handoff/drafts/`) | TODO, not started; plan: root distances as [lo, hi] intervals rounded outward (TwoSum, `nextafter`) so a gap is an upper bound | `tdd.py start`, move the test drafts into `tests/` |
-| P3-CALENDAR-SCALE-OVERFLOW | `wip/p3-calendar-scale-overflow` b80166f (WIP commit on `main` 8133b84) | fix + tests committed as WIP; evidence has 2 RED, no GREEN; CI green on the WIP commit (ci 46338993765, sanitizer 46338996624, ubuntu), but the GREEN evidence is not recorded yet, so it is not merged | if green: `tdd.py green P3-CALENDAR-SCALE-OVERFLOW -- bash -c 'cmake --build --preset debug -j4 && ctest --preset debug -j4 -R "calendar\|owner\|outer_forced\|D-20\|regression\|PL-\|Alg 7\|2\^52"'`, REFACTOR (`find_atoms` to use `calendar_scale_saturating`), done, merge `main`, offload |
+| P3-CALENDAR-SCALE-OVERFLOW | integrated into local main (implementation b80166f) | DONE; tested e2f2f61, ci 46669499057 and sanitizer 46669507887 succeeded | Combined-main verification/publication pending |
 | P4-PROPERTY-OUTER | merged into `main` (6a54f66, from 0b4d61f) | split CI-verified: longest Lemma 8 item 136.83 s on ubuntu ci (debug), 106 items passed (ci 46338982435, sanitizer 46338986132); REFACTOR/done not re-recorded after the split | DONE (main 6a54f66: ci 46344555806, sanitizer 46344555763 green) |
 | P4-COVERAGE | `wip/coverage-main` f332e1f | coverage workflow committed (dispatch, and push to `wip/coverage-*`), no TDD evidence | start the TDD cycle; decide what the workflow must prove |
 
@@ -62,8 +158,8 @@ Notes for resuming:
 - Mode A outer threshold `N > L_N^64` is false for every `N < 2^64`; Mode A always takes the
   recorded outer base case on feasible inputs. Mode B is used to run the outer construction.
 - Rows still GREEN because of known defects (see PAPER_MAPPING): Evaluate, Scan, Lemma 4.6,
-  Sec 4.3 slot/origin (double rounding, origin saturation), Alg 8 l.8-17 (D-20 calendars throw
-  on inputs whose distances fit).
+  Sec 4.3 floating-point rounding, and Alg 8 l.8-17 (wide scaled keys remain
+  necessary for high-R inputs even after the calendar auxiliary-overflow repair).
 - Open questions that affect the report: Q-82 (fallback share denominator), Q-86, Q-87,
   Q-88, Q-89, Q-90, Q-91.
 
@@ -112,3 +208,26 @@ The table format follows `.claude/skills/paper-reproduction/SKILL.md`. Line numb
 Where the module proposals in the three analysis documents disagreed on names or locations, they were unified as follows.
 ```
 <!-- /AUTO -->
+
+## Important changes after the initial continuation checkpoints (2026-12-02)
+
+- Origin saturation: tested cb795f8, ci 46668717385 and sanitizer 46668724620 succeeded; integrated locally in a0cc26b; TDD DONE references implementation 382fe33.
+- Calendar overflow: tested e2f2f61, ci 46669499057 and sanitizer 46669507887 succeeded; integrated locally in 523a3d5; TDD DONE references implementation b80166f. The remote CI verification commands record existing runs and do not represent duplicate test executions.
+- The first attempt to record calendar GREEN hit Windows console encoding; no GREEN was recorded from that attempt. Subsequent evidence commands use PYTHONUTF8=1.
+- Double RED: completed Ubuntu Debug labels job 142724160662 of run 46670505823 shows 704 property assertion failures and both regression cases fail, including actual distance 4 instead of exact 5. Full run is still being tracked; no implementation change yet.
+- Task-specific CI infrastructure: work/p0-ci-task-evidence in .cache/work-ci-evidence, implementation 117fafa. It validates configure/build/nonempty discovery before calling tdd.py and uploads the unchanged generated evidence plus exact source SHA and logs. Related checks: 39 tests passed; targeted Windows encoding/temp checks also pass with UTF-8 and an ignored TMPDIR. A broader Windows harness run had 100 passed and 2 environment failures, which were not recorded as REFACTOR. Full CI will run on Linux.
+- The same infrastructure fixes escaped Windows path redaction and adds audited redact-task for text-only privacy cleanup. Phases, outcomes and timestamps are preserved. New evidence was sanitised before committing; raw local logs remain ignored.
+
+## Important changes after measurement-preparation CI (2026-12-02)
+
+- Remote main e7c63e8 contains the origin/calendar repairs. Combined-main ci 46680753611 and sanitizer 46680754107 are queued; benchmark smoke 46680753730 is running, not a standard measurement.
+- Measurement preparation 132a679: ci 46672965164 and sanitizer 46672974662 succeeded; integrated locally in b12b6a8. P6-FALLBACK-SHARE-DENOM and P6-BENCH-PLAN-PRACTICAL are DONE via the official CLI. The wait commands observe existing runs, not additional executions. Standard measurements remain unmeasured.
+- Double implementation 46f8f18 with CI infrastructure is a9560bd on wip/task-evidence-rounding. Targeted Linux run 46681686666 succeeded: 26 CTest items, including 600 full-mantissa exact-reference evaluations, both regressions and overflow/subnormal interval bounds, GREEN then REFACTOR. Unchanged artifact evidence and source SHA were checked and imported into the worktree. Full ci 46681686728 and sanitizer 46681696574 remain pending; no DONE or main merge yet.
+- CI infrastructure 117fafa: targeted bootstrap 46678029246 and sanitizer 46678043293 succeeded; full ci 46678033270 has all test/lint jobs green and its result job queued. Do not treat this as a final success until the result completes.
+- Wide-key prerequisite P3-WIDE-KEY-PRIMITIVES is test-only a771766 on wip/task-evidence-wide-primitives (.cache/work-wide). It pins exact keys above 2^64, LenOps, split-findmin and sentinel semantics; targeted RED run 46682633634 is queued. No primitive implementation changed before RED. Alg 7 integration remains a separate pending step.
+
+- Legacy evidence reconciliation (2026-12-02): all 14 REFACTOR records whose TASKS rows were already DONE were closed with tdd.py done. Each selected historical implementation commit is an ancestor of main and actually changes the declared implementation scope. Existing RED/GREEN/REFACTOR event values, timestamps and outcomes are unchanged; no historical test run was fabricated or claimed as new. These older components are covered by the already successful complete CI/sanitizer suites. Regenerated TDD_LOG.
+
+- CI infrastructure 117fafa is now fully verified: ci 46678033270, sanitizer 46678043293, and bootstrap 46678029246 succeeded. Imported unchanged generated bootstrap evidence, observed the existing complete gates, recorded official DONE, and integrated the tested SHA into local main.
+- Wide primitive implementation 64cbc25 has targeted GREEN/REFACTOR in run 46684275153; full ci 46684272252 and sanitizer 46684279426 are pending. This does not yet implement Alg 7/8 wide keys.
+- Mode B expanded verification is being prepared on work/p4-diff-mode-b (.cache/work-mode-b), based on rounding source a9560bd: four Q-03 settings x every catalog family x 20 RNG seeds x uint64/dyadic double, plus >=32-vertex clusters. Fixed adversaries ignore generator seeds, so do not claim 20 distinct topologies there. No PASS/DONE until actual CI and mutation checks.

@@ -49,12 +49,13 @@ import math
 import re
 import sys
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
+from analyze_results import fallback_table, to_frame
 from bench import schema, stats
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -145,7 +146,12 @@ def _value(rec: dict[str, Any], quantity: str) -> float | None:
 
 # ---------------------------------------------------------------- fallback share
 def _shares(recs: Sequence[dict[str, Any]]) -> dict[int, tuple[float, float | None]]:
-    """n -> (mean vertex share, mean edge share) over the records that carry a fallback block."""
+    """Legacy original-input shares, only when different reasons cannot be combined."""
+    reasons = {
+        record["reason"] for r in recs for record in (r["fallback"] or {}).get("records", [])
+    }
+    if len(reasons) > 1:
+        return {}
     by_n: dict[int, list[tuple[float, float | None]]] = {}
     for r in recs:
         fb = r["fallback"]
@@ -163,17 +169,51 @@ def _shares(recs: Sequence[dict[str, Any]]) -> dict[int, tuple[float, float | No
     return out
 
 
+def _fallback_details(recs: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    if not recs:
+        return []
+    # The summary policy is shared with analyze_results, including missing denominators,
+    # per-record ratios and separate reasons. This accepts timing records too: fallback
+    # blocks survive diagnostics-OFF builds, whereas contraction counters may be absent.
+    frame = to_frame(recs)
+    frame["diagnostics_enabled"] = True
+    table = fallback_table(frame)
+    if table.empty:
+        return []
+    columns = [
+        "n",
+        "reason",
+        "samples",
+        "reason_rate",
+        "original_vertices_mean",
+        "original_edges_mean",
+        "contracted_vertices_mean",
+        "contracted_edges_mean",
+        "fallback_vertex_share",
+        "fallback_edge_share",
+        "fallback_vertex_share_contracted",
+        "fallback_edge_share_contracted",
+        "contracted_vertex_samples",
+        "contracted_edge_samples",
+    ]
+    data = table[columns].astype(object)
+    return data.where(pd.notna(data), None).to_dict("records")
+
+
 @dataclass
 class Fallback:
     source: str
     shares: dict[int, tuple[float, float | None]]
     missing: list[int]
+    details: list[dict[str, Any]] = field(default_factory=list)
 
     def summary(self) -> str:
         if not self.shares:
+            if self.details:
+                return f"fallback: separate reasons and original/contracted sizes ({self.source})"
             return f"fallback: {self.source}"
         vs = [v for v, _ in self.shares.values()]
-        return f"fallback vertex share {min(vs):.3g}..{max(vs):.3g} ({self.source})"
+        return f"fallback original-input vertex share {min(vs):.3g}..{max(vs):.3g} ({self.source})"
 
     def columns(self) -> dict[str, Any]:
         vs = [v for v, _ in self.shares.values()]
@@ -188,6 +228,11 @@ class Fallback:
                 f"{n}:{self.shares[n][0]:.6g}" for n in sorted(self.shares)
             )
             or None,
+            "fallback_original_and_contracted_by_reason": json.dumps(
+                self.details, sort_keys=True, allow_nan=False
+            )
+            if self.details
+            else None,
         }
 
 
@@ -202,17 +247,25 @@ def fallback_for(
     """Fallback share of the fitted sizes: from the fitted records, else from the diag run."""
     if mode == "baseline":
         return Fallback(NOT_APPLICABLE, {}, [])
-    own = _shares(used)
-    candidates = [("release-diag" if used_is_diag else "release", own)]
+    own = _fallback_details(used)
+    candidates = [("release-diag" if used_is_diag else "release", used, own)]
     if not used_is_diag:
-        candidates.append(("release-diag", _shares(diag)))
-    for source, shares in candidates:
-        if sizes and all(n in shares for n in sizes):
-            return Fallback(source, {n: shares[n] for n in sizes}, [])
+        candidates.append(("release-diag", diag, _fallback_details(diag)))
+    complete = []
+    for source, records, details in candidates:
+        selected = [row for row in details if row["n"] in sizes]
+        covered = {row["n"] for row in selected}
+        if sizes and all(n in covered for n in sizes):
+            score = sum(row["contracted_vertices_mean"] is not None for row in selected)
+            shares = {n: share for n, share in _shares(records).items() if n in sizes}
+            complete.append((score, Fallback(source, shares, [], selected)))
+    if complete:
+        return max(complete, key=lambda candidate: candidate[0])[1]
     # Sizes no source covers; if every size is covered by some source but no single source
     # covers them all, name the sizes the fitted records themselves lack.
-    covered = set().union(*(shares for _, shares in candidates))
-    missing = [n for n in sizes if n not in covered] or [n for n in sizes if n not in own]
+    covered = {row["n"] for _, _, details in candidates for row in details}
+    own_sizes = {row["n"] for row in own}
+    missing = [n for n in sizes if n not in covered] or [n for n in sizes if n not in own_sizes]
     return Fallback("not recorded", {}, missing)
 
 
@@ -384,7 +437,7 @@ def analyse(
     elif sizes[-1] < MIN_SPAN * sizes[0]:
         span = math.log10(sizes[-1] / sizes[0])
         reason = f"n spans {span:.2f} orders of magnitude, {sizes[0]}..{sizes[-1]} (need >= 2)"
-    elif fallback.missing or (mode != "baseline" and not fallback.shares):
+    elif fallback.missing or (mode != "baseline" and not fallback.details):
         missing = ",".join(str(n) for n in fallback.missing)
         reason = f"fallback share not recorded for mode {mode} at n={missing}"
     elif (m <= 0).any():
@@ -454,6 +507,7 @@ COLUMNS = (
     "fallback_edge_share_min",
     "fallback_edge_share_max",
     "fallback_vertex_share_by_n",
+    "fallback_original_and_contracted_by_reason",
     "bootstrap_resamples",
     "bootstrap_seed",
     "dirty_records",

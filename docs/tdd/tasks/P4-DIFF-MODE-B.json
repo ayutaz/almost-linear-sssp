@@ -7,7 +7,8 @@
   "files": {
     "impl": [],
     "tests": [
-      "tests/differential/paper_experimental/test_thresholds_vs_bellman_ford.cpp"
+      "tests/differential/paper_experimental/test_thresholds_vs_bellman_ford.cpp",
+      ".tdd/ci-task.json"
     ],
     "covers": [
       "src/experimental/paper_experimental/sssp.cpp",

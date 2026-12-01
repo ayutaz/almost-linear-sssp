@@ -2,6 +2,10 @@
 
 **English** | [日本語](reproduction.ja.md) | [简体中文](reproduction.zh-CN.md)
 
+## Important changes after the 2026-11-30 snapshot
+
+As of 2026-12-02, origin saturation (382fe33, tested cb795f8; ci 46668717385 / sanitizer 46668724620) and calendar auxiliary overflow (b80166f, tested e2f2f61; ci 46669499057 / sanitizer 46669507887) have passed the branch gates and are integrated in local main (a0cc26b / 523a3d5). Combined-main publication/validation is pending. F-4 is closed; wider scaled keys and double gap rounding remain open. The body below is the earlier snapshot, not a claim that these repairs are still open. Benchmarks remain unmeasured. At the user's request, forthcoming measurements will run on GitHub Actions and be labelled exploratory shared-VM observations.
+
 **Status: draft for task P6-REPORT.** The structure and the settled content are written; every
 measured result is `not measured`. Nothing in this report is an estimate.
 
