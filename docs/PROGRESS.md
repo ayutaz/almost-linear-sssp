@@ -260,3 +260,22 @@ Where the module proposals in the three analysis documents disagreed on names or
   returns and 6 rejected non-dyadic inputs (3 invalid_argument, 3 logic_error); these rejects
   remain failures of that input, never replacement successes. Standard benchmarking,
   coverage, SC-14 end-to-end expansion and the wide-key integration remain pending.
+
+- Active isolated tasks after Mode B differential closure: wide-key integration in
+  `.cache/work-wide-integration` has actual RED 302d808 / 46695929215 and now uses UInt128
+  calendar/atom/family/evaluator keys plus separately typed outer radial coordinates.
+  Library compilation succeeded; all-target Linux builds found test type/diagnostic
+  adaptations and one leftover obsolete enum reference. Those setup failures were not
+  recorded as GREEN or additional RED. The latest task run is pending; physical exact
+  distances and true-overflow rejection remain required. No local C++ build was run.
+- `.cache/work-bench-mode-b` implements actual Mode B runner registration, canonical named
+  Q-03 setting/rng_seed, strict options and four per-job variants. Synthetic plan/analysis/
+  scaling/schema checks: 149 passed, Ruff clean. The first Linux target run exposed an
+  unsafe test lookup of an absent (unselected) sparse branch counter, corrected at 682aa85;
+  targeted and full ci/sanitizer verification remain pending. Failure records retain the
+  job's parameters; global BENCH_PARAMS cannot silently collapse the four named variants.
+- `.cache/work-coverage` 7002050 adds strict unique-line LCOV accounting (10 fixture tests),
+  an exact unrounded 90% gate, missed-line JSON and checked-source SHA. ci 46704429788 and
+  sanitizer 46704437143 are in progress. This is infrastructure preparation only, not an
+  actual project coverage measurement; P4-COVERAGE remains IN_PROGRESS until final-source
+  measurement and gap explanation. Final reports and standard benchmarks remain pending.
