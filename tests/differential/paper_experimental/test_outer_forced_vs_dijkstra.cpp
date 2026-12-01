@@ -9,7 +9,7 @@
 //   PL-10  double weights: dyadic exact; non-dyadic within the tolerance or an exception
 //   PL-11  unaligned blocks end to end (SC-7 exact); weights above 2^62 (Q-79): every run of
 //          SC-8, the 2^62 path, extreme_ratio (PL-7) and the minimal D-20 case must give the
-//          outcome predict_range derives from the input (exact distances, the D-20 rejection,
+//          outcome predict_range derives from the input (exact distances or physical overflow,
 //          or Evaluate's rejection of a vertex whose distance does not fit, Q-83), never
 //          "either"; each throw is also judged against the overflow rule of
 //          include/sssp/paper.hpp
@@ -427,13 +427,8 @@ using Wide = unsigned __int128;
 
 /// What a forced run on a std::uint64_t input must do, derived here from the input and from the
 /// stages before Evaluate (each checked by its own tests), never from the run's result:
-///   * kCalendars: an owner distance R of the Sec 5.1 decomposition is >= 2^57, so 2^7 R does
-///     not fit (D-20 as revised by P3-CALENDAR-SCALE-OVERFLOW: the Sec 7.3 calendars need
-///     2^7 r, 2^7 R and the upper marker U+ <= 2^8 R; the top grid point 2^9 max R, the scaled
-///     edge lengths, L_Y, horizons and gaps saturate); the run throws std::overflow_error
-///     "calendars:". For 2^56 <= R < 2^57 whether U+ (the least grid point origin 2^j above
-///     2^7 R) fits depends on the grid origin, so inputs in that band are refused here (REQUIRE)
-///     instead of being predicted. Below 2^56 (2^8 R fits) the calendars accept the input.
+///   * D-36 keeps Alg 7 calendar values in exact 128-bit keys. Large R is no longer an
+///     auxiliary-overflow rejection; physical lengths remain uint64_t.
 ///   * kEvaluate: the exact distance (128 bits) of some vertex is >= 2^64 - 1. Under rule (a)
 ///     of Q-83 Evaluate (or Alg 8 l.15) throws "evaluate: vertex v has no emitted copy after an
 ///     offer beyond the range ..." for such a vertex v.
@@ -444,7 +439,7 @@ using Wide = unsigned __int128;
 /// `tentative` is the overflow rule of include/sssp/paper.hpp: some reachable u has
 /// d[u] + w >= 2^64 - 1 (exact distances in 128 bits). Only then MAY a run throw.
 struct RangeCase {
-  enum class Kind : std::uint8_t { kExact, kCalendars, kEvaluate };
+  enum class Kind : std::uint8_t { kExact, kEvaluate };
   Kind kind = Kind::kExact;
   bool tentative = false;
   Wide max_owner_distance = 0;
@@ -453,8 +448,6 @@ struct RangeCase {
   bool copy_beyond = false;          ///< some state of the substituted hierarchy is beyond
 };
 
-inline constexpr Wide kD20Accepted = Wide{1} << 56;  // R below this: accepted (2^8 R fits)
-inline constexpr Wide kD20Rejected = Wide{1} << 57;  // R at or above this: 2^7 R does not fit
 inline constexpr Wide kSentinel = Wide{WeightTraits<std::uint64_t>::infinity()};
 
 /// `h` is the graph the outer construction sees (connected, positive), `b` the constant
@@ -476,12 +469,6 @@ inline RangeCase predict_range(const CsrGraph<std::uint64_t>& h, Vertex s, std::
   for (const W r : od.owner_distance) {
     rc.max_owner_distance =
         std::max(rc.max_owner_distance, r == WeightTraits<W>::infinity() ? to::kExactInf : Wide{r});
-  }
-  INFO("max owner distance >= 2^56: " << (rc.max_owner_distance >= kD20Accepted));
-  REQUIRE((rc.max_owner_distance < kD20Accepted || rc.max_owner_distance >= kD20Rejected));
-  if (rc.max_owner_distance >= kD20Rejected) {
-    rc.kind = RangeCase::Kind::kCalendars;
-    return rc;
   }
   // Alg 8 l.8-13 as run_outer_construction runs them.
   const auto p = pe::outer_construction_params(params, h.num_vertices());
@@ -547,9 +534,6 @@ void require_predicted(const RangeCase& rc, const std::vector<to::Exact>& oracle
     case RangeCase::Kind::kExact:
       REQUIRE(message.empty());
       return;
-    case RangeCase::Kind::kCalendars:
-      REQUIRE(message.rfind("calendars:", 0) == 0);
-      break;
     case RangeCase::Kind::kEvaluate: {
       const std::string prefix = "evaluate: vertex ";
       REQUIRE(message.rfind(prefix, 0) == 0);
@@ -748,8 +732,7 @@ TEMPLATE_TEST_CASE("PL-7: zero edges, unreachable vertices, loops and parallel e
       INFO(gc.name);
       if (gc.name == "extreme_ratio") {
         if constexpr (WeightTraits<W>::is_exact) {
-          // Weights of 2^60: each run must give the outcome predict_range derives (exact, or
-          // the D-20 rejection of the Sec 7.3 calendars).
+          // D-36: 2^60 weights must return exact representable physical distances.
           const auto c = po::contract_zero_edges(g, s);
           const std::vector<Edge<W>> edges(g.edges().begin(), g.edges().end());
           const auto oracle = to::physical_distances(n, edges, s);
@@ -790,11 +773,9 @@ TEMPLATE_TEST_CASE("PL-7: zero edges, unreachable vertices, loops and parallel e
   CHECK(contracted_away > 0);
   if constexpr (WeightTraits<W>::is_exact) {
     CHECK(range_runs == 5 * std::size(kSeparators));
-    // No tentative length reaches 2^64 - 1 on extreme_ratio, so every D-20 rejection there is
-    // outside the overflow rule of include/sssp/paper.hpp (reported; covered by D-20 only).
-    WARN("PL-7 extreme_ratio: " << range_violations << " of " << range_runs
-                                << " runs rejected by D-20 where the overflow rule does not "
-                                   "allow a throw");
+    // No tentative length reaches the physical sentinel; D-36 must accept every case.
+    CHECK(range_violations == 0);
+    INFO("PL-7 extreme_ratio: " << range_runs << " representable runs checked");
   }
 }
 
@@ -991,7 +972,7 @@ TEST_CASE("PL-11: unaligned block with an atom end to end (SC-8 input, weights a
     INFO("s=" << s);
     const auto rc = predict_range(g, s, 3, p1_only(3), 3);
     for (Vertex v = 0; v < 6; ++v) REQUIRE(rc.dist[v] == d[s][v]);
-    REQUIRE(rc.kind != RangeCase::Kind::kCalendars);
+    REQUIRE(rc.kind == RangeCase::Kind::kExact);
     require_predicted(
         rc, rc.dist,
         [&] {
@@ -1024,7 +1005,7 @@ TEST_CASE("PL-11 / Q-79: a path of four edges of 2^62 (Sec 5.1 root distances)",
   const std::vector<Edge<W>> edges{{0, 1, q}, {1, 2, q}, {2, 3, q}, {3, 4, q}};
   const auto g = CsrGraph<W>::from_edges(5, edges);
   std::size_t exact_runs = 0;
-  std::size_t d20_runs = 0;
+
   std::size_t violations = 0;
   for (const std::uint64_t b : kSeparators) {
     for (const Vertex s : {Vertex{1}, Vertex{2}, Vertex{3}}) {
@@ -1041,19 +1022,13 @@ TEST_CASE("PL-11 / Q-79: a path of four edges of 2^62 (Sec 5.1 root distances)",
       const auto re = predict_range(c.graph, c.source, b, forced(b), 5);
       require_predicted(
           re, by_hand, [&] { return pe::paper_sssp(g, s, forced(b), 5).dist; }, violations);
-      // b = 1: every vertex is a pivot, R = 0, exact. b >= 2: a cell spans an edge of 2^62,
-      // R >= 2^62, rejected by D-20 in both entries.
-      const auto want = b == 1 ? RangeCase::Kind::kExact : RangeCase::Kind::kCalendars;
-      CHECK(rd.kind == want);
-      CHECK(re.kind == want);
-      (b == 1 ? exact_runs : d20_runs) += 2;
+      CHECK(rd.kind == RangeCase::Kind::kExact);
+      CHECK(re.kind == RangeCase::Kind::kExact);
+      exact_runs += 2;
     }
   }
-  CHECK(exact_runs == 6);
-  CHECK(d20_runs == 36);
-  // From s = 2 no tentative length reaches 2^64 - 1 (the largest d[u] + w is 3 * 2^62), so the
-  // D-20 rejections from s = 2 are outside the overflow rule (2 entries x 6 separators).
-  CHECK(violations == 12);
+  CHECK(exact_runs == 42);
+  CHECK(violations == 0);
   // The Mode A entry takes the recorded base case (N < 2^64) and is exact on the same input.
   const auto a = sssp::paper::paper_sssp(g, Vertex{2});
   REQUIRE(a.dist == std::vector<W>{2 * q, q, 0, q, 2 * q});
@@ -1066,9 +1041,8 @@ TEST_CASE("D-20 versus the overflow rule: one edge of 2^55 (minimal)",
   // include/sssp/paper.hpp does not allow to throw: two vertices, one edge of 2^55, b = 3 (one
   // pivot, R = 2^55). d(0, 1) = 2^55 and the largest d[u] + w is 2^56. Fixed by
   // P3-CALENDAR-SCALE-OVERFLOW (the top grid point 2^9 R saturates; U+ = 2^8 R = 2^63 fits):
-  // both 2^53 and 2^55 now give the exact distances by hand. The remaining limit of the
-  // calendars is 2^7 R (and U+): one edge of 2^57 (2^7 R = 2^64) is still rejected although its
-  // largest d[u] + w is 2^58, so it is counted as a violation of the overflow rule.
+  // D-36 also accepts the old 2^57 failure using wide calendar keys. Physical distances
+  // and the largest tentative backtrack remain strictly below the uint64 sentinel.
   for (const int k : {53, 55, 57}) {
     INFO("k=" << k);
     const W w = W{1} << k;
@@ -1082,8 +1056,8 @@ TEST_CASE("D-20 versus the overflow rule: one edge of 2^55 (minimal)",
           s == 0 ? std::vector<to::Exact>{0, Wide{w}} : std::vector<to::Exact>{Wide{w}, 0};
       require_predicted(
           rc, by_hand, [&] { return pe::paper_sssp(g, s, forced(3), 5).dist; }, violations);
-      CHECK(rc.kind == (k < 57 ? RangeCase::Kind::kExact : RangeCase::Kind::kCalendars));
-      CHECK(violations == (k < 57 ? 0U : 1U));
+      CHECK(rc.kind == RangeCase::Kind::kExact);
+      CHECK(violations == 0);
     }
   }
 }

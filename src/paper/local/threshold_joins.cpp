@@ -35,8 +35,8 @@ bool is_eligible(RadialArcKind k) {
 
 }  // namespace
 
-template <class W>
-ThresholdJoins<W> compute_joins(const OwnerDecomposition<W>& od, const RadialStateGraph<W>& rs,
+template <class W, class C>
+ThresholdJoins<W> compute_joins(const OwnerDecomposition<W>& od, const RadialStateGraph<W, C>& rs,
                                 Diagnostics* diag) {
   if (rs.num_vertices() != od.num_vertices() || rs.projection.size() != rs.num_states()) {
     throw std::invalid_argument("compute_joins: state graph of a different decomposition");
@@ -250,5 +250,12 @@ template ThresholdJoins<std::uint64_t> compute_joins<std::uint64_t>(
 template ThresholdJoins<double> compute_joins<double>(const OwnerDecomposition<double>&,
                                                       const RadialStateGraph<double>&,
                                                       Diagnostics*);
+
+template ThresholdJoins<sssp::detail::UInt128> compute_joins<sssp::detail::UInt128>(
+    const OwnerDecomposition<sssp::detail::UInt128>&,
+    const RadialStateGraph<sssp::detail::UInt128>&, Diagnostics*);
+template ThresholdJoins<std::uint64_t> compute_joins<std::uint64_t, sssp::detail::UInt128>(
+    const OwnerDecomposition<std::uint64_t>&,
+    const RadialStateGraph<std::uint64_t, sssp::detail::UInt128>&, Diagnostics*);
 
 }  // namespace sssp::paper

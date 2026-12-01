@@ -71,6 +71,7 @@
 #include "paper/local/owner_decomposition.hpp"
 #include "paper/local/radial_states.hpp"
 #include "paper/local/threshold_joins.hpp"
+#include "paper/model/scaled_key.hpp"
 #include "paper/owner/aux_metric.hpp"
 #include "sssp/graph.hpp"
 #include "sssp/result.hpp"
@@ -95,7 +96,7 @@ enum class OuterArcKind : std::uint8_t {
 /// input without rounding or overflow (infinite values: see Numerics above, D-?). Throws
 /// std::invalid_argument for double if an argument is NaN or negative; never std::overflow_error.
 template <class W>
-bool outer_radial_deleted(W w, W detour, W scaled_jx, W scaled_jy);
+bool outer_radial_deleted(W w, W detour, CalendarKey<W> scaled_jx, CalendarKey<W> scaled_jy);
 
 template <class W>
 struct OuterStates {
@@ -106,7 +107,7 @@ struct OuterStates {
   /// Def 5.4 on (G, J', classification after deletion, K = 16), followed by the special states
   /// and their arcs. states.coordinate[v] = J'_v (0 at pivots); states.classification is the
   /// classification after deletion with the route names as macro keys.
-  RadialStateGraph<W> states;
+  RadialStateGraph<W, CalendarKey<W>> states;
   std::size_t num_ordinary_states = 0;  ///< states [0, this) are ordinary, the rest special
   std::size_t num_ordinary_arcs = 0;    ///< arcs [0, this) are ordinary
   std::size_t num_ordinary_blocks = 0;  ///< blocks [0, this) are ordinary
@@ -134,7 +135,25 @@ struct OuterStates {
 template <class W>
 OuterStates<W> build_outer_states(const CsrGraph<W>& g, const OwnerDecomposition<W>& od,
                                   const owner::OuterEdgeClassification<W>& cls,
-                                  const owner::AuxGraph<W>& aux, const std::vector<W>& scaled_j,
+                                  const owner::AuxGraph<W>& aux,
+                                  const std::vector<CalendarKey<W>>& scaled_j,
                                   Diagnostics* diag = nullptr);
+
+/// Compatibility for callers whose scaled values still fit the original scalar. New Alg 7
+/// callers pass wide keys directly. Preserve the old narrow infinity marker on this boundary.
+template <class W>
+  requires(!std::is_same_v<W, CalendarKey<W>>)
+OuterStates<W> build_outer_states(const CsrGraph<W>& g, const OwnerDecomposition<W>& od,
+                                  const owner::OuterEdgeClassification<W>& cls,
+                                  const owner::AuxGraph<W>& aux, const std::vector<W>& scaled_j,
+                                  Diagnostics* diag = nullptr) {
+  std::vector<CalendarKey<W>> keys;
+  keys.reserve(scaled_j.size());
+  for (const W value : scaled_j) {
+    keys.push_back(value == WeightTraits<W>::infinity() ? WeightTraits<CalendarKey<W>>::infinity()
+                                                        : CalendarKey<W>{value});
+  }
+  return build_outer_states<W>(g, od, cls, aux, keys, diag);
+}
 
 }  // namespace sssp::paper::outer

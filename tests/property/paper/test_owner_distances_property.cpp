@@ -379,7 +379,7 @@ void check_instance(const AuxGraph<W>& aux, const LocalHierarchyParams& lp, Cove
   std::uint64_t visits = 0;
   [[maybe_unused]] Exact run_bound = res.activation_records;
   for (std::uint32_t a = 0; a < num_atoms; ++a) {
-    REQUIRE(res.registration[a] != sssp::WeightTraits<W>::infinity());
+    REQUIRE(res.registration[a] != sssp::WeightTraits<sssp::paper::CalendarKey<W>>::infinity());
     const Exact z = exact(res.registration[a]);
     const Exact len = kScale * exact(atoms.length[a]);
     for (const Vertex v : atoms.members(a)) {

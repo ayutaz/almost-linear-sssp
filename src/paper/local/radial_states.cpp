@@ -30,20 +30,20 @@ struct Copies {
   [[nodiscard]] const StateId* end() const { return s.data() + size; }
 };
 
-template <class W>
+template <class W, class C>
 class Builder {
  public:
-  Builder(const CsrGraph<W>& g, const std::vector<W>& coordinate,
+  Builder(const CsrGraph<W>& g, const std::vector<C>& coordinate,
           const EdgeClassification& classification, unsigned k)
       : g_(g), edges_(g.edges()), n_(g.num_vertices()), k_(k) {
     out_.coordinate = coordinate;
     out_.classification = classification;
     out_.shell_ratio_log2 = k;
     positive_.resize(n_);
-    for (Vertex v = 0; v < n_; ++v) positive_[v] = W{0} < coordinate[v] ? 1 : 0;
+    for (Vertex v = 0; v < n_; ++v) positive_[v] = C{0} < coordinate[v] ? 1 : 0;
   }
 
-  RadialStateGraph<W> run() {
+  RadialStateGraph<W, C> run() {
     near_components_and_shells();
     create_states();
     create_arcs();
@@ -52,7 +52,7 @@ class Builder {
   }
 
  private:
-  [[nodiscard]] const std::vector<W>& coord() const { return out_.coordinate; }
+  [[nodiscard]] const std::vector<C>& coord() const { return out_.coordinate; }
 
   /// Near radial edge (l.1030-1032): radial, both coordinates positive, ratio <= K^2.
   [[nodiscard]] bool near(EdgeId e) const {
@@ -109,12 +109,12 @@ class Builder {
     // so each step compares against O(1) cached powers a K^j.
     std::vector<std::uint8_t> seen(n_, 0);
     std::vector<Vertex> queue;
-    std::vector<W> pw;
+    std::vector<C> pw;
     for (std::uint32_t c = 0; c < anchor_vertex.size(); ++c) {
       const Vertex s = anchor_vertex[c];
       out_.component_anchor[c] = coord()[s];
       pw.assign(1, coord()[s]);
-      const auto power = [&](std::size_t j) -> W {
+      const auto power = [&](std::size_t j) -> C {
         while (pw.size() <= j) pw.push_back(sat::mul_pow2(pw.back(), k_));
         return pw[j];
       };
@@ -290,8 +290,8 @@ class Builder {
   std::size_t n_;
   unsigned k_;
   std::vector<std::uint8_t> positive_;
-  std::vector<W> k2r_;  ///< K^2 r_v (saturating), l.1032
-  RadialStateGraph<W> out_;
+  std::vector<C> k2r_;  ///< K^2 r_v (saturating), l.1032
+  RadialStateGraph<W, C> out_;
 };
 
 }  // namespace
@@ -302,10 +302,10 @@ unsigned local_shell_ratio_log2(std::size_t hop_bound) {
   return 3 + model::ceil_log2(hop_bound);
 }
 
-template <class W>
-RadialStateGraph<W> build_radial_states(const CsrGraph<W>& g, const std::vector<W>& coordinate,
-                                        const EdgeClassification& classification,
-                                        unsigned shell_ratio_log2, Diagnostics* diag) {
+template <class W, class C>
+RadialStateGraph<W, C> build_radial_states(const CsrGraph<W>& g, const std::vector<C>& coordinate,
+                                           const EdgeClassification& classification,
+                                           unsigned shell_ratio_log2, Diagnostics* diag) {
   const std::size_t n = g.num_vertices();
   const std::size_t m = g.num_edges();
   if (coordinate.size() != n) {
@@ -318,19 +318,19 @@ RadialStateGraph<W> build_radial_states(const CsrGraph<W>& g, const std::vector<
     throw std::invalid_argument("build_radial_states: the shell ratio K must be at least 2");
   }
   for (Vertex v = 0; v < n; ++v) {
-    const W x = coordinate[v];
+    const C x = coordinate[v];
     bool ok = false;
-    if constexpr (std::is_floating_point_v<W>) {
-      ok = std::isfinite(x) && !(x < W{0});
+    if constexpr (std::is_floating_point_v<C>) {
+      ok = std::isfinite(x) && !(x < C{0});
     } else {
-      ok = x != WeightTraits<W>::infinity();
+      ok = x != WeightTraits<C>::infinity();
     }
     if (!ok) {
       throw std::invalid_argument("build_radial_states: coordinate of vertex " + std::to_string(v) +
                                   " is not finite and nonnegative");
     }
   }
-  auto rs = Builder<W>(g, coordinate, classification, shell_ratio_log2).run();
+  auto rs = Builder<W, C>(g, coordinate, classification, shell_ratio_log2).run();
   if (diag != nullptr) {
     SSSP_COUNT(++diag->counters["radial_states_calls"]);
     SSSP_COUNT(diag->counters["radial_states_states"] += rs.graph.num_states);
@@ -389,6 +389,13 @@ RadialStateGraph<W> local_radial_states(const CsrGraph<W>& g, const OwnerDecompo
                                                       const OwnerDecomposition<W>&, Diagnostics*);
 SSSP_INSTANTIATE_RADIAL(std::uint64_t)
 SSSP_INSTANTIATE_RADIAL(double)
+SSSP_INSTANTIATE_RADIAL(sssp::detail::UInt128)
 #undef SSSP_INSTANTIATE_RADIAL
+
+template RadialStateGraph<std::uint64_t, sssp::detail::UInt128>
+build_radial_states<std::uint64_t, sssp::detail::UInt128>(const CsrGraph<std::uint64_t>&,
+                                                          const std::vector<sssp::detail::UInt128>&,
+                                                          const EdgeClassification&, unsigned,
+                                                          Diagnostics*);
 
 }  // namespace sssp::paper

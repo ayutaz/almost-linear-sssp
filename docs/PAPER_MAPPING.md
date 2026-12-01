@@ -10,6 +10,8 @@ The table format follows `.claude/skills/paper-reproduction/SKILL.md`. Line numb
 - Status: TODO / RED / GREEN / VERIFIED / DEVIATES (as defined in the SKILL). In addition, rows that have been started but whose RED evidence is not yet complete are marked **IN_PROGRESS** (a provisional value, replaced once the row reaches RED).
 - Mode: A = `src/paper/`, B = `src/experimental/paper_experimental/`. "A, B" means that Mode B uses the same component with different parameters (ADR 0003: components are shared through explicit common components).
 
+P3-WIDE-SCALED-KEYS: 302d808 / 46695929215 is intended RED (five representable-input failures, one physical-overflow confirmation passes). ADR 0010 extends D-36 to the Alg 7 backend and Sec 8 coordinates; implementation verification remains pending.
+
 ## 0. Naming unification
 
 P3-EVAL-DOUBLE-ROUNDING (2026-12-02): RED on 843f729 (ci 46670505823); repair 46f8f18 tested as a9560bd. Targeted 26 items including 600 exact-reference runs, full ci 46681686728 and sanitizer 46681696574 succeeded. D-35 is adopted; Sec 4 rows remain conservative about other numeric restrictions and complexity claims.

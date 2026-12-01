@@ -98,7 +98,7 @@ bool exact_deleted(double w, double d, double jx, double jy) {
 }  // namespace
 
 template <class W>
-bool outer_radial_deleted(W w, W detour, W scaled_jx, W scaled_jy) {
+bool outer_radial_deleted(W w, W detour, CalendarKey<W> scaled_jx, CalendarKey<W> scaled_jy) {
   if constexpr (std::is_floating_point_v<W>) {
     // l.1967 in calendar units: 2^7 w > J'_x + J'_y + 2^7 d_e (D-21), compared exactly. 2^7 w and
     // 2^7 d_e are auxiliary quantities: they are never rounded and never raise (overflow rule).
@@ -117,6 +117,9 @@ bool outer_radial_deleted(W w, W detour, W scaled_jx, W scaled_jy) {
     static_assert(sizeof(W) <= sizeof(std::uint64_t));
     const Wide sw = static_cast<Wide>(w) << kScaleLog2;
     const Wide sd = static_cast<Wide>(detour) << kScaleLog2;
+    // A nonnegative term reaching sw already prevents deletion. The remaining terms
+    // are then bounded by 71 bits, so their sum cannot wrap with wide J inputs (D-36).
+    if (scaled_jx >= sw || scaled_jy >= sw || sd >= sw) return false;
     return static_cast<Wide>(scaled_jx) + static_cast<Wide>(scaled_jy) + sd < sw;
   }
 }
@@ -124,8 +127,8 @@ bool outer_radial_deleted(W w, W detour, W scaled_jx, W scaled_jy) {
 template <class W>
 OuterStates<W> build_outer_states(const CsrGraph<W>& g, const OwnerDecomposition<W>& od,
                                   const owner::OuterEdgeClassification<W>& cls,
-                                  const owner::AuxGraph<W>& aux, const std::vector<W>& scaled_j,
-                                  Diagnostics* diag) {
+                                  const owner::AuxGraph<W>& aux,
+                                  const std::vector<CalendarKey<W>>& scaled_j, Diagnostics* diag) {
   const std::size_t n = g.num_vertices();
   const std::size_t m = g.num_edges();
   const std::size_t na = aux.num_vertices();
@@ -161,7 +164,7 @@ OuterStates<W> build_outer_states(const CsrGraph<W>& g, const OwnerDecomposition
   out.hop_bound = od.hop_bound;
 
   // The coordinate J' per input vertex (0 at every pivot, identified with the root a).
-  std::vector<W> coordinate(n);
+  std::vector<CalendarKey<W>> coordinate(n);
   for (Vertex v = 0; v < n; ++v) coordinate[v] = scaled_j[aux.aux_vertex[v]];
 
   // Step 1 (l.1967-1968): delete radial edges with w > J_x + J_y + d_e, in calendar units.
@@ -271,13 +274,18 @@ OuterStates<W> build_outer_states(const CsrGraph<W>& g, const OwnerDecomposition
   return out;
 }
 
-#define SSSP_INSTANTIATE_OUTER_STATES(W)                                                          \
-  template bool outer_radial_deleted<W>(W, W, W, W);                                              \
-  template OuterStates<W> build_outer_states<W>(                                                  \
-      const CsrGraph<W>&, const OwnerDecomposition<W>&, const owner::OuterEdgeClassification<W>&, \
-      const owner::AuxGraph<W>&, const std::vector<W>&, Diagnostics*);
-SSSP_INSTANTIATE_OUTER_STATES(std::uint64_t)
-SSSP_INSTANTIATE_OUTER_STATES(double)
-#undef SSSP_INSTANTIATE_OUTER_STATES
+template bool outer_radial_deleted<std::uint64_t>(std::uint64_t, std::uint64_t,
+                                                  CalendarKey<std::uint64_t>,
+                                                  CalendarKey<std::uint64_t>);
+template bool outer_radial_deleted<double>(double, double, CalendarKey<double>,
+                                           CalendarKey<double>);
+template OuterStates<std::uint64_t> build_outer_states<std::uint64_t>(
+    const CsrGraph<std::uint64_t>&, const OwnerDecomposition<std::uint64_t>&,
+    const owner::OuterEdgeClassification<std::uint64_t>&, const owner::AuxGraph<std::uint64_t>&,
+    const std::vector<CalendarKey<std::uint64_t>>&, Diagnostics*);
+template OuterStates<double> build_outer_states<double>(
+    const CsrGraph<double>&, const OwnerDecomposition<double>&,
+    const owner::OuterEdgeClassification<double>&, const owner::AuxGraph<double>&,
+    const std::vector<CalendarKey<double>>&, Diagnostics*);
 
 }  // namespace sssp::paper::outer

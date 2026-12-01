@@ -134,4 +134,11 @@ template MergeForest<std::uint64_t> build_merge_events<std::uint64_t>(
 template MergeForest<double> build_merge_events<double>(std::size_t, std::span<const Edge<double>>,
                                                         Diagnostics*);
 
+// D-36: Alg 7 integer calendar keys use the same hierarchy machinery at 128 bits.
+template MergeForest<sssp::detail::UInt128> build_merge_events<sssp::detail::UInt128>(
+    std::size_t, std::span<const Edge<sssp::detail::UInt128>>, std::span<const EdgeId>,
+    Diagnostics*);
+template MergeForest<sssp::detail::UInt128> build_merge_events<sssp::detail::UInt128>(
+    std::size_t, std::span<const Edge<sssp::detail::UInt128>>, Diagnostics*);
+
 }  // namespace sssp::paper

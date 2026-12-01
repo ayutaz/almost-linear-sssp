@@ -21,7 +21,8 @@ LocalHierarchyResult<W> local_hierarchy_base_case(const CsrGraph<W>& g, Diagnost
   for (std::size_t i = 0; i < edges.size(); ++i) {
     const W w = edges[i].weight;
     bool ok = w > W{0};
-    if constexpr (std::is_integral_v<W>) ok = ok && w != WeightTraits<W>::infinity();
+    if constexpr (sssp::detail::is_unsigned_integer_v<W>)
+      ok = ok && w != WeightTraits<W>::infinity();
     if (!ok) {
       throw std::invalid_argument("local_hierarchy_base_case: edge " + std::to_string(i) +
                                   " does not have a positive finite weight (contract "
@@ -84,5 +85,10 @@ template LocalHierarchyResult<std::uint64_t> local_hierarchy_base_case<std::uint
     const CsrGraph<std::uint64_t>&, Diagnostics*);
 template LocalHierarchyResult<double> local_hierarchy_base_case<double>(const CsrGraph<double>&,
                                                                         Diagnostics*);
+
+// D-36: Alg 7 integer calendar keys use the same hierarchy machinery at 128 bits.
+template LocalHierarchyResult<sssp::detail::UInt128>
+local_hierarchy_base_case<sssp::detail::UInt128>(const CsrGraph<sssp::detail::UInt128>&,
+                                                 Diagnostics*);
 
 }  // namespace sssp::paper

@@ -27,7 +27,8 @@ void require_positive_weights(const CsrGraph<W>& g) {
   for (std::size_t i = 0; i < edges.size(); ++i) {
     const W w = edges[i].weight;
     bool ok = W{0} < w;
-    if constexpr (std::is_integral_v<W>) ok = ok && w != WeightTraits<W>::infinity();
+    if constexpr (sssp::detail::is_unsigned_integer_v<W>)
+      ok = ok && w != WeightTraits<W>::infinity();
     if (!ok) {
       throw std::invalid_argument("owner_decomposition: edge " + std::to_string(i) +
                                   " does not have a positive finite weight (zero-length "
@@ -299,5 +300,9 @@ template OwnerDecomposition<std::uint64_t> owner_decomposition<std::uint64_t>(
     const CsrGraph<std::uint64_t>&, std::size_t, Diagnostics*);
 template OwnerDecomposition<double> owner_decomposition<double>(const CsrGraph<double>&,
                                                                 std::size_t, Diagnostics*);
+
+// D-36: Alg 7 integer calendar keys use the same hierarchy machinery at 128 bits.
+template OwnerDecomposition<sssp::detail::UInt128> owner_decomposition<sssp::detail::UInt128>(
+    const CsrGraph<sssp::detail::UInt128>&, std::size_t, Diagnostics*);
 
 }  // namespace sssp::paper

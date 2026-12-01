@@ -46,8 +46,10 @@
 // itself, grid[7] = 2^7 origin, and every marker is an integer multiple of a grid value, so the
 // integer instantiation is exact. Compare an auxiliary length x with them through
 // calendar_scale(x) = 2^7 x. For double the doublings are exact and the cell sums round (Q-06).
-// calendar_scale throws if 2^7 x does not fit W (the range of D-20 for R and L_Y);
-// calendar_scale_saturating returns infinity() instead, for the edge lengths w' of Alg 7 l.6 (D-?).
+// D-36: unsigned integer calendar/atom storage uses CalendarKey<W> (UInt128). The uint64
+// boundary recovers exact tree R before scaling, so 2^7 R and U+ do not lose high bits.
+// Double keeps W and its existing range checks. calendar_scale_saturating maps an overflow
+// to the infinity sentinel of CalendarKey<W>. Atom lengths L_Y use unscaled wide input units.
 // Atom lengths L_Y are not scaled.
 //
 // Numbering (interpretation; the paper fixes none): tree pieces, graph pieces and atoms are
@@ -63,6 +65,7 @@
 #include <string>
 #include <vector>
 
+#include "paper/model/scaled_key.hpp"
 #include "paper/owner/aux_metric.hpp"
 #include "sssp/graph.hpp"
 #include "sssp/result.hpp"
@@ -83,21 +86,21 @@ inline constexpr unsigned kWidthOffset = 5;
 /// Calendar values are 2^kCalendarScaleLog2 times the lengths they stand for (see above).
 inline constexpr unsigned kCalendarScaleLog2 = kGridOctavesBelow;
 
-/// 2^7 x by seven doublings. Throws std::overflow_error if the result does not fit W (integers:
-/// it would reach infinity(); double: it is not finite).
+/// 2^7 x by seven doublings in CalendarKey<W>. Integer infinity stays infinity; finite
+/// integer overflow saturates. Double throws std::overflow_error if the result is not finite.
 template <class W>
-W calendar_scale(W x);
+CalendarKey<W> calendar_scale(W x);
 
-/// 2^7 x by seven saturating doublings: infinity() if the result does not fit W (integers: it
+/// 2^7 x by seven saturating doublings: infinity() if the result does not fit CalendarKey<W> (it
 /// would reach infinity(); double: it is not finite), otherwise exact. For auxiliary lengths
 /// that are only compared with finite scaled values (the edge lengths w' of Alg 7 l.6, D-?):
 /// the comparison stays exact, because a true 2^7 x that does not fit exceeds every finite one.
 template <class W>
-W calendar_scale_saturating(W x);
+CalendarKey<W> calendar_scale_saturating(W x);
 
 /// One graph piece C (Sec 7.3 l.1696-1698).
 template <class W>
-struct GraphPiece {
+struct GraphPieceData {
   W origin{};                            ///< least r in C (input units)
   Vertex grid_root = kNoVertex;          ///< first vertex (tree order) of radius `origin`
   std::vector<W> grid;                   ///< scaled: grid[j] = origin 2^j; grid[7] = 2^7 origin
@@ -106,9 +109,12 @@ struct GraphPiece {
   std::uint32_t end_marker = 0;
 };
 
+template <class W>
+using GraphPiece = GraphPieceData<CalendarKey<W>>;
+
 /// The width calendar of one pair (C, q) (l.1699-1700).
 template <class W>
-struct WidthCalendar {
+struct WidthCalendarData {
   std::uint32_t graph_piece = kNoPiece;
   std::uint32_t grid_index = 0;  ///< q = grid[grid_index] of the graph piece
   W width{};                     ///< q (scaled)
@@ -119,6 +125,9 @@ struct WidthCalendar {
     return markers.empty() ? 0 : markers.size() - 1;
   }
 };
+
+template <class W>
+using WidthCalendar = WidthCalendarData<CalendarKey<W>>;
 
 /// Interpiece marker arc U+_tail -> 16 q_head for the edge `aux_edge` of G' (l.1701-1703).
 struct MarkerArc {
@@ -132,7 +141,7 @@ struct MarkerArc {
 /// build_calendars output. Aux-vertex-indexed vectors have aux.num_vertices() entries; the root
 /// a has kNoPiece / kNoCalendar indices and zero widths.
 template <class W>
-struct Calendars {
+struct CalendarsData {
   std::vector<std::uint8_t> overlap;        ///< per aux edge: 1 iff in G' - a and overlapping
   std::vector<std::uint32_t> tree_piece;    ///< per vertex: tree piece P
   std::vector<std::uint32_t> graph_piece;   ///< per vertex: graph piece C
@@ -165,20 +174,24 @@ struct Calendars {
   }
 };
 
+template <class W>
+using Calendars = CalendarsData<CalendarKey<W>>;
+
 /// Alg 7 l.2 (Lemma 7.6). Throws std::invalid_argument if `aux` is inconsistent (sizes, T' not
 /// rooted at a) or a nonroot vertex has r_v = 0 (the input is positive, l.1642),
-/// std::overflow_error if 2^7 r, 2^7 R or an upper marker U+ (<= 2^8 R) does not fit W (D-20;
+/// std::overflow_error for double if 2^7 r, 2^7 R or U+ does not fit (D-20;
 /// grid points above, up to the top 2^9 max R, saturate to infinity() and end the grid, D-?), and
 /// std::logic_error if the binary searches leave their windows (the input violates R <= h r of
 /// Lemma 7.2). Counters "calendars.*": overlap_edges, tree_pieces, graph_pieces, grid_points,
 /// grid_search_steps (comparisons in the window searches), calendars, cells, markers,
-/// interpiece_arcs.
+/// interpiece_arcs. D-36: uint64 inputs promote G' and reconstruct R in UInt128 after
+/// validating its tree and supplied saturated distances; these scaled bounds fit exactly.
 template <class W>
 Calendars<W> build_calendars(const AuxGraph<W>& aux, Diagnostics* diag = nullptr);
 
 /// find_atoms output. Atom-indexed vectors have num_atoms() entries.
 template <class W>
-struct Atoms {
+struct AtomsData {
   std::vector<std::uint32_t> atom;          ///< per aux vertex (kNoAtom at the root)
   std::vector<std::uint32_t> offsets;       ///< members of atom i: vertices[offsets[i] ..]
   std::vector<Vertex> vertices;             ///< members, in T' BFS order within each atom
@@ -193,6 +206,9 @@ struct Atoms {
     return {vertices.data() + offsets[i], vertices.data() + offsets[i + 1]};
   }
 };
+
+template <class W>
+using Atoms = AtomsData<CalendarKey<W>>;
 
 /// Alg 7 l.3 (Lemma 7.5). Throws std::invalid_argument if `cal` does not belong to `aux`, and
 /// std::logic_error if a defining edge joins different radii (T' would not be an MST of G',

@@ -102,7 +102,7 @@ std::vector<W> separate_table(const owner::GraphPiece<W>& piece) {
       piece.grid.size() - owner::kGridOctavesBelow + kSeparateGridExtraOctaves;
   std::vector<W> table;
   table.reserve(count);
-  W x = piece.origin;
+  W x = static_cast<W>(piece.origin);
   for (std::size_t j = 0; j < count; ++j) {
     table.push_back(x);
     if (x == kInf<W>) break;
@@ -328,7 +328,7 @@ OuterScales<W> build_outer_scales(const CsrGraph<W>& g, const OwnerDecomposition
     }
     bs.piece = cal.graph_piece[x];
     auto& table = out.piece_table[bs.piece];
-    if (table.empty()) table = separate_table(cal.graph_pieces[bs.piece]);
+    if (table.empty()) table = separate_table<W>(cal.graph_pieces[bs.piece]);
     // grid[i] <= 2^7 r_v < 2 grid[i] with grid[7 + j] = 2^7 origin 2^j: the floor of r_v in
     // input units is table[i - 7].
     if (cal.radius_index[x] < owner::kGridOctavesBelow ||
@@ -705,7 +705,7 @@ std::vector<std::string> check_outer_scales(const CsrGraph<W>& g, const OwnerDec
         continue;
       }
       if (aux.radius[x] != bs.s) fail(id("block", u) + "auxiliary radius differs from s_U");
-      if (scale_pow2(cal.graph_pieces[bs.piece].origin, bs.table_index) != bs.t) {
+      if (scale_pow2(static_cast<W>(cal.graph_pieces[bs.piece].origin), bs.table_index) != bs.t) {
         fail(id("block", u) + "t_U is not origin 2^j");
       }
       W top{0};

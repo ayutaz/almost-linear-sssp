@@ -74,4 +74,10 @@ template std::vector<EdgeId> lightest_edge_per_pair<double>(std::size_t,
                                                             std::span<const Edge<double>>,
                                                             OpCounters*);
 
+// D-36: Alg 7 integer calendar keys use the same hierarchy machinery at 128 bits.
+template LightestEdgePairs lightest_edge_pairs<sssp::detail::UInt128>(
+    std::size_t, std::span<const Edge<sssp::detail::UInt128>>, OpCounters*);
+template std::vector<EdgeId> lightest_edge_per_pair<sssp::detail::UInt128>(
+    std::size_t, std::span<const Edge<sssp::detail::UInt128>>, OpCounters*);
+
 }  // namespace sssp::paper

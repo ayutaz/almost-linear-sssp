@@ -212,4 +212,12 @@ template Components connected_components<std::uint64_t>(const CsrGraph<std::uint
                                                         OpCounters*);
 template Components connected_components<double>(const CsrGraph<double>&, OpCounters*);
 
+// D-36: Alg 7 integer calendar keys use the same hierarchy machinery at 128 bits.
+template Traversal dfs_order<sssp::detail::UInt128>(const CsrGraph<sssp::detail::UInt128>&, Vertex,
+                                                    OpCounters*);
+template Traversal bfs_order<sssp::detail::UInt128>(const CsrGraph<sssp::detail::UInt128>&, Vertex,
+                                                    OpCounters*);
+template Components connected_components<sssp::detail::UInt128>(
+    const CsrGraph<sssp::detail::UInt128>&, OpCounters*);
+
 }  // namespace sssp::paper

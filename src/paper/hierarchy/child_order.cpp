@@ -34,10 +34,15 @@ class Arith {
   explicit Arith(Diagnostics* diag) : ops_(diag != nullptr ? &diag->ops : nullptr) {}
 
   /// rd(child) = rd(parent) + len. Integer: exact (a root path has fewer than 2^32 links of
-  /// less than 2^64 each). double: rounded, +infinity beyond the range.
+  /// less than 2^64 each for physical uint64 inputs); wide keys saturate. double: rounded.
   [[nodiscard]] Wide extend(Wide rd, W len) const {
     count(1);
-    return rd + Wide{len};
+    if constexpr (sssp::detail::is_unsigned_integer_v<W>) {
+      constexpr Wide kMax = ~Wide{0};
+      return rd > kMax - Wide{len} ? kMax : rd + Wide{len};
+    } else {
+      return rd + Wide{len};
+    }
   }
 
   /// Directed extension of a double root-sum bound; no floating-point environment changes.
@@ -60,14 +65,18 @@ class Arith {
       return directed_add(directed_add(rd_a, -rd_l, true), directed_add(rd_b, -rd_l, true), true);
     } else {
       count(3);
-      return (rd_a - rd_l) + (rd_b - rd_l);
+      constexpr Wide kMax = ~Wide{0};
+      if (rd_a == kMax || rd_b == kMax) return kMax;
+      const Wide a = rd_a - rd_l;
+      const Wide b = rd_b - rd_l;
+      return a > kMax - b ? kMax : a + b;
     }
   }
 
   /// charge + step. Integer: exact, saturated at the largest 128-bit value (out of reach, see
   /// child_order.hpp). double: rounded up, +infinity beyond the range.
   [[nodiscard]] Wide charge(Wide c, Wide step) const {
-    if constexpr (std::is_integral_v<W>) {
+    if constexpr (sssp::detail::is_unsigned_integer_v<W>) {
       count(1);
       constexpr Wide kMax = ~Wide{0};
       return c > kMax - step ? kMax : c + step;
@@ -79,7 +88,7 @@ class Arith {
   /// The gap as one length of type W: exact if it is below the infinity sentinel, otherwise
   /// WeightTraits<W>::infinity().
   [[nodiscard]] static W materialise(Wide c) {
-    if constexpr (std::is_integral_v<W>) {
+    if constexpr (sssp::detail::is_unsigned_integer_v<W>) {
       constexpr W kInf = WeightTraits<W>::infinity();
       return c >= Wide{kInf} ? kInf : static_cast<W>(c);
     } else {
@@ -459,5 +468,11 @@ template LinkForest<double> build_link_forest<double>(const NormalizedHierarchy<
                                                       Diagnostics*);
 template void order_children<std::uint64_t>(NormalizedHierarchy<std::uint64_t>&, Diagnostics*);
 template void order_children<double>(NormalizedHierarchy<double>&, Diagnostics*);
+
+// D-36: Alg 7 integer calendar keys use the same hierarchy machinery at 128 bits.
+template LinkForest<sssp::detail::UInt128> build_link_forest<sssp::detail::UInt128>(
+    const NormalizedHierarchy<sssp::detail::UInt128>&, Diagnostics*);
+template void order_children<sssp::detail::UInt128>(NormalizedHierarchy<sssp::detail::UInt128>&,
+                                                    Diagnostics*);
 
 }  // namespace sssp::paper

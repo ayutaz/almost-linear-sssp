@@ -174,8 +174,8 @@ bool same_partition(const std::vector<A>& a, const std::vector<B>& b) {
 /// l.1999): I* is the least, over macro arcs x -> y and admissible walks (every arc kind except
 /// macro, the owner-tree arcs included) from y to z, of the largest length on the macro arc and
 /// the walk; O* likewise from z to a macro tail. Bellman-Ford style fixpoint.
-template <class W>
-std::vector<W> theta_reference(const sssp::paper::RadialStateGraph<W>& rs) {
+template <class W, class C>
+std::vector<W> theta_reference(const sssp::paper::RadialStateGraph<W, C>& rs) {
   const std::size_t s = rs.num_states();
   std::vector<W> in(s, kInf<W>);
   std::vector<W> out(s, kInf<W>);

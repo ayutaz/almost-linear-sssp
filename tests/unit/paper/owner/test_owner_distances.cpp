@@ -83,8 +83,8 @@ AuxGraph<W> make_aux(std::size_t n, std::vector<Edge<W>> edges, std::vector<Edge
 }
 
 template <class W>
-W scaled(W x) {
-  return W{128} * x;
+sssp::paper::CalendarKey<W> scaled(W x) {
+  return sssp::paper::CalendarKey<W>{128} * x;
 }
 
 template <class W>
@@ -150,10 +150,25 @@ AuxGraph<W> example_c() {
   return make_aux<W>(4, {{0, 1, W{1}}, {1, 2, W{100}}, {2, 3, W{1}}, {0, 3, W{101}}}, {0, 1, 2}, 4);
 }
 
+template <class K>
+std::string describe_key(K value) {
+  if constexpr (std::is_floating_point_v<K>) {
+    return std::to_string(value);
+  } else {
+    std::string result;
+    do {
+      result.push_back(static_cast<char>('0' + value % 10));
+      value /= 10;
+    } while (value != 0);
+    std::reverse(result.begin(), result.end());
+    return result;
+  }
+}
+
 template <class W>
 void require_arrivals_on_time(const sssp::paper::owner::OwnerDistancesResult<W>& res) {
   for (const auto& a : res.arrivals) {
-    INFO("arrival at " << a.head << " value " << a.value << " marker " << a.marker);
+    INFO("arrival at " << a.head << " value " << describe_key(a.value) << " marker " << a.marker);
     CHECK(a.on_time);
   }
 }
@@ -171,7 +186,8 @@ TEMPLATE_TEST_CASE("Alg 7 on example A: root shortcut and padded family proposal
   const auto res = owner_distances(aux, &diag, opt);
   CHECK(res.distance == std::vector<W>{W{0}, W{10}, W{20}, W{11}, W{21}});
   CHECK(res.scaled_distance ==
-        std::vector<W>{W{0}, scaled(W{10}), scaled(W{20}), scaled(W{11}), scaled(W{21})});
+        std::vector<sssp::paper::CalendarKey<W>>{W{0}, scaled(W{10}), scaled(W{20}), scaled(W{11}),
+                                                 scaled(W{21})});
 
   // Alg 7 l.4-5.
   const auto& fam = res.families;
@@ -179,14 +195,15 @@ TEMPLATE_TEST_CASE("Alg 7 on example A: root shortcut and padded family proposal
   REQUIRE(fam.num_families() == 1);
   CHECK(fam.offsets == std::vector<std::uint32_t>{0, 4});
   CHECK(fam.order == std::vector<std::uint32_t>{0, 1, 2, 3});
-  CHECK(fam.gap == std::vector<W>{scaled(W{10}), scaled(W{10}), scaled(W{10}), W{0}});
-  CHECK(fam.horizon == std::vector<W>{scaled(W{40})});
+  CHECK(fam.gap == std::vector<sssp::paper::CalendarKey<W>>{scaled(W{10}), scaled(W{10}),
+                                                            scaled(W{10}), W{0}});
+  CHECK(fam.horizon == std::vector<sssp::paper::CalendarKey<W>>{scaled(W{40})});
   CHECK(fam.preorder == std::vector<std::uint32_t>{0, 1, 2, 3, 4});
   CHECK(res.activation_records == 129);
 
   // Registrations at the due minima; every singleton atom lives for one cell.
-  CHECK(res.registration ==
-        std::vector<W>{scaled(W{10}), scaled(W{20}), scaled(W{11}), scaled(W{21})});
+  CHECK(res.registration == std::vector<sssp::paper::CalendarKey<W>>{scaled(W{10}), scaled(W{20}),
+                                                                     scaled(W{11}), scaled(W{21})});
   CHECK(res.atom_cells == std::vector<std::uint32_t>{1, 1, 1, 1});
   CHECK(res.radial_atom == std::vector<std::uint8_t>{0, 0, 0, 0});
 
@@ -228,14 +245,15 @@ TEMPLATE_TEST_CASE("Alg 7 on example B: a two-atom family with an internal chord
   CHECK(res.distance == std::vector<W>{W{0}, W{1000}, W{1003}, W{1001}, W{1101}, W{1105}});
 
   REQUIRE(res.atoms.num_atoms() == 2);
-  CHECK(res.atoms.length == std::vector<W>{W{6}, W{4}});
+  CHECK(res.atoms.length == std::vector<sssp::paper::CalendarKey<W>>{W{6}, W{4}});
   const auto& fam = res.families;
   REQUIRE(fam.num_families() == 1);
   CHECK(fam.order == std::vector<std::uint32_t>{0, 1});
-  CHECK(fam.gap == std::vector<W>{scaled(W{106}), W{0}});
-  CHECK(fam.horizon == std::vector<W>{scaled(W{1110})});
+  CHECK(fam.gap == std::vector<sssp::paper::CalendarKey<W>>{scaled(W{106}), W{0}});
+  CHECK(fam.horizon == std::vector<sssp::paper::CalendarKey<W>>{scaled(W{1110})});
   CHECK(res.activation_records == 36);
-  CHECK(res.registration == std::vector<W>{scaled(W{1000}), scaled(W{1101})});
+  CHECK(res.registration ==
+        std::vector<sssp::paper::CalendarKey<W>>{scaled(W{1000}), scaled(W{1101})});
   CHECK(res.atom_cells == std::vector<std::uint32_t>{1, 1});
 
   // The exit 3 -> 4 is the only effective interatom decrease; the family proposal is capped.
@@ -352,16 +370,15 @@ TEMPLATE_TEST_CASE("Alg 7 after the paper's outer separator (Mode A pipeline)",
   require_base_case_records(diag, res.atoms.num_atoms(), 4);
 }
 
-// Formerly "Alg 7 rejects lengths whose 2^7 multiple does not fit" (Q-58: throw). Superseded by
-// the lead's decision on review F-1 (P3-CALENDAR-SCALE-OVERFLOW): a scaled edge length is an
-// auxiliary quantity and must not raise (overflow rule, include/sssp/paper.hpp). An edge whose
-// 2^7 w' does not fit has w' > R at both ends (2^7 R fits), so it is never relaxed (l.1821-1823).
+// A scaled edge is auxiliary and never raises. D-36 stores 128-bit integer keys, so the
+// uint64 edge 2^60 now scales exactly to 2^67. The double 1e307 still saturates when scaled;
+// either way its value exceeds R at both ends and it cannot be relaxed (Sec 7.4 l.1821-1823).
 //   id: 0 (0,1) 1000  1 (1,2) 1  2 (0,3) 1000  3 (1,2) huge  4 (2,3) huge  5 (0,2) huge;
 //   T' = {0, 1, 2}; r = 1000 everywhere, q = 1000/32, so edge 1 is defining: atoms {1,2}, {3}.
 //   Edge 3 is an internal chord of {1,2}, edge 4 an interatom exit, edge 5 a root edge.
 //   J = d_{w'}(v, a) by hand: 0, 1000, 1001, 1000.
-TEMPLATE_TEST_CASE("Alg 7 accepts edges whose 2^7 w' does not fit (never relaxable)",
-                   "[unit][owner_distances]", std::uint64_t, double) {
+TEMPLATE_TEST_CASE("Alg 7 accepts large scaled edges (never relaxable)", "[unit][owner_distances]",
+                   std::uint64_t, double) {
   using W = TestType;
   const W huge =
       std::is_floating_point_v<W> ? static_cast<W>(1e307) : static_cast<W>(std::uint64_t{1} << 60);
@@ -381,9 +398,10 @@ TEMPLATE_TEST_CASE("Alg 7 accepts edges whose 2^7 w' does not fit (never relaxab
     REQUIRE(res.atoms.num_atoms() == 2);
     CHECK(res.atoms.atom[1] == res.atoms.atom[2]);
 #if SSSP_DIAGNOSTICS
-    CHECK(diag.counters["owner_distances.root_edges_saturated"] == 1);
-    CHECK(diag.counters["owner_distances.internal_edges_saturated"] == 1);
-    CHECK(diag.counters["owner_distances.exits_saturated"] == 1);
+    constexpr std::uint64_t expected_saturated = std::is_floating_point_v<W> ? 1 : 0;
+    CHECK(diag.counters["owner_distances.root_edges_saturated"] == expected_saturated);
+    CHECK(diag.counters["owner_distances.internal_edges_saturated"] == expected_saturated);
+    CHECK(diag.counters["owner_distances.exits_saturated"] == expected_saturated);
 #endif
   }
 }

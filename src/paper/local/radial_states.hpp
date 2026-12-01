@@ -82,7 +82,7 @@ enum class RadialArcKind : std::uint8_t {
 };
 
 /// Definition 5.4. States are indexed 0..num_states-1; `graph` holds every arc.
-template <class W>
+template <class W, class C = W>
 struct RadialStateGraph {
   StateGraph<W> graph;
   std::vector<Vertex> projection;     ///< state -> physical vertex
@@ -100,9 +100,9 @@ struct RadialStateGraph {
   std::vector<StateId> upper_outward;         ///< out_{i(v)+1}, kNoState for coordinate 0
   std::vector<std::uint32_t> shell;           ///< native shell i(v); 0 for coordinate 0
   std::vector<std::uint32_t> near_component;  ///< kNoNearComponent for coordinate 0
-  std::vector<W> component_anchor;            ///< least coordinate a of each near component
+  std::vector<C> component_anchor;            ///< least coordinate a of each near component
 
-  std::vector<W> coordinate;          ///< the vertex coordinate (r_v locally)
+  std::vector<C> coordinate;          ///< the vertex coordinate (r_v locally; wide J' outside)
   EdgeClassification classification;  ///< the edge classes used
   unsigned shell_ratio_log2 = 0;      ///< K = 2^shell_ratio_log2
 
@@ -118,10 +118,10 @@ unsigned local_shell_ratio_log2(std::size_t hop_bound);
 /// exponent, a negative/NaN coordinate, or a radial edge whose endpoints both have coordinate
 /// 0. Counters (if `diag` is non-null): radial_states_calls, radial_states_states,
 /// radial_states_arcs, radial_states_blocks, radial_states_near_components.
-template <class W>
-RadialStateGraph<W> build_radial_states(const CsrGraph<W>& g, const std::vector<W>& coordinate,
-                                        const EdgeClassification& classification,
-                                        unsigned shell_ratio_log2, Diagnostics* diag = nullptr);
+template <class W, class C = W>
+RadialStateGraph<W, C> build_radial_states(const CsrGraph<W>& g, const std::vector<C>& coordinate,
+                                           const EdgeClassification& classification,
+                                           unsigned shell_ratio_log2, Diagnostics* diag = nullptr);
 
 /// The local classification of Sec 5.2 (l.1021-1028): an edge of the reduced graph that is not
 /// a loop is macro iff its endpoints lie in different owner cells p, q and

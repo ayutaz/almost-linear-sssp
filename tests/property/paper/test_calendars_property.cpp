@@ -351,7 +351,7 @@ void check_instance(const std::vector<Edge<W>>& edges, std::size_t n, std::size_
     REQUIRE(gpc.end_marker == marker_base + chain[c].size());
     const std::size_t M = chain[c].size();
     for (std::size_t m = 0; m < M; ++m) {
-      const W got = cal.marker_value[marker_base + m];
+      const auto got = cal.marker_value[marker_base + m];
       const double want = to_double(chain[c][m]);
       if constexpr (std::is_integral_v<W>) {
         REQUIRE(exact(got) == chain[c][m]);

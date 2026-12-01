@@ -82,8 +82,8 @@ struct ThresholdJoins {
 /// vertex set, and std::logic_error if the macro-free block quotient has a cycle (it is a DAG by
 /// Lemma 5.7). Counters (if `diag` is non-null): threshold_joins_calls, threshold_joins_records,
 /// threshold_joins_finite_theta; plus those of the block MSTs.
-template <class W>
-ThresholdJoins<W> compute_joins(const OwnerDecomposition<W>& od, const RadialStateGraph<W>& rs,
+template <class W, class C = W>
+ThresholdJoins<W> compute_joins(const OwnerDecomposition<W>& od, const RadialStateGraph<W, C>& rs,
                                 Diagnostics* diag = nullptr);
 
 }  // namespace sssp::paper

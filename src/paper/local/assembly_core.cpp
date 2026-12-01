@@ -626,4 +626,26 @@ template LocalAssembly<double> assemble<double>(const OwnerDecomposition<double>
                                                 const ThresholdJoins<double>&, const Rule&,
                                                 Diagnostics*);
 
+// D-36: Alg 7 integer calendar keys use the same hierarchy machinery at 128 bits.
+template std::vector<std::uint8_t> aligned_by_medians<sssp::detail::UInt128>(
+    std::span<const sssp::detail::UInt128>, sssp::detail::UInt128, const LengthScale&);
+template std::vector<GridSupport<sssp::detail::UInt128>> key_supports<sssp::detail::UInt128>(
+    std::span<const sssp::detail::UInt128>, const LengthScale&);
+template SupportGrid<sssp::detail::UInt128> build_support_grid<sssp::detail::UInt128>(
+    std::vector<GridSupport<sssp::detail::UInt128>>, sssp::detail::UInt128);
+template std::vector<sssp::detail::UInt128> doubling_points<sssp::detail::UInt128>(
+    sssp::detail::UInt128, sssp::detail::UInt128);
+template LinkOrder link_and_order<sssp::detail::UInt128>(
+    std::vector<HierarchyNode<sssp::detail::UInt128>>&,
+    std::span<const StateArc<sssp::detail::UInt128>>, std::span<const NodeId>,
+    std::span<const sssp::detail::UInt128>, std::span<const std::uint8_t>, std::string_view);
+template void check_inputs<sssp::detail::UInt128>(const OwnerDecomposition<sssp::detail::UInt128>&,
+                                                  const RadialStateGraph<sssp::detail::UInt128>&,
+                                                  const ThresholdJoins<sssp::detail::UInt128>&,
+                                                  std::string_view);
+template LocalAssembly<sssp::detail::UInt128> assemble<sssp::detail::UInt128>(
+    const OwnerDecomposition<sssp::detail::UInt128>&,
+    const RadialStateGraph<sssp::detail::UInt128>&, const ThresholdJoins<sssp::detail::UInt128>&,
+    const Rule&, Diagnostics*);
+
 }  // namespace sssp::paper::assembly

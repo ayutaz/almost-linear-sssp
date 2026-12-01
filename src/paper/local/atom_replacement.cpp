@@ -495,4 +495,14 @@ template std::vector<StateOffer<std::uint64_t>> redirect_offers<std::uint64_t>(
 template std::vector<StateOffer<double>> redirect_offers<double>(
     const AtomSubstitution<double>&, std::span<const StateOffer<double>>);
 
+// D-36: Alg 7 integer calendar keys use the same hierarchy machinery at 128 bits.
+template CappedLocalHierarchy<sssp::detail::UInt128> cap_local_hierarchy<sssp::detail::UInt128>(
+    const CsrGraph<sssp::detail::UInt128>&, std::span<const EdgeId>, sssp::detail::UInt128,
+    Diagnostics*, const LocalHierarchyParams&);
+template AtomSubstitution<sssp::detail::UInt128> substitute_atoms<sssp::detail::UInt128>(
+    const PartitionHierarchy<sssp::detail::UInt128>&, Diagnostics*, const LocalHierarchyParams&);
+template std::vector<StateOffer<sssp::detail::UInt128>> redirect_offers<sssp::detail::UInt128>(
+    const AtomSubstitution<sssp::detail::UInt128>&,
+    std::span<const StateOffer<sssp::detail::UInt128>>);
+
 }  // namespace sssp::paper
