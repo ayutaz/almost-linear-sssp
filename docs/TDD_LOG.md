@@ -9,6 +9,7 @@ Do not edit by hand; edit the evidence files and regenerate.
 | P0-CI-FIX-2 | DONE | 1 | - | 76f3930 | Google Benchmark (third-party: benchmark, benchmark_main) builds under its own unconditional -pedantic-errors with every clang 22.x, including apt clang 22.1.2 where -Wno-error=X does not downgrade -pedantic-errors diagnostics (that override only exists from clang 22.1.4, llvm-project #184756): the __COUNTER__ C2y-extension diagnostic is disabled outright (-Wno-c2y-extensions, added only when the compiler knows the flag) for those dependency targets, so their build emits no -Wc2y-extensions diagnostic at all; our own targets keep their warning set and -Werror |
 | P0-CI-FIX | DONE | 1 | - | 17257b4 | CI builds with clang 22 and runs on GitHub macOS VMs: Google Benchmark (third-party) is built without its own -Werror/-pedantic-errors and its headers are SYSTEM for our targets, while our own -Werror stays; bench.envinfo reports efficiency_cores=0 when hw.nperflevels is 1 (no perflevel1), and null only when the core split cannot be determined |
 | P0-CI-OFFLOAD-TOOLS | DONE | 1 | - | d80c86f | Repository tools to offload the full gate to GitHub Actions: scripts/ci/offload.sh (non-forced push to wip/<name>, public-safety first, dispatch ci+sanitizer os=ubuntu), scripts/ci/wait.py (one gh run list per workflow every 90 s, match runs by SHA in the run title, ignore runs created before --since, exit 0 iff all success), scripts/ci/changed_tidy.sh (clang-tidy on changed src/ tools/ .cpp, Makefile tidy settings) |
+| P0-CI-TASK-EVIDENCE | DONE | 4 | none | 117fafaf8267f56876ea939129d79bff644c2fd9 | Remote task evidence is recorded only after configure, build and a nonempty CTest discovery succeed; malformed configuration or setup failures never produce a RED event; test commands are passed as argument arrays. |
 | P0-FETCH-PAPER | DONE | 1 | - | - | Fetch arXiv 2611.34911v1 into gitignored .cache/paper with pinned SHA-256; reject mismatches |
 | P0-FIX-TIDY-SDK | DONE | 1 | - | - | make tidy passes the macOS SDK sysroot to Homebrew clang-tidy so standard headers resolve |
 | P0-GRAPH-CSR | DONE | 1 | Sec 2 (input model: undirected, non-negative real lengths) | - | Undirected CSR graph (both orientations, multi-edges, self-loops, isolated vertices), input validation (out-of-range, negative, NaN, inf), weight traits (infinity, exactness, overflow-checked add) |
@@ -182,6 +183,23 @@ Do not edit by hand; edit the evidence files and regenerate.
 - RED (exit 1, 2026-11-27T18:29:35+09:00): scripts/ci/wait.py does not exist yet: every test fails when loading it — `uv run pytest tests/python/test_ci_wait.py -q`
 - GREEN (exit 0, 2026-11-27T18:30:02+09:00) — `uv run pytest tests/python/test_ci_wait.py -q`
 - REFACTOR (exit 0, 2026-11-27T18:31:40+09:00) — `uv run pytest tests/python/test_ci_wait.py -q`
+
+## P0-CI-TASK-EVIDENCE
+
+- Spec: Remote task evidence is recorded only after configure, build and a nonempty CTest discovery succeed; malformed configuration or setup failures never produce a RED event; test commands are passed as argument arrays.
+- Impl: `scripts/ci/task_evidence.py`, `.github/workflows/task-evidence.yml`, `scripts/tdd.py`
+- Tests: `tests/python/test_ci_task_evidence.py`, `tests/python/test_ci_evidence_redaction.py`, `.tdd/ci-task.json`
+- RED (exit 1, 2026-12-02T00:01:03+09:00): The remote task-evidence orchestrator does not exist; the tests cannot load scripts/ci/task_evidence.py. — `uv run --offline pytest tests/python/test_ci_task_evidence.py --basetemp .cache/pytest-ci-evidence-red --tb=short`
+- RED (exit 1, 2026-12-02T00:02:42+09:00): Publication preparation exposed a Windows-specific defect: escaped profile paths survive evidence redaction. The manager also lacks an audited redaction command that preserves test outcomes while removing those paths. — `uv run --offline pytest tests/python/test_ci_evidence_redaction.py --basetemp .cache/pytest-ci-redaction-red --tb=short`
+- GREEN (exit 0, 2026-12-02T00:04:00+09:00) — `uv run --offline pytest tests/python/test_ci_task_evidence.py tests/python/test_ci_evidence_redaction.py --basetemp .cache/pytest-ci-evidence-green --tb=short`
+- RED (exit 1, 2026-12-02T00:04:59+09:00): Escaped repository-root paths also need exact root replacement; removing only the profile prefix still exposes the local checkout location. — `uv run --offline pytest tests/python/test_ci_evidence_redaction.py -k escaped_repository --tb=short --basetemp .cache/pytest-ci-root-red`
+- GREEN (exit 0, 2026-12-02T00:06:05+09:00) — `uv run --offline pytest tests/python/test_ci_task_evidence.py tests/python/test_ci_evidence_redaction.py --basetemp .cache/pytest-ci-root-green --tb=short`
+- RED (exit 1, 2026-12-02T00:11:23+09:00): Legacy partially redacted paths still reveal checkout directories, and Windows temporary paths retain a platform-specific separator. Both text-only privacy transformations must preserve the diagnostic filename and outcome. — `uv run --offline pytest tests/python/test_ci_evidence_redaction.py -k 'previously_redacted or windows_temp_separator' --tb=short --basetemp .cache/pytest-ci-path-red`
+- GREEN (exit 0, 2026-12-02T00:13:44+09:00) — `uv run --offline pytest tests/python/test_ci_task_evidence.py tests/python/test_ci_evidence_redaction.py tests/harness/test_tdd_cli.py::test_log_regenerates_tdd_log tests/harness/test_tdd_cli.py::test_recorded_output_hides_temp_dirs --basetemp .cache/pytest-env-tmp/green --tb=short`
+- REFACTOR (exit 0, 2026-12-02T00:13:57+09:00) — `uv run --offline pytest tests/python/test_ci_task_evidence.py tests/python/test_ci_evidence_redaction.py tests/python/test_ci_wait.py --basetemp .cache/pytest-env-tmp/refactor --tb=short`
+- GREEN (exit 0, 2026-12-01T15:24:40+00:00) — `ctest --preset ci -R version --no-tests=error --output-on-failure`
+- REFACTOR (exit 0, 2026-12-01T15:24:40+00:00) — `ctest --preset ci -R version --no-tests=error --output-on-failure`
+- REFACTOR (exit 0, 2026-12-02T00:59:51+09:00) — `python scripts/ci/wait.py 117fafaf8267f56876ea939129d79bff644c2fd9 --since 2026-12-01T15:15:00Z --timeout-min 1 --interval 30`
 
 ## P0-FETCH-PAPER
 
