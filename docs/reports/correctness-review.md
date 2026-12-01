@@ -4,8 +4,15 @@
 
 Status: in progress, 2026-12-02. This reconciles the historical independent reviews with
 later regression tests, independent reference algorithms and a lead source audit. The later
-repairs have not received a newly recorded review by another person. Historical review
+repairs are now under a separate independent review; its verdict is pending. Historical review
 verdicts remain attached to their original source snapshots.
+
+P4-REVIEW-OUTER-B reviews full Sec 8.2/8.3, all four Q-03 Mode B settings and D-35/D-36.
+Its new independent tests are frozen at `4bb06ad319e35703160023be2537c1b0aab712ed`:
+[task/mutation checks](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46774126822),
+[ci](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46774438599) and
+[sanitizer](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46774442239) are running.
+No completed result or PASS is claimed for these runs.
 
 The source is arXiv:2611.34911v1, Sec 2–8; its cached PDF has the pinned SHA256
 `0dc54949de1f27014e25609c44146a2718142f2a97205992423e78e692d609bc`.
@@ -137,7 +144,8 @@ The live mapping and API comments are synchronized in the closure documentation.
 ## Remaining closure and limits
 
 Combined-source gates and the final >=90% line-coverage requirement have passed.
-A fresh independent-person review of later repairs/full construction is still not recorded. D-35's outward-rounded gaps may increase evaluator work. D-36 is a
+A fresh independent-person review of later repairs/full construction is running as
+P4-REVIEW-OUTER-B, with no verdict yet. D-35's outward-rounded gaps may increase evaluator work. D-36 is a
 numeric-representation deviation; its valid-AuxGraph boundary does not establish every
 upstream projected-routing representation limit. Existing double rejection conditions and
 open questions remain explicit caveats. Finite differential samples and operation counters

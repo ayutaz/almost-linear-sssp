@@ -14,7 +14,8 @@ authors.
 > Sections 2–8, including the outer construction, are implemented. The repaired source passes
 > Linux CI and sanitizers; unique executable-line coverage of `src/paper` is 10268/10791
 > (95.15%). The standard suite is running on GitHub Actions. Its complete timing/scaling
-> results and a new independent review of the post-repair scope remain pending.
+> results remain pending. A separate independent review of the post-repair outer/Mode B
+> scope is running; its verdict is pending.
 
 ## Contents
 
@@ -46,7 +47,7 @@ they do not imply that the remote `main` already contains every local change.
 | Differential test harness, benchmark runner (`sssp_bench_runner`, `sssp_bench`) and scaling-fit tool | done |
 | Mode A (paper-faithful), Sections 2–8, including the outer construction (Algorithm 8 l.8–17) | implemented |
 | Verification of the Mode A components | planned origin/calendar, double-gap and wide-key repairs integrated; scoped evidence and remaining caveats in [correctness-review](docs/reports/correctness-review.md) |
-| Independent correctness reviews of the Mode A components | four historical reports in [docs/reviews/](docs/reviews/); their findings are reconciled after repair, but the full outer construction and Mode B still lack a new independent-person review |
+| Independent correctness reviews of the Mode A components | four historical reports in [docs/reviews/](docs/reviews/); findings reconciled after repair. A separate full outer/Mode B review is running as P4-REVIEW-OUTER-B; verdict pending |
 | Mode B (paper-experimental): configurable thresholds | four named Q-03 settings registered; differential matrix covers all ten generator families and at least 20 solver seeds; SC-14 checks include 300 actual unaligned inputs |
 | Mode C (practical-optimized) | first version: `practical-local` (see [Algorithms](#algorithms)) |
 | CI (GitHub Actions `ci` and `sanitizer`, run in shards) | both passed on measurement source `2cf8ceb` and coverage repair `68277c2`; C++/build inputs match |

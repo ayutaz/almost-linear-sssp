@@ -66,7 +66,9 @@ p95は参考値となる。solver RNG seed 1に条件付けた時間であり、
 profileにない追加のpaper行はゼロ。全体のhash警告214件は隠さない。
 [未実行箇所と出典](correctness-review.ja.md#確定した重複除外行カバレッジ)を参照。一般のdouble拒否条件、
 数値・modelの偏差、outer t=1、修正後の未レビュー範囲を含む現在の制約は
-[論点台帳](../research/open-questions.ja.md)を参照。過去のレビュー判定を新しい独立レビューへ
+[論点台帳](../research/open-questions.ja.md)を参照。Sec 8.2/8.3 全体、Q-03 設定 4 組、
+D-35/D-36 は P4-REVIEW-OUTER-B で別担当が独立レビュー中で、テストは `4bb06ad` に固定した。
+判定は未確定である。過去のレビュー判定を新しい独立レビューへ
 読み替えない。
 
 ### 最初に完了した曲線（全体の一部）

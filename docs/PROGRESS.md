@@ -62,6 +62,13 @@ all four Q-03 Mode B settings and D-35/D-36. The reviewer derives expectations f
 paper/contracts; new C++ tests, built mutation checks and full gates run on Actions.
 No verdict is recorded yet. Benchmark collection and report preparation continue in
 parallel; the active standard run and its completed artifacts are retained.
+New independent tests were formatted and frozen at 4bb06ad319e35703160023be2537c1b0aab712ed:
+task/mutation run 46774126822, full ci 46774438599 and sanitizer 46774442239 are running.
+The first ci/sanitizer dispatches (46774125597/46774130901) failed during checkout because
+the lead supplied an abbreviated ref. No test ran there; the replacement dispatches use
+the same full source SHA. These setup failures are not RED or passing test evidence.
+README, correctness evidence and the current reproduction prefix now identify the running
+review in all three languages; verdicts and historical snapshot bodies remain unchanged.
 
 ## Continuation plan (2026-12-01)
 

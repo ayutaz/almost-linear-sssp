@@ -10,7 +10,8 @@ Iman Gholami と MohammadTaghi Hajiaghayi の論文 **「Linear Single-Source Sh
 > **状態: 計画した正しさの修正を統合済み。標準計測とレビューは進行中です。**
 > 外側の構成を含む Sec 2〜8 を実装済みです。修正後のソースは Linux CI と sanitizer を通過し、
 > `src/paper` の一意な実行可能行のカバレッジは 10268/10791(95.15%)です。
-> 標準スイートは GitHub Actions で実行中です。全体の時間・スケーリング結果と、修正後の範囲に対する新たな独立レビューは未完了です。
+> 標準スイートは GitHub Actions で実行中で、全体の時間・スケーリング結果は未確定です。
+> 修正後の外側の構成・モード B は別担当が独立レビュー中で、判定は未確定です。
 
 ## 目次
 
@@ -42,7 +43,7 @@ Iman Gholami と MohammadTaghi Hajiaghayi の論文 **「Linear Single-Source Sh
 | 差分テストの仕組み、ベンチマークのランナー(`sssp_bench_runner`、`sssp_bench`)、スケーリングの当てはめの道具 | 完了 |
 | モード A(論文に忠実)、Sec 2〜8。外側の構成(Algorithm 8 l.8–17)を含む | 実装済み |
 | モード A の構成要素の検証 | origin/calendar、double-gap、wide-key の計画した修正を統合済み。検証範囲と残る制約は [correctness-review](docs/reports/correctness-review.ja.md) を参照 |
-| モード A の構成要素の、独立した正しさのレビュー | [docs/reviews/](docs/reviews/) に過去の 4 本の報告。修正後の指摘状況を照合済みだが、外側の構成全体とモード B の新たな独立担当者レビューは未実施 |
+| モード A の構成要素の、独立した正しさのレビュー | [docs/reviews/](docs/reviews/) に過去の 4 本の報告。修正後の指摘状況を照合済み。外側の構成全体とモード B は P4-REVIEW-OUTER-B で別担当が独立レビュー中。判定は未確定 |
 | モード B(論文の実験版): 閾値を設定で変えられる | 名前付き Q-03 設定 4 組を登録済み。差分テストは生成器 10 系列すべて、solver seed 20 個以上を含む。SC-14 では実際に未整列ブロックを含む入力 300 個を確認 |
 | モード C(実用最適化) | 最初の版: `practical-local`([アルゴリズム](#アルゴリズム)を参照) |
 | CI(GitHub Actions の `ci` と `sanitizer`。shard に分けて実行) | 計測ソース `2cf8ceb` とカバレッジ修正 `68277c2` で両方成功。C++ とビルドの入力は同一 |

@@ -3,7 +3,14 @@
 [English](correctness-review.md) | [日本語](correctness-review.ja.md) | **简体中文**
 
 状态：进行中，2026-12-02。本文对照历史独立审查、后续回归测试、独立参考算法和负责人源码
-审计。后续修复尚无另一人重新审查的记录。历史结论仍对应原始源码快照。
+审计。后续修复正由另一位人员独立审查，结论待定。历史结论仍对应原始源码快照。
+
+P4-REVIEW-OUTER-B 审查完整 Sec 8.2/8.3、全部四个 Q-03 模式 B 设置和 D-35/D-36。
+新独立测试的固定源码为 `4bb06ad319e35703160023be2537c1b0aab712ed`：
+[专用测试及变异检查](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46774126822)、
+[ci](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46774438599) 和
+[sanitizer](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46774442239) 正在运行。
+尚不声称这些运行已完成或 PASS。
 
 原典为 arXiv:2611.34911v1，Sec 2–8，缓存 PDF 的固定 SHA256 为
 `0dc54949de1f27014e25609c44146a2718142f2a97205992423e78e692d609bc`。
@@ -114,7 +121,7 @@ CalendarKey<W>。独立网格原点为原始边权，可表示为输入单位；
 ## 剩余闭环与限制
 
 合并源码门禁及最终至少90%的行覆盖率要求已通过；
-后续修复/完整构造仍无新记录的另一位人员审查。D-35向外舍入gap
+后续修复/完整构造正由另一位人员在 P4-REVIEW-OUTER-B 中独立审查，结论待定。D-35向外舍入gap
 可能增加求值工作。D-36是数值表示偏差；有效AuxGraph边界的验证并未建立所有上游
 projected routing表示范围。现有double拒绝条件和开放问题仍明确列为限制。有限差分样本和
 操作计数不证明论文的期望时间定理。可行规模的Mode A公开调用使用有记录的外层基本情形，
