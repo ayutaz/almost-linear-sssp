@@ -17,6 +17,8 @@
 `docs/design/benchmark_protocol.md`。下面的状态抄自 `PAPER_MAPPING.md`；状态变化时，重新生成受影响的
 节。只存在于任务分支上的工作不是本报告的结果；它们只在 7.3 中列出状态。
 
+SC-14 完成：f7a91f7 通过完整 ci 46708286668 与 sanitizer 46708293153，已合入本地 c0f9abf。上文仅目标检查的措辞是早期检查点；合并源码验证与最终覆盖率单独处理。
+
 ## 1. 对象
 
 - 论文："Linear Single-Source Shortest Path, Almost"(Gholami, Hajiaghayi)，arXiv:2611.34911，**仅 v1**。

@@ -20,7 +20,7 @@ The PDF/text are local research inputs and are not redistributed here.
 | Sec 7 auxiliary arithmetic | Unrelaxable scaled edges raised overflow (owner-model F-1) | b80166f tested e2f2f61, ci 46669499057 / sanitizer 46669507887 | Earlier repair verified |
 | Sec 7/8 wide keys | Scaled R/U+ and radial coordinates can exceed 64 bits while physical distances fit | 42383f2 passed 12 items in 46707103402; a4fed1e strengthens legacy range tests | Full gates pending |
 | Mode B | Four named Q-03 settings, all ten families, 20 seeds, two weight types, local clusters | ddb6b3e; ci 46691984229 / sanitizer 46691992397; distance/parent/branch mutants detected 3/3 | Verification task DONE |
-| Sec 8.2 SC-14 | Exact distances and trees on at least 300 actual unaligned inputs | f7a91f7 / 46707293822: 395 candidates, 300 qualifying, 1185 BF/tree checks; mutants detected 2/2 | Full gates pending |
+| Sec 8.2 SC-14 | Exact distances and trees on at least 300 actual unaligned inputs | f7a91f7 / 46707293822: 395 candidates, 300 qualifying, 1185 BF/tree checks; mutants detected 2/2 | Full ci 46708286668 / sanitizer 46708293153 passed; integrated c0f9abf |
 | Coverage | At least 90% of unique executable lines in src/paper; explain gaps | Strict LCOV accounting prepared at 7002050; actual final-source measurement not yet run | Unmeasured |
 
 ## Scope of the recorded observations

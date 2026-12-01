@@ -341,3 +341,6 @@ Where the module proposals in the three analysis documents disagreed on names or
   The configuration now anchors ^unit:bench to its declared unit executable. Three-language
   CLI/protocol notes document defaults, strict settings/seeds, four variants and parameter
   separation. This verifies measurement capability, not standard performance results.
+
+- SC-14 f7a91f7 passed full ci 46708286668 and sanitizer 46708293153, integrated in c0f9abf. Official test-only REFACTOR/DONE evidence was imported unchanged; 149 task files validate. P4-SC14-UNALIGNED is DONE.
+- Wide-key a4fed1e passed all Debug/Release test shards and sanitizer 46711722314; ci 46711715051 failed one clang-tidy macro-parentheses warning. Refactor d328081 spells out both mixed-coordinate instantiations without suppressing the warning; new full gates and targeted tests are running.

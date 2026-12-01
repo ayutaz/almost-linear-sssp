@@ -18,6 +18,8 @@ table), `docs/research/open-questions.md`, `docs/TASKS.md`, `docs/PROGRESS.md`, 
 change, regenerate the affected sections. Work that exists only on task branches is not a result
 of this report; it is listed with its state in 7.3.
 
+SC-14 closure: f7a91f7 passed full ci 46708286668 and sanitizer 46708293153 and was integrated locally in c0f9abf. The earlier targeted-only wording above is a prior checkpoint; combined-source validation and final coverage remain separate.
+
 ## 1. Subject
 
 - Paper: "Linear Single-Source Shortest Path, Almost" (Gholami, Hajiaghayi), arXiv:2611.34911, **v1 only**.

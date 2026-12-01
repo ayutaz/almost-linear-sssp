@@ -141,6 +141,7 @@ Do not edit by hand; edit the evidence files and regenerate.
 | P4-PROPERTY-LEMMAS | DONE (test-only) | 0 | Sec 5.3 Lemma 5.9; Sec 5.5 Lemma 5.13; Sec 6.2 Lemmas 6.4, 6.7; Sec 7.3 Lemmas 7.5, 7.6 | 2eebc42 | Property tests for the P4-PROPERTY parts testable on main: Lemma 5.9 exhaustive SCC equality on all small graphs, Lemma 6.4 / 6.7 bounds exhaustively on small samples, Sec 7.3 calendar and atom invariants against J, Lemma 5.13 capping, and seed-reproducible shrinking |
 | P4-PROPERTY-OUTER | DONE (test-only) | 0 | Sec 8.1 Lemma 8.1, Lemma 8.3 (Lemma 7.2 premise) | d787816 | Property tests for the outer construction on main: Lemma 8.3 join components equal the threshold SCCs (<= W and < W) on every connected graph with N <= 4 and every b, and Lemma 8.1 (survivor bound, deleted edges strictly beaten, geodesic radial segments with an endpoint above 1/16 of the peak, swing <= 16, realization of geodesics, acyclic quotient) exhaustively on small graphs, with seed-reproducible shrinking |
 | P4-RANDOMIZED | DONE (test-only) | 0 | Sec 6, Definition 6.1, Algorithm 5, Algorithm 6, Lemmas 6.5, 6.6, 6.7, 6.8 | b0e1f4f | Las Vegas checks of Sec 6: NameRoutes (Alg 5) and Estimate (Alg 6) give valid certificates on every one of >= 1000 seeds per instance family (uint64 and dyadic double), in Mode A and under the Mode B deviations D-9, D-10 and D-17; the per-trial acceptance rate and the trial-count distribution are measured and tested against Lemma 6.8(2) with a stated false-positive bound |
+| P4-SC14-UNALIGNED | DONE (test-only) | 0 | Sec 8.2 SC-14; Alg 8 l.12-17; Lemma 8.5; Q-79 | f7a91f7ce5439f495e1f584be616cc05279d1ec2 | On at least 300 actual unaligned inputs, Alg 8 hierarchy distances equal independent 128-bit Bellman-Ford, restored trees pass exact verification for three sources, and no input exception counts as success. Preserve existing strict double tolerances and capture their observed maximum error. |
 | P4-SLOW-LABELS | DONE | 1 | - | 0c3767b | Catch2 tests tagged [slow] get the ctest label <category>-slow (others keep <category>); CI runs the slow labels in a separate step so nothing is dropped |
 | P5-EXP-LOCAL | DONE | 1 | Sec 5.4 l.1182-1243 (alignment c = 10 l.1206, support N^16 l.1216, grid and merges), Alg 4 l.2-12, Lemma 5.9 l.1152, Lemma 5.10 l.1265-1300 | 3098e11 | Mode B local hierarchy entry: branches on PaperParams::local_branch (base case recorded as a FallbackRecord, unsupported is a failure), reproduces paper::local_hierarchy exactly for the paper alignment and grid, and provides the Lambda alignment and support (D-8) and the exact-height assembly (D-11), each validating Def 4.1 and giving Evaluate distances equal to Dijkstra |
 | P5-EXP-NAMEROUTES | DONE | 1 | Sec 6.1 Alg 5 l.2-17, Def 6.1, Lemma 6.8; Sec 6.2 l.1491 (H), Lemma 6.7 | e69419f | Mode B NameRoutes entry: runs the shared Alg 5 with PaperParams (D-9 H, D-10 retry cap, D-17 factors), equals Mode A exactly under the paper's parameters, keeps every certificate valid under the deviations, records the cap fallback and reports the used constants next to the paper's |
@@ -1483,6 +1484,17 @@ Do not edit by hand; edit the evidence files and regenerate.
 - Tests: `tests/property/paper/randomized_support.hpp`, `tests/property/paper/test_randomized_las_vegas_property.cpp`, `tests/property/paper_experimental/test_randomized_mode_b_property.cpp`
 - Covers: `src/paper/pivots/name_routes.cpp`, `src/paper/pivots/estimate.cpp`, `src/experimental/paper_experimental/name_routes.cpp`
 - GREEN (exit 0, 2026-11-27T15:25:03+09:00) — `ctest --preset ci -R P4-RANDOMIZED -LE slow -j 4`
+
+## P4-SC14-UNALIGNED
+
+- Spec: On at least 300 actual unaligned inputs, Alg 8 hierarchy distances equal independent 128-bit Bellman-Ford, restored trees pass exact verification for three sources, and no input exception counts as success. Preserve existing strict double tolerances and capture their observed maximum error.
+- Test-only: Complete the existing independent SC-14 verification and expose the existing strict double-error metric; no production behavior change. Temporary distance and parent mutants must be detected.
+- Impl: -
+- Tests: `tests/property/paper/test_outer_scales_property.cpp`, `tests/property/paper/test_evaluate_double_exact_property.cpp`, `.tdd/ci-task.json`
+- Covers: `src/paper/outer/scales.cpp`, `src/paper/hierarchy/evaluate.cpp`, `src/paper/hierarchy/child_order.cpp`, `src/paper/outer/contract_restore.cpp`
+- GREEN (exit 0, 2026-12-01T17:50:17+00:00) — `ctest --preset ci -R 'SC-14:\|full-mantissa doubles' --no-tests=error --output-on-failure`
+- REFACTOR (exit 0, 2026-12-01T17:50:29+00:00) — `ctest --preset ci -R 'SC-14:\|full-mantissa doubles' --no-tests=error --output-on-failure`
+- REFACTOR (exit 0, 2026-12-02T03:45:26+09:00) — `uv run --offline python scripts/ci/wait.py f7a91f7ce5439f495e1f584be616cc05279d1ec2 --since 2026-12-01T17:00:00Z --timeout-min 1`
 
 ## P4-SLOW-LABELS
 
