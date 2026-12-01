@@ -146,7 +146,12 @@ TEST_CASE("bench registry: practical-local is a uint64-only Mode C entry", "[ben
   CHECK_FALSE(e->exact_relaxation);
   CHECK(e->max_work == 0);
   CHECK(e->max_vertices == 0);
-  CHECK(sssp::bench::algorithm_registry().size() == 8);
+  CHECK(sssp::bench::algorithm_registry().size() == 9);
+  const auto* mode_b = sssp::bench::find_algorithm("paper-experimental");
+  REQUIRE(mode_b != nullptr);
+  CHECK(mode_b->takes_params);
+  CHECK(mode_b->solve_u64 != nullptr);
+  CHECK(mode_b->solve_f64 != nullptr);
 }
 
 TEST_CASE("bench registry: practical-local records its fallback per record", "[bench]") {

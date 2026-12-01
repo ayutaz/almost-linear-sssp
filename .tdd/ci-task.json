@@ -4,7 +4,7 @@
     "GREEN",
     "REFACTOR"
   ],
-  "test_regex": "bench Mode B:",
+  "test_regex": "bench ",
   "targets": [
     "sssp_unit_tests"
   ]

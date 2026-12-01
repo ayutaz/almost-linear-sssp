@@ -19,7 +19,7 @@
       ".tdd/ci-task.json"
     ]
   },
-  "phase": "RED",
+  "phase": "REFACTOR",
   "events": [
     {
       "phase": "RED",
@@ -29,6 +29,28 @@
       "reason": "Default plans omit paper-experimental entirely and therefore have no distinct named Q-03 parameter variants.",
       "timestamp": "2026-12-02T02:23:49+09:00",
       "output_tail": "F                                                                        [100%]\n================================== FAILURES ===================================\n________ test_mode_b_default_plan_has_four_distinct_variants_per_input ________\n\n    def test_mode_b_default_plan_has_four_distinct_variants_per_input():\n        jobs = plan.build_jobs(\"smoke\", order_seed=1)\n        mode_b = [j for j in jobs if j.algorithm == \"paper-experimental\"]\n>       assert mode_b, \"Mode B must be in the default comparisons\"\nE       AssertionError: Mode B must be in the default comparisons\nE       assert []\n\ntests\\python\\test_bench_mode_b.py:17: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/python/test_bench_mode_b.py::test_mode_b_default_plan_has_four_distinct_variants_per_input"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "unit:bench Mode B: explicit canonical defaults and strict options",
+        "unit:bench Mode B: each Q-03 setting runs the construction and records parameters"
+      ],
+      "command": "ctest --preset ci -R 'bench Mode B:' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-01T17:38:17+00:00",
+      "output_tail": "Test project ./build/ci\n    Start  83: unit:bench Mode B: explicit canonical defaults and strict options\n    Start 117: unit:bench Mode B: each Q-03 setting runs the construction and records parameters\n1/2 Test  #83: unit:bench Mode B: explicit canonical defaults and strict options ...................   Passed    0.01 sec\n2/2 Test #117: unit:bench Mode B: each Q-03 setting runs the construction and records parameters ...   Passed    3.45 sec\n\n100% tests passed out of 2\n\nLabel Time Summary:\nunit    =   3.46 sec*proc (2 tests)\n\nTotal Test time (real) =   3.47 sec"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "unit:bench Mode B: explicit canonical defaults and strict options",
+        "unit:bench Mode B: each Q-03 setting runs the construction and records parameters"
+      ],
+      "command": "ctest --preset ci -R 'bench Mode B:' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-01T17:38:20+00:00",
+      "output_tail": "Test project ./build/ci\n    Start 117: unit:bench Mode B: each Q-03 setting runs the construction and records parameters\n    Start  83: unit:bench Mode B: explicit canonical defaults and strict options\n1/2 Test  #83: unit:bench Mode B: explicit canonical defaults and strict options ...................   Passed    0.01 sec\n2/2 Test #117: unit:bench Mode B: each Q-03 setting runs the construction and records parameters ...   Passed    3.46 sec\n\n100% tests passed out of 2\n\nLabel Time Summary:\nunit    =   3.47 sec*proc (2 tests)\n\nTotal Test time (real) =   3.47 sec"
     }
   ],
   "commit": null
