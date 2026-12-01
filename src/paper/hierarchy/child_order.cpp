@@ -23,9 +23,9 @@ static_assert(kNoState == kNoVertex, "F parent arrays reuse kNoState as the root
 constexpr std::size_t kNone = std::numeric_limits<std::size_t>::max();
 
 /// Arithmetic on sums of link and arc lengths along F ("Range of the arithmetic",
-/// child_order.hpp): exact in unsigned __int128 for integer W, rounded IEEE sums for double.
-/// None of these operations raises. Every addition and subtraction of lengths is counted as one
-/// addition in Diagnostics::ops.
+/// child_order.hpp): exact in unsigned __int128 for integer W, outward-rounded bounds for
+/// double (D-35). None raises. Count additions/subtractions, including TwoSum's residual
+/// arithmetic, and the residual comparison used to select an outward neighbour.
 template <class W>
 class Arith {
  public:
@@ -40,10 +40,15 @@ class Arith {
     return rd + Wide{len};
   }
 
+  /// Directed extension of a double root-sum bound; no floating-point environment changes.
+  [[nodiscard]] Wide extend_bound(Wide rd, W len, bool upper) const {
+    return directed_add(rd, Wide{len}, upper);
+  }
+
   /// Length of the F path a ~> b from the root distances of a, b and l = lca_F(a, b):
-  /// (rd(a) - rd(l)) + (rd(b) - rd(l)). rd is nondecreasing along a root path, so both
-  /// differences are nonnegative. double: +infinity if an endpoint's root distance is (the
-  /// difference of two infinite root distances is not known).
+  /// (rd(a) - rd(l)) + (rd(b) - rd(l)). Integer inputs are exact; double inputs must be
+  /// upper endpoint bounds and a lower LCA bound. Round all three operations up, so the
+  /// result bounds the walk even after a large shared prefix (D-35).
   [[nodiscard]] Wide forest_distance(Wide rd_a, Wide rd_b, Wide rd_l) const {
     if (rd_a < rd_l || rd_b < rd_l) {
       throw std::logic_error("order_children: root distance decreases along F");
@@ -52,20 +57,22 @@ class Arith {
       if (!std::isfinite(rd_a) || !std::isfinite(rd_b)) {
         return std::numeric_limits<W>::infinity();
       }
+      return directed_add(directed_add(rd_a, -rd_l, true), directed_add(rd_b, -rd_l, true), true);
+    } else {
+      count(3);
+      return (rd_a - rd_l) + (rd_b - rd_l);
     }
-    count(3);
-    return (rd_a - rd_l) + (rd_b - rd_l);
   }
 
   /// charge + step. Integer: exact, saturated at the largest 128-bit value (out of reach, see
-  /// child_order.hpp). double: rounded, +infinity beyond the range.
+  /// child_order.hpp). double: rounded up, +infinity beyond the range.
   [[nodiscard]] Wide charge(Wide c, Wide step) const {
-    count(1);
     if constexpr (std::is_integral_v<W>) {
+      count(1);
       constexpr Wide kMax = ~Wide{0};
       return c > kMax - step ? kMax : c + step;
     } else {
-      return c + step;
+      return directed_add(c, step, true);
     }
   }
 
@@ -81,6 +88,31 @@ class Arith {
   }
 
  private:
+  /// TwoSum: s + error is the exact sum of finite inputs when s is finite (IEEE
+  /// round-to-nearest, gradual underflow, no fast-math). A one-ulp adjustment is needed
+  /// only if the residual points outside the requested bound. In particular an exactly
+  /// representable sum remains exact. A positive overflow has finite lower bound MAX,
+  /// not infinity: later subtraction must not silently erase a finite connector.
+  [[nodiscard]] Wide directed_add(Wide a, Wide b, bool upper) const {
+    count(1);
+    const Wide s = a + b;
+    if (!std::isfinite(s)) {
+      if (std::isfinite(a) && std::isfinite(b)) {
+        if (s > Wide{0} && !upper) return std::numeric_limits<Wide>::max();
+        if (s < Wide{0} && upper) return std::numeric_limits<Wide>::lowest();
+      }
+      return s;
+    }
+    count(5);
+    const Wide bb = s - a;
+    const Wide error = (a - (s - bb)) + (b - bb);
+    SSSP_COUNT(if (ops_ != nullptr) ops_->comparisons += 1);
+    const bool adjust = upper ? error > Wide{0} : error < Wide{0};
+    if (!adjust) return s;
+    return std::nextafter(
+        s, upper ? std::numeric_limits<Wide>::infinity() : -std::numeric_limits<Wide>::infinity());
+  }
+
   void count([[maybe_unused]] std::uint64_t k) const {
     SSSP_COUNT(if (ops_ != nullptr) ops_->additions += k);
   }
@@ -132,6 +164,10 @@ LinkForest<W> build_link_forest(const NormalizedHierarchy<W>& nh, Diagnostics* d
   lf.parent.assign(n, kNoState);
   lf.parent_length.assign(n, W{0});
   lf.root_distance.assign(n, ForestLength<W>{0});
+  if constexpr (std::is_floating_point_v<W>) {
+    lf.root_distance_lo.assign(n, W{0});
+    lf.root_distance_hi.assign(n, W{0});
+  }
   lf.preorder.assign(n, std::numeric_limits<std::uint32_t>::max());
   lf.order.reserve(n);
   std::size_t trees = 0;
@@ -154,6 +190,10 @@ LinkForest<W> build_link_forest(const NormalizedHierarchy<W>& nh, Diagnostics* d
       lf.parent[e.to] = from;
       lf.parent_length[e.to] = e.len;
       lf.root_distance[e.to] = ar.extend(lf.root_distance[from], e.len);
+      if constexpr (std::is_floating_point_v<W>) {
+        lf.root_distance_lo[e.to] = ar.extend_bound(lf.root_distance_lo[from], e.len, false);
+        lf.root_distance_hi[e.to] = ar.extend_bound(lf.root_distance_hi[from], e.len, true);
+      }
       lf.preorder[e.to] = static_cast<std::uint32_t>(lf.order.size());
       lf.order.push_back(e.to);
       stack.emplace_back(e.to, begin[e.to]);
@@ -190,8 +230,13 @@ void order_children(NormalizedHierarchy<W>& nh, Diagnostics* diag) {
     const auto l = fq.lca(a, b);
     if (!l) throw std::invalid_argument("order_children: links do not connect a node");
     ++fdist_queries;
-    c = ar.charge(
-        c, ar.forest_distance(lf.root_distance[a], lf.root_distance[b], lf.root_distance[*l]));
+    if constexpr (std::is_floating_point_v<W>) {
+      c = ar.charge(c, ar.forest_distance(lf.root_distance_hi[a], lf.root_distance_hi[b],
+                                          lf.root_distance_lo[*l]));
+    } else {
+      c = ar.charge(
+          c, ar.forest_distance(lf.root_distance[a], lf.root_distance[b], lf.root_distance[*l]));
+    }
   };
   const auto cross_arc = [&](Wide& c, W len) { c = ar.charge(c, Wide{len}); };
 

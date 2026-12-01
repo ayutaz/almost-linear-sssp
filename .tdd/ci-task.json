@@ -1,6 +1,6 @@
 {
-  "task_id": "P0-CI-TASK-EVIDENCE",
+  "task_id": "P3-EVAL-DOUBLE-ROUNDING",
   "phases": ["GREEN", "REFACTOR"],
-  "test_regex": "version",
-  "targets": ["sssp_unit_tests"]
+  "test_regex": "child order|full-mantissa|evaluate-double-gap-rounding",
+  "targets": ["sssp_unit_tests", "sssp_property_tests", "sssp_regression_tests"]
 }

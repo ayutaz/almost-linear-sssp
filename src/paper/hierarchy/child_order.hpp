@@ -50,15 +50,17 @@
 //     infinity(), which is still an upper bound on the walk (the saturation of D-13 applied to
 //     g). [Deviation candidate: the 128-bit intermediate is a numeric representation the
 //     paper's real model does not need.]
-//   * double: root distances are rounded sums (ForestLength<double> = double). g is exact
-//     whenever the root distances it uses are exact (e.g. lengths that are multiples of a common
-//     2^-p with sums below 2^(53 - p), at any power-of-two scale); otherwise each root distance
-//     carries its rounding and g may differ from the certified charge by up to the spacing of
-//     doubles at the root distances involved (g >= 0 always). No comparison of Sec 4.2 depends
-//     on a length, so rounding never changes the order, the representatives or the DFS. A
-//     root distance beyond the range is +infinity; a forest distance that uses one, and a
-//     charge whose rounded sum is not finite, is +infinity (never NaN), also when the true gap
-//     would fit.
+//   * double (D-35, ADR 0009): retain nearest-rounded root sums and enclose exact root sums
+//     in [lo, hi]. TwoSum and nextafter round each bound outward under IEEE round-to-nearest
+//     with gradual underflow and no fast-math. The forest distance is
+//     (hi(a) - lo(lca)) + (hi(b) - lo(lca)), all operations rounded up, and traversal charges
+//     are rounded up too. Thus g bounds its certified walk even after cancellation; exact
+//     operations stay exact. A finite-input positive overflow has lower bound DBL_MAX and
+//     upper bound +infinity. An infinite upper root bound makes the forest distance +infinity
+//     (never NaN), also when the true gap would fit. Ranks, representatives and DFS are
+//     independent of lengths. Two extra arrays and constant arithmetic per forest step
+//     preserve the ordering routine's O(N+M) bound, but inflated gaps can increase evaluator
+//     work: the exact real-arithmetic evaluator bound is not claimed for rounded inputs.
 //
 // The link forest F (Sec 4.1, l.676-681) is the union of all links of the normalised forest as
 // undirected edges between states. Its trees are rooted at their smallest state and searched
@@ -88,6 +90,10 @@ struct LinkForest {
   /// rd(x): sum of link lengths up to the tree root. Exact for integer W (it may exceed the
   /// range of W); a rounded sum for double, +infinity beyond the range.
   std::vector<ForestLength<W>> root_distance;
+  /// Outward root-sum bounds for double; empty for integer W. Use these, rather than
+  /// subtracting nearest-rounded sums, to certify a forest walk (D-35).
+  std::vector<ForestLength<W>> root_distance_lo;
+  std::vector<ForestLength<W>> root_distance_hi;
   std::vector<std::uint32_t> preorder;  ///< state -> preorder position (over all trees)
   std::vector<StateId> order;           ///< preorder position -> state
 };
