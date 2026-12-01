@@ -230,7 +230,7 @@ TEMPLATE_TEST_CASE("build_outer_states: rejects inconsistent inputs", "[outer_st
   }
   {
     auto bad = j;
-    bad[c.aux.aux_vertex[3]] = sssp::WeightTraits<W>::infinity();
+    bad[c.aux.aux_vertex[3]] = sssp::WeightTraits<sssp::paper::CalendarKey<W>>::infinity();
     CHECK_THROWS_AS(build_outer_states(c.g, c.od, c.cls, c.aux, bad), std::invalid_argument);
   }
   {

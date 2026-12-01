@@ -370,16 +370,15 @@ TEMPLATE_TEST_CASE("Alg 7 after the paper's outer separator (Mode A pipeline)",
   require_base_case_records(diag, res.atoms.num_atoms(), 4);
 }
 
-// Formerly "Alg 7 rejects lengths whose 2^7 multiple does not fit" (Q-58: throw). Superseded by
-// the lead's decision on review F-1 (P3-CALENDAR-SCALE-OVERFLOW): a scaled edge length is an
-// auxiliary quantity and must not raise (overflow rule, include/sssp/paper.hpp). An edge whose
-// 2^7 w' does not fit has w' > R at both ends (2^7 R fits), so it is never relaxed (l.1821-1823).
+// A scaled edge is auxiliary and never raises. D-36 stores 128-bit integer keys, so the
+// uint64 edge 2^60 now scales exactly to 2^67. The double 1e307 still saturates when scaled;
+// either way its value exceeds R at both ends and it cannot be relaxed (Sec 7.4 l.1821-1823).
 //   id: 0 (0,1) 1000  1 (1,2) 1  2 (0,3) 1000  3 (1,2) huge  4 (2,3) huge  5 (0,2) huge;
 //   T' = {0, 1, 2}; r = 1000 everywhere, q = 1000/32, so edge 1 is defining: atoms {1,2}, {3}.
 //   Edge 3 is an internal chord of {1,2}, edge 4 an interatom exit, edge 5 a root edge.
 //   J = d_{w'}(v, a) by hand: 0, 1000, 1001, 1000.
-TEMPLATE_TEST_CASE("Alg 7 accepts edges whose 2^7 w' does not fit (never relaxable)",
-                   "[unit][owner_distances]", std::uint64_t, double) {
+TEMPLATE_TEST_CASE("Alg 7 accepts large scaled edges (never relaxable)", "[unit][owner_distances]",
+                   std::uint64_t, double) {
   using W = TestType;
   const W huge =
       std::is_floating_point_v<W> ? static_cast<W>(1e307) : static_cast<W>(std::uint64_t{1} << 60);
@@ -399,9 +398,10 @@ TEMPLATE_TEST_CASE("Alg 7 accepts edges whose 2^7 w' does not fit (never relaxab
     REQUIRE(res.atoms.num_atoms() == 2);
     CHECK(res.atoms.atom[1] == res.atoms.atom[2]);
 #if SSSP_DIAGNOSTICS
-    CHECK(diag.counters["owner_distances.root_edges_saturated"] == 1);
-    CHECK(diag.counters["owner_distances.internal_edges_saturated"] == 1);
-    CHECK(diag.counters["owner_distances.exits_saturated"] == 1);
+    constexpr std::uint64_t expected_saturated = std::is_floating_point_v<W> ? 1 : 0;
+    CHECK(diag.counters["owner_distances.root_edges_saturated"] == expected_saturated);
+    CHECK(diag.counters["owner_distances.internal_edges_saturated"] == expected_saturated);
+    CHECK(diag.counters["owner_distances.exits_saturated"] == expected_saturated);
 #endif
   }
 }

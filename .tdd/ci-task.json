@@ -4,7 +4,7 @@
     "GREEN",
     "REFACTOR"
   ],
-  "test_regex": "wide scaled keys:|PL-7:|PL-11|D-20 versus",
+  "test_regex": "wide scaled keys:|PL-7:|PL-11|D-20 versus|Alg 7|build_outer_states|calendar_scale|Sec 7.3",
   "targets": [
     "sssp_regression_tests",
     "sssp_unit_tests",

@@ -9,12 +9,10 @@
 // exact (Q-06, Q-55 option A).
 //
 // Checked statements, against an exact O(n^2) Dijkstra on G' in unsigned __int128 written here:
-//   * inside the sufficient range of Sec 7 (2^8 max R fits W; D-20 as revised by
-//     P3-CALENDAR-SCALE-OVERFLOW) owner_distances raises nothing, and J = d_{w'}(v, a)
-//     exactly, also when some edge of G' has a 2^7 w' that does not fit W (such an edge is
-//     never relaxable, Sec 7.4 l.1821-1823) and when the top grid point 2^9 max R does not fit;
-//   * outside that range the only exception is a "calendars:" std::overflow_error (2^7 R or
-//     the upper marker U+ <= 2^8 R does not fit); a returned J is exact.
+//   * D-36: every successfully built uint64 AuxGraph is accepted by Alg 7, including both
+//     sides of the former 64-bit calendar range; J and 2^7 J equal the independent oracle;
+//   * double retains the sufficient range and explicit calendar-overflow rejections outside
+//     it. Every returned distance is exact; preprocessing rejections are counted separately.
 
 #include <algorithm>
 #include <catch2/catch_template_test_macros.hpp>
@@ -270,6 +268,9 @@ void check_one(const std::vector<Edge<std::uint64_t>>& raw, std::size_t n, std::
     message = ex.what();
   }
   INFO("owner_distances: " << (error ? message : std::string("returned")));
+  if constexpr (!std::is_floating_point_v<W>) {
+    REQUIRE(!error);  // D-36: no legacy 64-bit calendar rejection is permitted for valid G'.
+  }
   if (inside) {
     ++tally.inside;
     if (unscalable_edge) ++tally.inside_with_unscalable_edge;
@@ -291,6 +292,7 @@ void check_one(const std::vector<Edge<std::uint64_t>>& raw, std::size_t n, std::
   for (Vertex v = 0; v < aux.num_vertices(); ++v) {
     INFO("aux vertex " << v);
     REQUIRE(image(res.distance[v]) == want[v]);
+    REQUIRE(image(res.scaled_distance[v]) == (want[v] << ow::kCalendarScaleLog2));
   }
 }
 
@@ -320,5 +322,11 @@ TEMPLATE_TEST_CASE("Alg 7: exact J and no stray overflow with weights 2^52 .. 2^
   CHECK(tally.inside >= 100);
   CHECK(tally.inside_with_unscalable_edge >= 30);
   CHECK(tally.inside_with_saturated_grid >= 10);
-  CHECK(tally.outside_thrown >= 10);
+  if constexpr (std::is_floating_point_v<W>) {
+    CHECK(tally.outside_thrown >= 10);
+  } else {
+    CHECK(tally.outside_thrown == 0);
+    CHECK(tally.outside_returned >= 10);
+    CHECK(tally.inside + tally.outside_returned + tally.construction_rejected == tally.instances);
+  }
 }

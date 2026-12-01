@@ -28,10 +28,11 @@
       ".tdd/ci-task.json",
       "tests/property/paper/test_calendars_property.cpp",
       "tests/property/paper/test_owner_distances_property.cpp",
-      "tests/property/paper/test_lemma83_exhaustive_property.cpp"
+      "tests/property/paper/test_lemma83_exhaustive_property.cpp",
+      "tests/property/paper/test_owner_distances_large_weights_property.cpp"
     ]
   },
-  "phase": "RED",
+  "phase": "REFACTOR",
   "events": [
     {
       "phase": "RED",
@@ -48,6 +49,48 @@
       "reason": "Valid uint64 inputs with 2^7 R or U+ above 64 bits throw in the calendars before the wide-key repair; exact physical distances and their trees must remain representable. The genuine physical-overflow confirmation case may already pass.",
       "timestamp": "2026-12-01T16:52:33+00:00",
       "output_tail": "===============================================================================\ntest cases: 1 | 1 failed\nassertions: 5 | 4 passed | 1 failed\n\n\n\n17% tests passed, 5 tests failed out of 6\n\nLabel Time Summary:\nregression    =   0.06 sec*proc (6 tests)\n\nTotal Test time (real) =   0.02 sec\n\nThe following tests FAILED:\n\t 61 - regression:wide scaled keys: finite single-edge distances above the old calendar limit (Failed) regression\n\t 62 - regression:wide scaled keys: four 2^62 edges preserve every representable source distance (Failed) regression\n\t 63 - regression:wide scaled keys: a 2^60 ratio is exact through the forced construction (Failed) regression\n\t 64 - regression:wide scaled keys: Alg 7 retains keys and metadata beyond 64 bits (Failed) regression\n\t 65 - regression:wide scaled keys: the largest finite physical distance is accepted (Failed) regression\nErrors while running CTest"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "differential:PL-7: zero edges, unreachable vertices, loops and parallel edges - std::uint64_t",
+        "differential:PL-7: zero edges, unreachable vertices, loops and parallel edges - double",
+        "differential:PL-11: unaligned block end to end (SC-7 input, corridor 2^60)",
+        "differential:PL-11: unaligned block with an atom end to end (SC-8 input, weights above 2^63)",
+        "differential:PL-11 / Q-79: a path of four edges of 2^62 (Sec 5.1 root distances)",
+        "differential:D-20 versus the overflow rule: one edge of 2^55 (minimal)",
+        "regression:wide scaled keys: finite single-edge distances above the old calendar limit",
+        "regression:wide scaled keys: four 2^62 edges preserve every representable source distance",
+        "regression:wide scaled keys: a 2^60 ratio is exact through the forced construction",
+        "regression:wide scaled keys: Alg 7 retains keys and metadata beyond 64 bits",
+        "regression:wide scaled keys: the largest finite physical distance is accepted",
+        "regression:wide scaled keys: an actually unrepresentable physical distance still throws"
+      ],
+      "command": "ctest --preset ci -R 'wide scaled keys:|PL-7:|PL-11|D-20 versus' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-01T17:51:06+00:00",
+      "output_tail": " 5/12 Test #1549: regression:wide scaled keys: four 2^62 edges preserve every representable source distance .......   Passed    0.02 sec\n      Start 1550: regression:wide scaled keys: a 2^60 ratio is exact through the forced construction\n 6/12 Test #1550: regression:wide scaled keys: a 2^60 ratio is exact through the forced construction ..............   Passed    0.01 sec\n      Start 1551: regression:wide scaled keys: Alg 7 retains keys and metadata beyond 64 bits\n 7/12 Test #1551: regression:wide scaled keys: Alg 7 retains keys and metadata beyond 64 bits .....................   Passed    0.00 sec\n      Start 1552: regression:wide scaled keys: the largest finite physical distance is accepted\n 8/12 Test #1552: regression:wide scaled keys: the largest finite physical distance is accepted ...................   Passed    0.01 sec\n      Start 1553: regression:wide scaled keys: an actually unrepresentable physical distance still throws\n 9/12 Test #1553: regression:wide scaled keys: an actually unrepresentable physical distance still throws .........   Passed    0.00 sec\n10/12 Test #1179: differential:PL-11 / Q-79: a path of four edges of 2^62 (Sec 5.1 root distances) ................   Passed    0.10 sec\n11/12 Test #1172: differential:PL-7: zero edges, unreachable vertices, loops and parallel edges - std::uint64_t ...   Passed    4.61 sec\n12/12 Test #1173: differential:PL-7: zero edges, unreachable vertices, loops and parallel edges - double ..........   Passed    4.86 sec\n\n100% tests passed out of 12\n\nLabel Time Summary:\ndifferential    =   9.61 sec*proc (6 tests)\nregression      =   0.07 sec*proc (6 tests)\n\nTotal Test time (real) =   4.89 sec"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "differential:PL-7: zero edges, unreachable vertices, loops and parallel edges - std::uint64_t",
+        "differential:PL-7: zero edges, unreachable vertices, loops and parallel edges - double",
+        "differential:PL-11: unaligned block end to end (SC-7 input, corridor 2^60)",
+        "differential:PL-11: unaligned block with an atom end to end (SC-8 input, weights above 2^63)",
+        "differential:PL-11 / Q-79: a path of four edges of 2^62 (Sec 5.1 root distances)",
+        "differential:D-20 versus the overflow rule: one edge of 2^55 (minimal)",
+        "regression:wide scaled keys: finite single-edge distances above the old calendar limit",
+        "regression:wide scaled keys: four 2^62 edges preserve every representable source distance",
+        "regression:wide scaled keys: a 2^60 ratio is exact through the forced construction",
+        "regression:wide scaled keys: Alg 7 retains keys and metadata beyond 64 bits",
+        "regression:wide scaled keys: the largest finite physical distance is accepted",
+        "regression:wide scaled keys: an actually unrepresentable physical distance still throws"
+      ],
+      "command": "ctest --preset ci -R 'wide scaled keys:|PL-7:|PL-11|D-20 versus' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-01T17:51:11+00:00",
+      "output_tail": " 5/12 Test #1550: regression:wide scaled keys: a 2^60 ratio is exact through the forced construction ..............   Passed    0.01 sec\n      Start 1177: differential:PL-11: unaligned block end to end (SC-7 input, corridor 2^60)\n 6/12 Test #1179: differential:PL-11 / Q-79: a path of four edges of 2^62 (Sec 5.1 root distances) ................   Passed    0.10 sec\n      Start 1552: regression:wide scaled keys: the largest finite physical distance is accepted\n 7/12 Test #1177: differential:PL-11: unaligned block end to end (SC-7 input, corridor 2^60) ......................   Passed    0.01 sec\n      Start 1553: regression:wide scaled keys: an actually unrepresentable physical distance still throws\n 8/12 Test #1553: regression:wide scaled keys: an actually unrepresentable physical distance still throws .........   Passed    0.00 sec\n      Start 1551: regression:wide scaled keys: Alg 7 retains keys and metadata beyond 64 bits\n 9/12 Test #1552: regression:wide scaled keys: the largest finite physical distance is accepted ...................   Passed    0.01 sec\n10/12 Test #1551: regression:wide scaled keys: Alg 7 retains keys and metadata beyond 64 bits .....................   Passed    0.00 sec\n11/12 Test #1173: differential:PL-7: zero edges, unreachable vertices, loops and parallel edges - double ..........   Passed    4.45 sec\n12/12 Test #1172: differential:PL-7: zero edges, unreachable vertices, loops and parallel edges - std::uint64_t ...   Passed    4.50 sec\n\n100% tests passed out of 12\n\nLabel Time Summary:\ndifferential    =   9.09 sec*proc (6 tests)\nregression      =   0.08 sec*proc (6 tests)\n\nTotal Test time (real) =   4.53 sec"
     }
   ],
   "commit": null
