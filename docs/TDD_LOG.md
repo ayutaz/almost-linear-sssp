@@ -128,6 +128,7 @@ Do not edit by hand; edit the evidence files and regenerate.
 | P3-SFM-REF | DONE | 1 | Sec 3.5 (interface), Lemma 3.10/3.11 (reference for differential tests); research notes A8, A9, A10 | d6ea37f | Reference split-findmin (boundary set + segment tree, O(log k) per operation): split at a prescribed boundary (existing boundary rejected), decrease, query (min key and original index; ties by (inf flag, value, index)), interval_of / bounds with fresh IDs for both sides of a split; agrees with a naive model on exhaustive random sequences |
 | P3-THRESHOLD-JOINS | DONE | 1 | Sec 5.3 l.1109-1180, Lemma 5.8, Lemma 5.9 | b081d55 | Threshold components and joins: I0, O0 (min propagation in the macro-free block DAG, attaining macro edge kept), I*, O* (block-DAG order with two bottleneck sweeps on each block MST), theta = max(I*, O*), B0 = max(I0, O0); join records = block MST edges, state-to-owner joins at finite theta, corridor joins; I0/O0/I*/O* equal brute force, Lemma 5.8 bounds, Lemma 5.9 (union-find of joins <= W and < W restricted to states = SCCs of arcs <= W and < W) for every distinct W |
 | P3-UINT128-DEDUP | DONE (test-only) | 0 | none | 320de3b | one shared 128-bit length alias; output unchanged |
+| P3-WIDE-KEY-PRIMITIVES | DONE | 1 | Sec 2 numeric representation; Sec 3.5 Lemmas 3.10-3.11; prerequisite of Alg 7 wide scaled keys (Q-85) | 64cbc2576a97bdf90c6d565f09735aa4c369080d | The explicit internal unsigned 128-bit scalar preserves keys above 2^64 in graph weights, LenOps and split-findmin; its maximum is an infinity sentinel and exact finite additions reaching it throw without changing existing uint64/double contracts. |
 | P3-WORD-OPS-NAMEROUTES | DONE | 1 | Sec 2 l.303-308 (tabulated ilog, uniform draws); Sec 6.1 Alg 5 l.6 | e1853aa | NameRoutes' partial Fisher-Yates (Alg 5 l.6) reads the bit counts of its changing draw ranges from one IlogTable built once per name_routes call instead of the word shift loop; every sample and certificate is unchanged |
 | P3-WORD-OPS | DONE | 1 | Sec 2 l.301-308 (word operations, tabulated ilog, scan-stored block index/offset, uniform draws); Sec 3.5 Lemma 3.11 | ab6a8ec | Per-operation Mode A paths take integer logarithms from IlogTable (or a value computed once per range) instead of a shift loop, and the blocked split-findmin reads block index and offset from a scan-built BlockLayout instead of integer division; all results unchanged |
 | P4-DIFF-ALL | DONE (test-only) | 0 | Sec 8.3 Algorithm 8 l.2-7, Theorem 1, Lemma 8.5, Lemma 3.2; Sec 2 thresholds | ffb6ad1 | Mode A paper_sssp (paper-faithful, paper-faithful-d1) equals Bellman-Ford, baseline Dijkstra and an exact rational reference on every generator family x >= 20 seeds for uint64 and double, passes verify_sssp, and records exactly one base-case FallbackRecord whose reason, vertices and edges match the contracted source component |
@@ -1349,6 +1350,16 @@ Do not edit by hand; edit the evidence files and regenerate.
 - Covers: `src/paper/hierarchy/child_order.hpp`, `src/paper/hierarchy/child_order.cpp`, `src/paper/local/owner_decomposition.hpp`, `src/paper/local/owner_decomposition.cpp`, `src/paper/model/wide_length.hpp`
 - GREEN (exit 0, 2026-11-27T17:46:59+09:00) — `bash -c 'ctest --preset debug -R "child\|link\|order\|hierarchy\|evaluate\|owner\|local\|regression\|overflow" -j4'`
 - REFACTOR (exit 0, 2026-11-27T17:52:12+09:00) — `bash -c 'cmake --build --preset debug -j4 && ctest --preset debug -R "child\|link\|order\|hierarchy\|evaluate\|owner\|local\|regression\|overflow" -j4'`
+
+## P3-WIDE-KEY-PRIMITIVES
+
+- Spec: The explicit internal unsigned 128-bit scalar preserves keys above 2^64 in graph weights, LenOps and split-findmin; its maximum is an infinity sentinel and exact finite additions reaching it throw without changing existing uint64/double contracts.
+- Impl: `include/sssp/graph.hpp`, `include/sssp/detail/wide_integer.hpp`, `src/paper/model/wide_length.hpp`, `src/paper/model/length.hpp`, `src/paper/primitives/split_findmin.hpp`, `src/paper/local/saturating.hpp`
+- Tests: `tests/unit/paper/model/test_wide_keys.cpp`
+- RED (exit 8, 2026-12-01T15:48:08+00:00): The explicit UInt128 key is rejected by WeightTraits, LengthScalar and SplitFindminKey in strict C++20; the new support assertion must fail before enabling wide scaled Alg 7 keys. — `ctest --preset ci -R 'wide keys preserve' --no-tests=error --output-on-failure`
+- GREEN (exit 0, 2026-12-01T15:58:13+00:00) — `ctest --preset ci -R 'wide keys preserve\|length\|split.findmin' --no-tests=error --output-on-failure`
+- REFACTOR (exit 0, 2026-12-01T15:58:36+00:00) — `ctest --preset ci -R 'wide keys preserve\|length\|split.findmin' --no-tests=error --output-on-failure`
+- REFACTOR (exit 0, 2026-12-02T01:36:22+09:00) — `python scripts/ci/wait.py 64cbc2576a97bdf90c6d565f09735aa4c369080d --since 2026-12-01T15:50:00Z --timeout-min 1 --interval 30`
 
 ## P3-WORD-OPS-NAMEROUTES
 

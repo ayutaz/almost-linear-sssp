@@ -189,7 +189,7 @@ and double contracts and external input formats stay the same. A wide forest sum
 widened again; callers must establish that their auxiliary bound fits 128 bits.
 
 P3-WIDE-KEY-PRIMITIVES pins keys above 2^64, including 2^71, and sentinel boundaries. Its RED
-is the supported=false assertion on a771766 (Actions 46682633634); implementation CI is
-pending. This is a prerequisite, not completion of Alg 7/8 wide scaled keys (Q-85). The
+is the supported=false assertion on a771766 (Actions 46682633634); implementation 64cbc25 passed 134 targeted items (46684275153), full ci 46684272252
+and sanitizer 46684279426. This is a prerequisite, not completion of Alg 7/8 wide scaled keys (Q-85). The
 128-bit numeric representation is outside the paper's opaque-real model; primitive
 comparisons/additions keep their operation counts.
