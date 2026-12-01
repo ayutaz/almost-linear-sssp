@@ -228,3 +228,9 @@ The earlier combined-source Python log (2c44d5d, job 142925675988) had 880 passe
 were not successful checks. See P0-CI-BUILT-TOOLS for the repair's actual Linux evidence.
 
 Real-tool checks run in both Debug `ci` and Release `ci-release`. The schema test requires non-null ops/counters when diagnostics are ON and null fields when OFF, while every environment field (including diagnostics_enabled) must match the actual captured build. This replaces a Debug-only test assumption without weakening either mode.
+
+At 2cf8ceb, Debug job 142952746362 reported 988 passed / 2 skipped, and Release job
+142952746283 reported 104 passed / no skips. These include real executable invocations,
+not just mocked path-selection checks. The remaining Debug skips concern the Apple
+Silicon query on Linux and the pre-existing harness policy for a temporary directory
+under /tmp. Whole-workflow conclusions remain separate from these completed job results.

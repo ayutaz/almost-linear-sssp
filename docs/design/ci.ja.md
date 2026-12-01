@@ -228,3 +228,9 @@ CI 定義を変えた場合は WIP ref の定義から dispatch して変更を�
 数えない。修正の実際の Linux 証拠は P0-CI-BUILT-TOOLS を参照。
 
 実ツール検査は Debug の `ci` と Release の `ci-release` の両方で実行する。schema 検査は診断 ON なら ops/counters が非 null、OFF なら null であることを必須とし、diagnostics_enabled を含む全環境フィールドが実際のビルド情報と一致することも検査する。Debug だけを仮定したテストを、どちらのモードも弱めずに置き換える。
+
+2cf8ceb の Debug job 142952746362 は988件成功・2件スキップ、Release job
+142952746283 は104件成功・スキップなしだった。パス選択の mock 検査だけでなく、実際の
+実行ファイルを呼び出した結果である。残る Debug のスキップは、Linux 上の Apple Silicon
+照会と、一時ディレクトリが /tmp 以下にある場合の既存 harness ポリシーテストによる。
+workflow 全体の結論は、この完了した job の結果と区別する。

@@ -15,7 +15,7 @@
       "tests/python/test_cross_language.py"
     ]
   },
-  "phase": "REFACTOR",
+  "phase": "DONE",
   "events": [
     {
       "phase": "RED",
@@ -58,7 +58,15 @@
       "exit_code": 0,
       "timestamp": "2026-12-02T05:05:36+09:00",
       "output_tail": ".......................................................                  [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline python scripts/ci/wait.py 2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c --since 2026-12-01T20:00:00Z --interval 55 --timeout-min 120",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T05:42:01+09:00",
+      "output_tail": "05:34 2cf8ceb sanitizer run 46733996187: success\n05:42 2cf8ceb ci run 46733989041: success\n2cf8ceb GREEN"
     }
   ],
-  "commit": null
+  "commit": "2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c"
 }

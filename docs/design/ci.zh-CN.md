@@ -226,3 +226,8 @@ self-hosted-runner:
 修复的实际 Linux 证据见 P0-CI-BUILT-TOOLS。
 
 真实工具检查在 Debug `ci` 与 Release `ci-release` 均执行。schema 测试要求 diagnostics ON 时 ops/counters 非 null，OFF 时均为 null，且含 diagnostics_enabled 的全部环境字段必须匹配实际采集构建。这样替代原 Debug 专用假设，不削弱任一模式。
+
+在 2cf8ceb，Debug job 142952746362 为988通过/2跳过，Release job 142952746283
+为104通过/无跳过。这些结果包含真实可执行文件调用，而不仅是路径选择的 mock 检查。
+剩余 Debug 跳过分别是 Linux 上的 Apple Silicon 查询，以及临时目录位于 /tmp 下时的
+既有 harness 策略测试。整个 workflow 的结论与这些已完成 job 的结果分别记录。

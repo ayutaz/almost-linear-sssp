@@ -4,6 +4,25 @@ Read this first when resuming work (then `docs/TASKS.md`, then `uv run python sc
 
 Last updated: 2026-12-02 (execution of the authorised six-stage continuation plan).
 
+## Current execution state
+
+The checkpoints below retain their original dates and pending states; use this section
+for the current state. All planned algorithm repairs, the Mode B differential matrix,
+SC-14 checks and measurement preparation are integrated locally. Frozen combined source
+2c44d5d passed ci 46726448088 and sanitizer 46726454516. Coverage 46726451195 passed all 1650 CTest items and exported its artifacts, then failed
+strict accounting because LLVM aggregate LF/LH disagree with unique per-line DA data.
+No final coverage percentage has been accepted. Standard timings remain unavailable.
+
+An additional verification repair, P0-CI-BUILT-TOOLS at 2cf8ceb, directs Python to the
+actually built CI preset. Its real Debug suite reported 988 passed / 2 skipped in job
+142952746362; its real Release interoperability suite reported 104 passed / no skips in
+142952746283. The two Debug skips are the Apple Silicon query on Linux and the existing
+harness policy test when its temporary directory is under /tmp. They are not counted as
+passes. Full ci 46733989041 and sanitizer 46733996187 both succeeded. P0-CI-BUILT-TOOLS
+is DONE and integrated locally. All C++ algorithm/build inputs remain identical to frozen
+2c44d5d. Standard measurement 46740690109 was started on that exact gated 2cf8ceb; it
+verifies its own archived Release and diagnostics binaries before any timing.
+
 ## Continuation plan (2026-12-01)
 
 The requested end state includes correctness repairs, verification, measurements,
