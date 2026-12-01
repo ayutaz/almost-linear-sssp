@@ -24,6 +24,23 @@
     ]
   },
   "phase": "RED",
-  "events": [],
+  "events": [
+    {
+      "phase": "RED",
+      "tests": [
+        "regression:wide scaled keys: finite single-edge distances above the old calendar limit",
+        "regression:wide scaled keys: four 2^62 edges preserve every representable source distance",
+        "regression:wide scaled keys: a 2^60 ratio is exact through the forced construction",
+        "regression:wide scaled keys: Alg 7 retains keys and metadata beyond 64 bits",
+        "regression:wide scaled keys: the largest finite physical distance is accepted",
+        "regression:wide scaled keys: an actually unrepresentable physical distance still throws"
+      ],
+      "command": "ctest --preset ci -R 'wide scaled keys:' --no-tests=error --output-on-failure",
+      "exit_code": 8,
+      "reason": "Valid uint64 inputs with 2^7 R or U+ above 64 bits throw in the calendars before the wide-key repair; exact physical distances and their trees must remain representable. The genuine physical-overflow confirmation case may already pass.",
+      "timestamp": "2026-12-01T16:52:33+00:00",
+      "output_tail": "===============================================================================\ntest cases: 1 | 1 failed\nassertions: 5 | 4 passed | 1 failed\n\n\n\n17% tests passed, 5 tests failed out of 6\n\nLabel Time Summary:\nregression    =   0.06 sec*proc (6 tests)\n\nTotal Test time (real) =   0.02 sec\n\nThe following tests FAILED:\n\t 61 - regression:wide scaled keys: finite single-edge distances above the old calendar limit (Failed) regression\n\t 62 - regression:wide scaled keys: four 2^62 edges preserve every representable source distance (Failed) regression\n\t 63 - regression:wide scaled keys: a 2^60 ratio is exact through the forced construction (Failed) regression\n\t 64 - regression:wide scaled keys: Alg 7 retains keys and metadata beyond 64 bits (Failed) regression\n\t 65 - regression:wide scaled keys: the largest finite physical distance is accepted (Failed) regression\nErrors while running CTest"
+    }
+  ],
   "commit": null
 }
