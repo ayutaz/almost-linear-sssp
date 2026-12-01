@@ -209,7 +209,7 @@ jobs:
         run: ctest --preset "${{ matrix.preset }}" -LE '^(unit|integration|differential|property|regression)(-slow)?$' --no-tests=ignore
 
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        if: matrix.preset == 'ci' && matrix.shard == 'labels'
+        if: matrix.shard == 'labels'
         with:
           enable-cache: true
           cache-dependency-glob: uv.lock
@@ -229,6 +229,14 @@ jobs:
           # exit code 5 = no tests collected; not a failure while the harness is empty.
           if [ "$rc" -eq 5 ]; then echo "::notice::pytest collected no tests"; exit 0; fi
           exit "$rc"
+
+      - name: Real Release CLI/schema and exact cross-language interoperability
+        if: ${{ !cancelled() && matrix.preset == 'ci-release' && matrix.shard == 'labels' && steps.build.outcome == 'success' }}
+        env:
+          SSSP_BUILD_DIR: ${{ github.workspace }}/build/${{ matrix.preset }}
+        run: |
+          uv sync --locked
+          uv run pytest -ra tests/python/test_bench_runner_integration.py tests/python/test_cross_language.py
 
       - name: Upload CTest logs on failure
         if: failure()

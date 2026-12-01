@@ -226,3 +226,5 @@ SHA in the title after `--since`. It retains one list call per workflow/poll for
 The earlier combined-source Python log (2c44d5d, job 142925675988) had 880 passed / 16 skipped;
 13 runner cases and the cross-language module selected an unbuilt debug path. Those skips
 were not successful checks. See P0-CI-BUILT-TOOLS for the repair's actual Linux evidence.
+
+Real-tool checks run in both Debug `ci` and Release `ci-release`. The schema test requires non-null ops/counters when diagnostics are ON and null fields when OFF, while every environment field (including diagnostics_enabled) must match the actual captured build. This replaces a Debug-only test assumption without weakening either mode.

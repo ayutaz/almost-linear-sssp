@@ -176,6 +176,7 @@ Do not edit by hand; edit the evidence files and regenerate.
 - RED (exit 1, 2026-12-02T04:49:25+09:00): Selecting an explicit missing CI build must fail collection rather than silently skip real schema or cross-language verification; retain the ordinary unbuilt-local-debug skip. — `uv run --offline python -m pytest tests/python/test_ci_built_tools.py tests/python/test_ci_wait.py -q --basetemp .cache/pytest-ci-built-tools-red-explicit`
 - GREEN (exit 0, 2026-12-02T04:50:38+09:00) — `uv run --offline python -m pytest tests/python/test_ci_built_tools.py tests/python/test_ci_wait.py -q --basetemp .cache/pytest-ci-built-tools-green`
 - REFACTOR (exit 0, 2026-12-02T04:51:17+09:00) — `uv run --offline python -m pytest tests/python/test_ci_built_tools.py tests/python/test_ci_wait.py tests/python/test_bench_standard.py tests/python/test_bench_binaries.py tests/python/test_bench_plan.py -q --basetemp .cache/pytest-ci-built-tools-refactor`
+- REFACTOR (exit 0, 2026-12-02T05:05:36+09:00) — `uv run --offline python -m pytest tests/python/test_ci_built_tools.py tests/python/test_ci_wait.py tests/python/test_bench_standard.py tests/python/test_bench_binaries.py tests/python/test_bench_plan.py -q --basetemp .cache/pytest-ci-built-tools-release-refactor`
 
 ## P0-CI-FIX-2
 

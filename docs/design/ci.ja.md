@@ -226,3 +226,5 @@ CI 定義を変えた場合は WIP ref の定義から dispatch して変更を�
 (2c44d5d、job 142925675988) の Python は880件成功・16件スキップだった。
 ランナー13件とクロス言語モジュールは、未ビルドの debug を選んでいた。スキップは成功と
 数えない。修正の実際の Linux 証拠は P0-CI-BUILT-TOOLS を参照。
+
+実ツール検査は Debug の `ci` と Release の `ci-release` の両方で実行する。schema 検査は診断 ON なら ops/counters が非 null、OFF なら null であることを必須とし、diagnostics_enabled を含む全環境フィールドが実際のビルド情報と一致することも検査する。Debug だけを仮定したテストを、どちらのモードも弱めずに置き換える。

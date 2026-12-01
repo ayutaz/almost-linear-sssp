@@ -50,6 +50,14 @@
       "exit_code": 0,
       "timestamp": "2026-12-02T04:51:17+09:00",
       "output_tail": ".......................................................                  [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline python -m pytest tests/python/test_ci_built_tools.py tests/python/test_ci_wait.py tests/python/test_bench_standard.py tests/python/test_bench_binaries.py tests/python/test_bench_plan.py -q --basetemp .cache/pytest-ci-built-tools-release-refactor",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T05:05:36+09:00",
+      "output_tail": ".......................................................                  [100%]"
     }
   ],
   "commit": null

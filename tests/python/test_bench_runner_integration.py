@@ -145,9 +145,13 @@ def test_baselines_on_small_graphs_pass_schema_validation(env_json, tmp_path):
         for key in schema.ENV_FIELDS:
             assert rec[key] == env[key]
         assert rec["status"] == "ok"
-        # The debug build compiles the counters in.
-        assert rec["diagnostics_enabled"] is True
-        assert rec["ops"] is not None
+        # Follow the selected compiled mode, including the timing build's OFF contract.
+        if env["diagnostics_enabled"]:
+            assert rec["ops"] is not None
+            assert rec["counters"] is not None
+        else:
+            assert rec["ops"] is None
+            assert rec["counters"] is None
     assert {r["algorithm"] for r in records} == set(schema.BASELINE_ALGORITHMS)
     isolated = [r for r in records if r["isolated"]]
     assert isolated and all(r["peak_rss_bytes"] for r in isolated)

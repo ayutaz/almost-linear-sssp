@@ -224,3 +224,5 @@ self-hosted-runner:
 一次查询。之前合并源码 (2c44d5d，job 142925675988) 的 Python 日志为880通过/16跳过，
 其中13个 runner 案例与跨语言模块选择了未构建的 debug 目录。这些跳过不计为通过。
 修复的实际 Linux 证据见 P0-CI-BUILT-TOOLS。
+
+真实工具检查在 Debug `ci` 与 Release `ci-release` 均执行。schema 测试要求 diagnostics ON 时 ops/counters 非 null，OFF 时均为 null，且含 diagnostics_enabled 的全部环境字段必须匹配实际采集构建。这样替代原 Debug 专用假设，不削弱任一模式。
