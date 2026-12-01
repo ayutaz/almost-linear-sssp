@@ -29,6 +29,22 @@ Rules:
 - Several RED→GREEN cycles may be appended to the same task.
 - Never edit a test's expected value to match the implementation's output.
 
+## Task evidence from GitHub Actions
+
+`scripts/ci/task_evidence.py` reads `.tdd/ci-task.json`: `task_id`, `phases` (RED alone,
+GREEN alone, REFACTOR alone, or GREEN then REFACTOR), `test_regex`, `targets`, optional
+`preset` (ci or ci-release), and `reason` (required for RED). Start the task before pushing.
+The `task evidence` workflow runs on `wip/task-evidence-*` and uploads the generated task
+JSON, exact source SHA and actual test logs. Configure/build/discovery failures do not
+create a RED event. A RED workflow success means the intended test failed; inspect its
+failure reason before importing the artifact unchanged. It is not a successful product gate.
+The full `ci` and `sanitizer` workflows remain required before integrating algorithm changes.
+
+`uv run python scripts/tdd.py redact-task ID` removes machine paths from recorded text
+without changing event count, phases, exit codes or timestamps. Changed field names are
+audited in `redactions`; repeating the command is a no-op. This is for publication hygiene,
+not for changing a test result. Raw local logs remain untouched and are not committed.
+
 ## Test-only tasks
 
 A task that only adds verification tests for behaviour that already exists (a differential
