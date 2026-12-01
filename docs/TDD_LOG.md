@@ -132,6 +132,7 @@ Do not edit by hand; edit the evidence files and regenerate.
 | P3-WIDE-KEY-PRIMITIVES | DONE | 1 | Sec 2 numeric representation; Sec 3.5 Lemmas 3.10-3.11; prerequisite of Alg 7 wide scaled keys (Q-85) | 64cbc2576a97bdf90c6d565f09735aa4c369080d | The explicit internal unsigned 128-bit scalar preserves keys above 2^64 in graph weights, LenOps and split-findmin; its maximum is an infinity sentinel and exact finite additions reaching it throw without changing existing uint64/double contracts. |
 | P3-WORD-OPS-NAMEROUTES | DONE | 1 | Sec 2 l.303-308 (tabulated ilog, uniform draws); Sec 6.1 Alg 5 l.6 | e1853aa | NameRoutes' partial Fisher-Yates (Alg 5 l.6) reads the bit counts of its changing draw ranges from one IlogTable built once per name_routes call instead of the word shift loop; every sample and certificate is unchanged |
 | P3-WORD-OPS | DONE | 1 | Sec 2 l.301-308 (word operations, tabulated ilog, scan-stored block index/offset, uniform draws); Sec 3.5 Lemma 3.11 | ab6a8ec | Per-operation Mode A paths take integer logarithms from IlogTable (or a value computed once per range) instead of a shift loop, and the blocked split-findmin reads block index and offset from a scan-built BlockLayout instead of integer division; all results unchanged |
+| P4-COVERAGE | REFACTOR | 1 | none; repository coverage acceptance criterion | - | Measure unique executable lines in src/paper from a fully passing Linux suite, reject malformed or incomplete LCOV, union duplicate source records, enforce an exact 90 percent gate and expose missed lines and source SHA. |
 | P4-DIFF-ALL | DONE (test-only) | 0 | Sec 8.3 Algorithm 8 l.2-7, Theorem 1, Lemma 8.5, Lemma 3.2; Sec 2 thresholds | ffb6ad1 | Mode A paper_sssp (paper-faithful, paper-faithful-d1) equals Bellman-Ford, baseline Dijkstra and an exact rational reference on every generator family x >= 20 seeds for uint64 and double, passes verify_sssp, and records exactly one base-case FallbackRecord whose reason, vertices and edges match the contracted source component |
 | P4-DIFF-MODE-B | DONE (test-only) | 0 | Q-03; Q-63; Q-64; D-7 through D-11; Alg 7 and Alg 8 | e0c84b4eb93d63a8cc1575aa76fb5994a4444ddd | All four named Q-03 settings run the outer construction on every generator family for at least 20 graph and RNG seeds, with exact integer/dyadic distances, valid trees, explicit fallback accounting and clustered local-radial coverage; unverifiable non-dyadic input is failure, not replacement success. |
 | P4-LOCAL-LARGE | DONE (test-only) | 0 | Sec 5.4 Algorithm 4 l.2 and l.6-12, Lemma 5.10; Def 4.1, Def 4.2; Sec 4.3 Lemma 4.6 | cae3e81 | Mode A Algorithm 4 at the paper's radial sizes (k >= 209953) yields a hierarchy satisfying Def 4.1 (project validator and an independent checker), records no fallback, realizes every geodesic from the native entry, and Evaluate from a native entry equals an independent Dijkstra at every vertex; k = 209952 takes the recorded base case |
@@ -1395,6 +1396,16 @@ Do not edit by hand; edit the evidence files and regenerate.
 - RED (exit 1, 2026-11-27T13:14:34+09:00): missing header paper/model/word_ops.hpp (BlockLayout: scan-built block index/offset, Sec 2 l.305-306), missing IlogTable::build_steps and the table overload uniform_below(src, h, IlogTable) (Sec 2 l.303-308) — `bash -c 'cmake --build --preset debug 2>&1 \| grep -E "error\|FAILED" \| head -20; cmake --build --preset debug > /dev/null 2>&1 && ctest --preset debug -R "word"'`
 - GREEN (exit 0, 2026-11-27T13:19:58+09:00) — `bash -c 'cmake --build --preset debug && ctest --preset debug -j8'`
 - REFACTOR (exit 0, 2026-11-27T13:22:20+09:00) — `bash -c 'cmake --build --preset debug && ctest --preset debug -j8'`
+
+## P4-COVERAGE
+
+- Spec: Measure unique executable lines in src/paper from a fully passing Linux suite, reject malformed or incomplete LCOV, union duplicate source records, enforce an exact 90 percent gate and expose missed lines and source SHA.
+- Impl: `scripts/ci/coverage_report.py`, `scripts/coverage.sh`, `.github/workflows/coverage.yml`
+- Tests: `tests/python/test_coverage_report.py`
+- RED (exit 2, 2026-12-02T02:29:53+09:00): The strict LCOV accounting and exact 90 percent gate are not implemented; the former workflow only prints a rounded percentage without enforcing the target. — `uv run --offline python -m pytest tests/python/test_coverage_report.py -q --basetemp .cache/pytest-coverage-red`
+- GREEN (exit 0, 2026-12-02T02:30:57+09:00) — `uv run --offline python -m pytest tests/python/test_coverage_report.py -q --basetemp .cache/pytest-coverage-green-2`
+- REFACTOR (exit 0, 2026-12-02T02:30:59+09:00) — `uv run --offline python -m pytest tests/python/test_coverage_report.py -q --basetemp .cache/pytest-coverage-refactor-2`
+- REFACTOR (exit 0, 2026-12-02T03:05:47+09:00) — `uv run --offline python scripts/ci/wait.py 7002050a7a88d0388a6bb296098a389d8e195b35 --since 2026-12-01T17:00:00Z --timeout-min 1`
 
 ## P4-DIFF-ALL
 

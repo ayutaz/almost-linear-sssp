@@ -320,3 +320,8 @@ Where the module proposals in the three analysis documents disagreed on names or
   The Linux coverage workflow preserves exact source SHA, uses four CTest processes,
   keeps Werror, and permits no empty suite. Final coverage must be measured after the
   wide-key and other test changes; no project percentage or DONE claim exists yet.
+
+- Coverage preparation 7002050 passed full ci 46704429788 and sanitizer 46704437143;
+  integrated locally after both succeeded. The official full-gate observation was appended
+  with tdd.py, then copied unchanged. This does not measure final project coverage or close
+  P4-COVERAGE: the 90% threshold and gap explanation still need the final integrated source.
