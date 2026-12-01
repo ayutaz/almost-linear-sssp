@@ -45,7 +45,7 @@ jobs:
       - name: Python checks for the orchestration
         run: |
           uv sync --locked
-          uv run pytest tests/python/test_ci_task_evidence.py tests/python/test_ci_evidence_redaction.py
+          uv run pytest tests/python/test_ci_task_evidence.py tests/python/test_ci_evidence_redaction.py tests/python/test_ci_mutation_evidence.py
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/fetchcontent/ci
@@ -64,6 +64,9 @@ jobs:
             docs/tdd/tasks/*.json
             .tdd/runtime/source-sha.txt
             .tdd/runtime/runs/
+            .tdd/runtime/mutations/
+            build/ci/Testing/Temporary/LastTest.log
+            build/ci-release/Testing/Temporary/LastTest.log
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30

@@ -84,3 +84,24 @@ Rules checked by `tdd.py check`:
   a task whose `commit` is set: then `files.impl` may be non-empty as long as that commit
   changes no file under the implementation directories (`impl_dirs` in `.tdd/config.json`:
   `src/`, `include/`, `tools/`).
+
+### Mutation checks on Actions
+
+For a test-only task, the task-evidence configuration may include `mutations` with
+`name`, `file`, `before`, `after` and `test_regex` strings. Phases must be GREEN then
+REFACTOR. Names are bounded and unique; paths stay inside the checkout and match that
+task's `files.covers`; each literal replacement must match exactly once. The definitions
+are test data. Mutated implementation bytes are never committed.
+
+The original tests pass first. Each mutation is then built and its nonempty test selection
+executed. Only CTest exit 8 with Catch2's failed-assertion summary counts as detected:
+configure/build errors, timeouts, missing executables and survivors do not. Source bytes
+are restored in a `finally` block after every outcome. Before REFACTOR, rebuild and test
+the original source again. A survivor makes the workflow fail even if the restored tests
+pass. Inspect the score, source SHA, original/mutant/restored hashes, exact test names and
+exit codes in `.tdd/runtime/mutations/report.json` and the actual per-mutation logs.
+
+Those files and CTest's LastTest.log join the evidence artifact. Mock-process Python
+checks prove orchestration behaviour; a real C++ mutation run is still required to claim
+that verification tests detected a solver defect. Never label an unrelated setup failure
+as detection or record a mutation as an ordinary RED of a test-only task.
