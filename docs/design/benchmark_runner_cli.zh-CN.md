@@ -102,7 +102,7 @@ build/release/sssp_bench_runner \
 ## 5. 与 `run_benchmarks.sh` 的对应
 
 - 配置档 → 作业列表由 `scripts/bench/plan.py` 生成(`python -m bench.plan <profile> --order-seed S` 输出 TSV)。
-  列:`build, graph_type, n, avg_degree, shape_args, weight_dist, weight_type, algorithm, trials, warmup, sources, seed`。
+  列:`build, graph_type, n, avg_degree, shape_args, weight_dist, weight_type, algorithm, trials, warmup, sources, seed, params`。
   `shape_args` 为 `--avg-degree 4` / `--degree 4` / `--attach 2` / `-`(无)。
 - 作业顺序已由 order seed 打乱。1 个作业 = 1 个进程(`--isolate`)。
 - 运行器不存在时:`run_benchmarks.sh` 输出"sssp_bench_runner が見つかりません"(找不到 sssp_bench_runner)并以退出码 2 结束。
@@ -116,3 +116,7 @@ build/release/sssp_bench_runner \
 seed 是 [0, 2^64-1] 内的整数。未知键/设置或无效 seed 在测量前以退出码2拒绝。
 SSSP阶段包含完整solver调用 (缩约、构造、树恢复)，设置选择在该计时之前，验证在计时之外。
 无法验证的输入失败，不以参考solver替代。基线的params仍为空。
+
+## 7. 已验证的标准执行
+
+`BENCH_CURVE` 从源码计划选择完整曲线。`BENCH_BINARY_MANIFEST` 核对归档可执行文件/构建元数据哈希，并将实际构建信息写入测量 VM 环境。保存计划末列为 `params`。每进程的开始/结束及真实退出码保存到 `<run-id>.jobs/`，拒绝复用已有 run ID。分析前用 `python -m bench.inventory audit` 审计完整预期计划。运行器退出0本身不表示全部样本已测量。见 benchmark protocol Sec 17。

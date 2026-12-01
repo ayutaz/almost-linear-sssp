@@ -51,6 +51,14 @@
       "exit_code": 0,
       "timestamp": "2026-12-02T03:55:20+09:00",
       "output_tail": "..................................                                       [100%]\n============================== warnings summary ===============================\n..\\venv-windows\\Lib\\site-packages\\_pytest\\cacheprovider.py:487\n  ~/cacheprovider.py:487: PytestCacheWarning: could not create cache path .\\.pytest_cache\\v\\cache\\nodeids: [WinError 5] アクセスが拒否されました。: '.\\\\.pytest_cache\\\\v\\\\cache'\n    config.cache.set(\"cache/nodeids\", sorted(str(n) for n in self.cached_nodeids))\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline python scripts/ci/wait.py d9bcbe4c5f1612580d6b088ef79e3cf3c7d6e77f --since 2026-12-01T18:45:00Z --timeout-min 1",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T04:24:51+09:00",
+      "output_tail": "04:24 d9bcbe4 ci run 46720369927: success\n04:24 d9bcbe4 sanitizer run 46720375761: success\nd9bcbe4 GREEN"
     }
   ],
   "commit": null

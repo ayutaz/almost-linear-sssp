@@ -153,6 +153,7 @@ Do not edit by hand; edit the evidence files and regenerate.
 | P5-PRACTICAL-LOCAL | DONE | 1 | Alg 8 l.2 and l.6 (Lemma 8.5), Alg 4 l.6-12 (Sec 5.1-5.4, Lemma 5.10), Sec 4.1-4.3 (Alg 2, Alg 3, Lemma 4.6); deviations D-8, D-11, D-14; Mode C steps not in the paper are labelled | 2d293fd | Mode C practical::local_sssp: zero-edge contraction, local hierarchy (exact-height D-11 or Lambda grid D-8) with one reused normalisation, Evaluate and Lemma 8.5 tree restoration give distances equal to Bellman-Ford and Dijkstra and pass verify_sssp; every chosen optimisation is logged by name and every direct-search region is a FallbackRecord |
 | P6-BENCH-MODE-B | DONE | 1 | Q-03; Alg 7/8; D-7; benchmark protocol | 300d6cb329f1ee3268d1d26f5991e1d381a490ab | Benchmark paper-experimental under each named Q-03 setting with an explicit RNG seed, verified results and fallback records; retain parameter identity in plans, failures, summaries, fits and figures, and reject unsupported or unknown options. |
 | P6-BENCH-PLAN-PRACTICAL | DONE | 1 | none | 6df64ec2e6dbf04625958c70990e0d62884e403b | Every default profile schedules practical-local for each supported uint64 graph configuration and build, and never schedules it for double weights; plotting keeps the existing neutral fallback colour. |
+| P6-BENCH-STANDARD | REFACTOR | 1 | none; benchmark protocol and authorised stages 5-6 | - | Run a bounded GitHub Actions standard suite with every algorithm/setting and all sizes of each input curve on one VM, exact checked-binary hashes, complete process receipts and explicit complete/failed/partial/missing/excluded inventory; never aggregate partial timing samples as successful measurements. |
 | P6-FALLBACK-SHARE-DENOM | DONE | 2 | Q-82; P4-REVIEW-outer item 16; CLAUDE fallback reporting policy | 10ef2c88b2f65c9390345b1d1ef3f97331b90b6b | Fallback tables distinguish original and contracted graph sizes and shares per reason, report full contracted fallback as one even after zero-edge contraction, and leave missing or zero denominators unknown rather than fabricating a share. |
 | P6-SCALING-TOOL | DONE | 1 | none | 3d36aba | scripts/scaling_fit.py fits c*m, c*(m + n logloglog n), c*(m + n log n), c*m log n and c*m^alpha to release timing medians and release-diag operation counts per algorithm/family/weight type, and refuses with a stated reason when there are fewer than 4 sizes, less than 2 orders of magnitude, or no recorded fallback share |
 
@@ -1611,6 +1612,17 @@ Do not edit by hand; edit the evidence files and regenerate.
 - GREEN (exit 0, 2026-12-01T23:34:23+09:00) — `uv run --offline pytest tests/python/test_bench_plan.py`
 - REFACTOR (exit 0, 2026-12-01T23:35:56+09:00) — `uv run --offline pytest tests/python/test_bench_plan.py tests/python/test_bench_schema.py tests/python/test_bench_analyze.py --basetemp .cache/pytest-bench-plan --tb=short`
 - REFACTOR (exit 0, 2026-12-02T00:43:33+09:00) — `python scripts/ci/wait.py 132a6791e22851a529a1cfe96bed1e26bb1d9e01 --since 2026-12-01T14:50:00Z --timeout-min 1 --interval 30`
+
+## P6-BENCH-STANDARD
+
+- Spec: Run a bounded GitHub Actions standard suite with every algorithm/setting and all sizes of each input curve on one VM, exact checked-binary hashes, complete process receipts and explicit complete/failed/partial/missing/excluded inventory; never aggregate partial timing samples as successful measurements.
+- Impl: `scripts/bench/plan.py`, `scripts/bench/inventory.py`, `scripts/ci/bench_binaries.py`, `scripts/run_benchmarks.sh`, `.github/workflows/benchmark-standard.yml`
+- Tests: `tests/python/test_bench_standard.py`, `tests/python/test_bench_binaries.py`, `tests/python/test_bench_plan.py`, `tests/python/test_bench_run_script.py`
+- RED (exit 2, 2026-12-02T03:37:40+09:00): There is no complete-attempt inventory or checked-binary artifact validation; current plans also leave scan Mode A with only three feasible standard sizes. — `uv run --offline python -m pytest tests/python/test_bench_standard.py tests/python/test_bench_binaries.py -q --basetemp .cache/pytest-standard-red`
+- GREEN (exit 0, 2026-12-02T03:50:45+09:00) — `uv run --offline python -m pytest tests/python/test_bench_standard.py tests/python/test_bench_binaries.py tests/python/test_bench_plan.py tests/python/test_bench_schema.py tests/python/test_bench_analyze.py tests/python/test_scaling_fit.py -q --basetemp .cache/pytest-standard-portable-green`
+- REFACTOR (exit 0, 2026-12-02T03:50:48+09:00) — `uv run --offline python -m pytest tests/python/test_bench_standard.py tests/python/test_bench_binaries.py tests/python/test_bench_plan.py -q --basetemp .cache/pytest-standard-portable-refactor`
+- REFACTOR (exit 0, 2026-12-02T03:55:20+09:00) — `uv run --offline python -m pytest tests/python/test_bench_standard.py tests/python/test_bench_binaries.py tests/python/test_bench_plan.py -q --basetemp .cache/pytest-standard-report-refactor`
+- REFACTOR (exit 0, 2026-12-02T04:24:51+09:00) — `uv run --offline python scripts/ci/wait.py d9bcbe4c5f1612580d6b088ef79e3cf3c7d6e77f --since 2026-12-01T18:45:00Z --timeout-min 1`
 
 ## P6-FALLBACK-SHARE-DENOM
 

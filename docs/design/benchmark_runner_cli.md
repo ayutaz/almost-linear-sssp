@@ -102,7 +102,7 @@ For families whose degree is fixed by the family (`grid`, `road`, `tree`, `adver
 ## 5. Correspondence with `run_benchmarks.sh`
 
 - Profile → job list is produced by `scripts/bench/plan.py` (`python -m bench.plan <profile> --order-seed S` prints a TSV).
-  Columns: `build, graph_type, n, avg_degree, shape_args, weight_dist, weight_type, algorithm, trials, warmup, sources, seed`.
+  Columns: `build, graph_type, n, avg_degree, shape_args, weight_dist, weight_type, algorithm, trials, warmup, sources, seed, params`.
   `shape_args` is `--avg-degree 4` / `--degree 4` / `--attach 2` / `-` (none).
 - The job order is already shuffled by the order seed. One job = one process (`--isolate`).
 - When the runner is missing: `run_benchmarks.sh` prints "sssp_bench_runner が見つかりません" (sssp_bench_runner not found) and exits with code 2.
@@ -117,3 +117,7 @@ The seed is an integer in [0, 2^64-1]. Unknown keys/settings or invalid seeds ex
 measurement. The SSSP phase includes the complete solver call (contraction, construction,
 tree restoration); option selection is before that timer and verification is outside it.
 Unverifiable inputs fail; no reference solver replaces them. Baselines retain empty params.
+
+## 7. Checked standard execution
+
+`BENCH_CURVE` selects a complete source-plan curve. `BENCH_BINARY_MANIFEST` verifies the archived executable/build-metadata hashes and stamps actual build metadata into the measuring VM environment. Saved plans have a trailing `params` field. Each process writes start/finish receipts and its real exit code under `<run-id>.jobs/`. Reusing an existing run ID is rejected. Audit the full expected plan with `python -m bench.inventory audit` before analysing records; exit 0 from the runner alone does not mean every sample was measured. See benchmark protocol Sec 17.

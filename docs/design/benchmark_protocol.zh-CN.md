@@ -311,7 +311,7 @@ Speedup = T(dijkstra-binary) / T(对象)
 | 配置档 | n | d | 图类型 | 权重分布 | trials | warmup | diag trials | 起点 |
 |---|---|---|---|---|---|---|---|---|
 | `smoke` | {1e3, 1e4} | 4 | `er`、`grid` | `uniform_int` | 1 | 0 | 1 | 1 |
-| `standard` | {1e3, 1e4, 1e5, 1e6} | {4, 16} | 全部类型 | `constant`、`uniform_int`、`wide_range` | 5 | 1 | 3 | 2 |
+| `standard` | {1e2, 1e3, 1e4, 1e5, 1e6} | {4, 16} | 全部类型 | `constant`、`uniform_int`、`wide_range` | 5 | 1 | 3 | 2 |
 | `full` | {1e3, …, 1e7} | {2, 4, 8, 16, 32} | 全部类型 | 全部分布 | 20 | 2 | 5 | 4 |
 
 - 定义在 `scripts/bench/plan.py` 的 `PROFILES` 中。可以用 `python -m bench.plan <profile> --order-seed S` 确认作业列表。
@@ -431,3 +431,34 @@ results/raw/<run_id>.jsonl          (已 gitignore,每行 1 条记录)
 runner CLI指定。失败记录保留相同参数。计时/fallback汇总、scaling系列和图例按包含RNG seed
 的规范参数对象区分。固定seed计时是条件观测，不估计solver随机性上的期望时间。注册和
 合成夹具检查不计作标准测量结果。
+
+## 17. Actions 上的标准测量
+
+用户指定的共享 VM 工作流为 `.github/workflows/benchmark-standard.yml`。
+计时附带 CPU/负载/电源元数据，标为共享 VM 的探索性观测，不作为专用机器性能判断或
+论文期望时间定理的证据。
+
+standard 的公称 n = {100, 1000, 10000, 100000, 1000000}，32个输入曲线，
+3456个可执行进程，64个扫描版尺寸排除。新增 n=100 使扫描版 Mode A 在公称1000倍跨度
+有4个可行尺寸。输入仅为 uint64。grid/road 记录实际平方顶点数 (如公称1000变为961)。
+release 在两个源各5次，共10个计时样本；少于20样本时 p95 仅供参考。诊断构建在每源3次，
+单独分析。
+
+- 要求精确源码的完整 `ci` 和 `sanitizer` 成功。构建 `release` 与 `release-diag` 并在
+  两者执行全部 CTest，归档已检查的可执行文件、CMake 元数据和哈希。测量作业核对字节与源码 SHA。
+- 每条曲线 (图类别、权重分布、公称度数) 将全部尺寸、算法/设置和两种构建放在同一 VM，
+  按种子顺序执行，最多并行4条曲线。CPU/OS/负载/电源来自测量 VM，compiler/flags 来自
+  已验证归档。每进程覆盖为120秒并加10秒强制终止宽限；配置的默认600秒保持不变。
+- 保留原始记录、进程日志、精确保存计划和开始/结束回执。`bench.inventory audit`
+  重建预期计划，拒绝缺失/重复及源码/run/参数身份不符，要求所有源/轮次及独立验证均齐全
+  才将进程归为 complete。
+- 内部超时可在仅有前缀样本时返回0。这些成功前缀保留原始数据，但从公平计时分布排除，
+  同时保留无计时失败记录及明确状态。缺少开始/结束为 missing/interrupted，不推断完成。
+  重试时在新 VM 重跑整条曲线，不混合该曲线的多次尝试。
+- report 作业重新审计全部32条完整进程计划后，在 Actions 聚合不同输入配置。全部进程
+  已记账仍可能有失败，`all_attempted` 与 `all_complete` 分开，保留失败和拟合拒绝。
+  时间/fallback 表保留参数身份及原始/收缩分母。scaling 要求至少4个实测尺寸、跨度至少100倍，
+  不对缺测和超时插值。固定 solver seed 1 仅为条件观测。
+
+工作流及合成数据检查仅建立测量能力。报告计时前必须有源码哈希、工作流 run ID、实际台账
+和保存的实测汇总。

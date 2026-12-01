@@ -102,7 +102,7 @@ build/release/sssp_bench_runner \
 ## 5. `run_benchmarks.sh` との対応
 
 - プロファイル → ジョブ一覧は `scripts/bench/plan.py`(`python -m bench.plan <profile> --order-seed S` が TSV を出す)。
-  列: `build, graph_type, n, avg_degree, shape_args, weight_dist, weight_type, algorithm, trials, warmup, sources, seed`。
+  列: `build, graph_type, n, avg_degree, shape_args, weight_dist, weight_type, algorithm, trials, warmup, sources, seed, params`。
   `shape_args` は `--avg-degree 4` / `--degree 4` / `--attach 2` / `-`(なし)。
 - ジョブの順序は order seed でシャッフル済み。1 ジョブ = 1 プロセス(`--isolate`)。
 - ランナーが無いとき: `run_benchmarks.sh` は「sssp_bench_runner が見つかりません」と出して終了コード 2。
@@ -116,3 +116,7 @@ build/release/sssp_bench_runner \
 seed は [0, 2^64-1] の整数。不明なキー・設定や不正な seed は計測前に終了コード2で拒否する。
 SSSP フェーズは縮約・構築・木の復元を含む solver 全体。設定の選択はそのタイマーの前、
 検証は外側で行う。検証不能な入力は失敗とし、参照 solver に置き換えない。基準手法の params は空。
+
+## 7. 検証済みの標準実行
+
+`BENCH_CURVE` はソースの計画から完全な系列を選ぶ。`BENCH_BINARY_MANIFEST` は保存した実行ファイル/ビルド情報のハッシュを照合し、計測 VM の環境情報へ実際のビルド情報を付ける。保存計画の末尾は `params`。各プロセスの開始・終了と実際の終了コードは `<run-id>.jobs/` に保存する。既存の run ID の再利用は拒否する。分析前に `python -m bench.inventory audit` で期待する全計画を点検する。ランナーの終了コード0だけでは全標本の計測を意味しない。benchmark protocol Sec 17 を参照。

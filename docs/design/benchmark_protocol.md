@@ -314,7 +314,7 @@ Speedup = T(dijkstra-binary) / T(target)
 | Profile | n | d | Graph types | Weight distributions | trials | warmup | diag trials | Sources |
 |---|---|---|---|---|---|---|---|---|
 | `smoke` | {1e3, 1e4} | 4 | `er`, `grid` | `uniform_int` | 1 | 0 | 1 | 1 |
-| `standard` | {1e3, 1e4, 1e5, 1e6} | {4, 16} | all types | `constant`, `uniform_int`, `wide_range` | 5 | 1 | 3 | 2 |
+| `standard` | {1e2, 1e3, 1e4, 1e5, 1e6} | {4, 16} | all types | `constant`, `uniform_int`, `wide_range` | 5 | 1 | 3 | 2 |
 | `full` | {1e3, …, 1e7} | {2, 4, 8, 16, 32} | all types | all distributions | 20 | 2 | 5 | 4 |
 
 - The definition is `PROFILES` in `scripts/bench/plan.py`. The job list can be checked with `python -m bench.plan <profile> --order-seed S`.
@@ -437,3 +437,42 @@ Timing/fallback summaries, scaling series and figure labels separate canonical p
 objects, including the RNG seed. A fixed seed gives a conditional timing observation,
 not an estimate of expected running time over the solver's randomness. Registration and
 synthetic-fixture checks do not constitute standard measurements.
+
+## 17. Standard measurements on Actions
+
+The user-authorised hosted workflow is `.github/workflows/benchmark-standard.yml`.
+Its numbers are exploratory shared-VM observations, with CPU/load/power metadata; they
+are not dedicated-machine performance decisions or evidence for the expected-time theorem.
+
+The standard profile has nominal n = {100, 1000, 10000, 100000, 1000000}, 32 input curves,
+3456 runnable processes and 64 explicit scan-size exclusions. The added n=100 gives scan
+Mode A four feasible sizes over a nominal 1000x span. Inputs are uint64 only. Grid/road
+records use the actual square vertex count (e.g. nominal 1000 becomes 961). Five release
+trials at each of two sources give 10 timing samples; p95 is reference-only below 20 samples.
+The diagnostics build uses three trials at each source and is analysed separately.
+
+- Require successful full `ci` and `sanitizer` on the exact source. Build and run the entire
+  CTest suite on both `release` and `release-diag`, then archive the checked executables,
+  CMake metadata and their hashes. Measuring jobs verify those bytes and source SHA.
+- Each curve (graph family, weight distribution, nominal degree) keeps every size,
+  algorithm/setting and both builds on one VM, in seeded order. At most four curves run
+  concurrently. Runtime CPU/OS/load/power come from the measuring VM; compiler/flags come
+  from the checked archive. A 120-second per-process override and 10-second hard-kill grace
+  bound hosted execution; the profile's default 600-second cap remains unchanged.
+- Preserve raw records, per-process logs, exact saved plans and start/finish receipts.
+  `bench.inventory audit` reconstructs the expected plan, rejects missing/duplicate or
+  mismatched source/run/parameter identities, and requires all source/round coordinates
+  plus independent verification before classifying a process as complete.
+- A graceful timeout may return exit 0 after a prefix of samples. Such partial successful
+  rows stay raw but are excluded from fair timing distributions, with an untimed failure
+  record and explicit inventory status. Missing starts and finishes are missing/interrupted,
+  not evidence of completion. Retry a whole curve on a new VM; never pool attempts of it.
+- The report job re-audits all 32 complete process plans before aggregating distinct input
+  configurations on Actions. All process attempts may be accounted for while some fail:
+  `all_attempted` is separate from `all_complete`. Preserve failures and fit refusals.
+  Timing/fallback tables retain parameter identities and original/contracted denominators.
+  Scaling fits require at least four measured sizes over at least 100x; missing points
+  and timeouts are not interpolated. Fixed solver seed 1 is a conditional observation.
+
+The workflow and synthetic checks establish capability. A source hash, workflow run ID,
+actual inventories and saved measured summaries are required before reporting timings.
