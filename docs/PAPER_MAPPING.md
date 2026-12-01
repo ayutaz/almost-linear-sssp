@@ -12,6 +12,10 @@ The table format follows `.claude/skills/paper-reproduction/SKILL.md`. Line numb
 
 ## 0. Naming unification
 
+P3-EVAL-DOUBLE-ROUNDING (2026-12-02): the 843f729 regressions reproduce F-1 on GitHub
+Actions (run 46670505823). The proposed D-35 numeric repair below is under implementation;
+the Sec 4 rows remain GREEN until the repaired source passes differential/property checks.
+
 Where the module proposals in the three analysis documents disagreed on names or locations, they were unified as follows.
 
 | Target | Proposal in 01 | Proposal in 02 | Proposal in 03 | Unified |
@@ -223,3 +227,4 @@ Format follows SKILL §3: `D-<n>: what — why — impact on complexity and corr
 | D-32 | In the Sec 8.1 deletion test (l.1967), an infinite right side J'_x + J'_y + 2^7 d_e keeps the edge, also when w = +inf (`outer_radial_deleted`) — the inequality is then undecided, and keeping an edge is always safe for distances (the same treatment as D-30) — does not occur through `build_outer_states`, only when `outer_radial_deleted` is called directly. An infinite right side with a finite w is the exact meaning (w > ∞ is false), not a deviation | Adopted (lead, 2026-11-30) | Q-06 |
 | D-33 | [Supplement] `normalize` checks inputs the paper does not check, to establish the premises of Def 4.1 and Def 4.2: arc and link lengths finite and non-negative, link length ≤ c0·h(C) (H5, l.656); violations raise `std::invalid_argument` (P4-REVIEW-hierarchy F-2, F-3) — results on valid inputs are unchanged — cost: O(log c0) additions per node (the binary expansion of c0) and one comparison per link | Adopted (lead, 2026-11-30) | Q-90, Q-91 |
 | D-34 | For double, c0·h is formed by its binary expansion, so it rounds — exact for c0 = 2^k or 3·2^k; otherwise, for a link within a few ulp of c0·h, the H5 decision can differ from the exact rule — every current caller has c0 ≤ 2, so the difference does not occur | Adopted (lead, 2026-11-30) | Q-06, Q-55 |
+| D-35 | For double, enclose F-root sums with outward rounding and form forest distances and traversal charges towards +infinity (TwoSum error recovery and nextafter, round-to-nearest, no fast-math). The gap remains an upper bound instead of suffering cancellation (F-1); exact sums stay exact and integer arithmetic is unchanged. Extra root arrays and arithmetic have O(N) storage/work, but inflation of gaps can increase evaluator work, so the exact real-arithmetic bound is not claimed for rounded inputs. nextafter is a numeric representation operation outside the opaque-real model. ADR 0009; P3-EVAL-DOUBLE-ROUNDING | In progress; not verified | Q-06, Q-55 |

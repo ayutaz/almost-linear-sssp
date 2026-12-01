@@ -4,13 +4,42 @@
   "paper_ref": "Sec 4.2 Lemma 4.4-4.5; Sec 4.3 Alg 2 l.6, Lemma 4.6; P4-REVIEW hierarchy F-1 and local counterexample 2",
   "files": {
     "impl": [
-      "src/paper/hierarchy/child_order.hpp"
+      "src/paper/hierarchy/child_order.hpp",
+      "src/paper/hierarchy/child_order.cpp"
     ],
     "tests": [
-      "tests/property/paper/test_evaluate_double_exact_property.cpp"
+      "tests/property/paper/test_evaluate_double_exact_property.cpp",
+      "tests/regression/test_evaluate_double_gap_rounding.cpp",
+      "tests/regression/cases/20261127-evaluate-double-gap-rounding.json",
+      "tests/unit/paper/hierarchy/test_child_order_bounds.cpp"
     ]
   },
   "phase": "RED",
-  "events": [],
+  "events": [
+    {
+      "phase": "RED",
+      "tests": [
+        "Evaluate on full-mantissa doubles is within k eps of the exact distances",
+        "20261127-evaluate-double-gap-rounding"
+      ],
+      "command": "gh run view 46670505823 -R ayutaz/almost-linear-sssp --exit-status",
+      "exit_code": 1,
+      "reason": "CI run 46670505823 on test-only SHA 843f729 completed with only the intended Debug/Release labels failures: 704 exact-reference property assertions and both gap-rounding regressions fail; source 1 on the 2^53,2,3 path returns 4 instead of exact 5 (job 142724160662 logs). Lint and every slow shard succeeded.",
+      "timestamp": "2026-12-02T00:25:12+09:00",
+      "output_tail": "\nX Process completed with exit code 8.\nci-release / ubuntu-26.04 / labels: .github#184\n\nX Process completed with exit code 8.\nci-release / ubuntu-26.04 / labels: .github#6668\n\nX Process completed with exit code 1.\nci result: .github#15\n\nX a required job finished with 'failure'\nci result: .github#14\n\n\nARTIFACTS\nctest-logs-ci-ubuntu-26.04-labels\nctest-logs-ci-release-ubuntu-26.04-labels\n\nTo see what failed, try: gh run view 46670505823 --log-failed\nView this run on GitHub: https://github.com/ayutaz/almost-linear-sssp/actions/runs/46670505823"
+    },
+    {
+      "phase": "RED",
+      "tests": [
+        "Evaluate on full-mantissa doubles is within k eps of the exact distances",
+        "20261127-evaluate-double-gap-rounding"
+      ],
+      "command": "gh run view 46670505823 -R ayutaz/almost-linear-sssp --exit-status",
+      "exit_code": 1,
+      "reason": "Clarifies the preceding RED description: both C++ labels jobs fail the intended property/regression assertions (704 property assertions; source-1 distance 4 versus exact 5). Debug pytest also exits 127 because its uv setup step was skipped after the earlier CTest failures. This secondary setup failure is not the bug reproduction; the completed C++ test logs establish RED. Lint/build and all slow shards pass.",
+      "timestamp": "2026-12-02T00:27:24+09:00",
+      "output_tail": "\nX Process completed with exit code 8.\nci-release / ubuntu-26.04 / labels: .github#184\n\nX Process completed with exit code 8.\nci-release / ubuntu-26.04 / labels: .github#6668\n\nX Process completed with exit code 1.\nci result: .github#15\n\nX a required job finished with 'failure'\nci result: .github#14\n\n\nARTIFACTS\nctest-logs-ci-ubuntu-26.04-labels\nctest-logs-ci-release-ubuntu-26.04-labels\n\nTo see what failed, try: gh run view 46670505823 --log-failed\nView this run on GitHub: https://github.com/ayutaz/almost-linear-sssp/actions/runs/46670505823"
+    }
+  ],
   "commit": null
 }
