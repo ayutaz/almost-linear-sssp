@@ -35,6 +35,8 @@ interrupted processes in this collected subset. These are process counts, not co
 individual trial records; the remaining 22 curves and Actions aggregation remain pending.
 All three README versions now describe the integrated repairs, accepted coverage and
 measurement protocol. Their final results section remains pending the whole-suite report.
+The three-language scaling report defines the observed-size/fit gates, bootstrap scope,
+per-reason fallback denominators and resource censoring; fitted results remain pending.
 
 ## Continuation plan (2026-12-01)
 

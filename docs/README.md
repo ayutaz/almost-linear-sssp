@@ -125,9 +125,13 @@ these files by `scripts/tdd.py log`; it is not edited by hand.
 ### `reports/` — results
 
 [reports/reproduction.md](reports/reproduction.md) is the draft of the final reproduction report:
-what was reproduced, the deviations, the review verdicts and the benchmark plan. **Nothing has
-been measured yet**, so every result cell says "not measured". Every number that appears here must
-come from a saved run.
+what was reproduced, deviations, review verdicts and the measured study. Its current assessment
+precedes an explicitly archived draft; archived pending states are not the current status.
+The standard suite is running on Actions, and aggregate timing/scaling results remain pending.
+[reports/scaling.md](reports/scaling.md) records the cohort, accounting and fit criteria;
+[reports/correctness-review.md](reports/correctness-review.md) records repairs, accepted
+95.15% unique-line coverage and remaining review limits. Every measured number must come
+from a saved run.
 
 ## Languages
 
@@ -140,7 +144,10 @@ come from a saved run.
 | Paper ↔ code mapping | [PAPER_MAPPING.md](PAPER_MAPPING.md) | [PAPER_MAPPING.ja.md](PAPER_MAPPING.ja.md) | not available yet |
 | Decisions (index) | [adr/README.md](adr/README.md) | [adr/README.ja.md](adr/README.ja.md) | [adr/README.zh-CN.md](adr/README.zh-CN.md) |
 | Design documents | [design/](design/) | see the table above | see the table above |
-| Reviews, report draft, `TASKS.md`, `PROGRESS.md`, `TDD_LOG.md`, `tdd/README.md` | English only | — | — |
+| Reproduction report | [reports/reproduction.md](reports/reproduction.md) | [reports/reproduction.ja.md](reports/reproduction.ja.md) | [reports/reproduction.zh-CN.md](reports/reproduction.zh-CN.md) |
+| Correctness evidence | [reports/correctness-review.md](reports/correctness-review.md) | [reports/correctness-review.ja.md](reports/correctness-review.ja.md) | [reports/correctness-review.zh-CN.md](reports/correctness-review.zh-CN.md) |
+| Scaling study | [reports/scaling.md](reports/scaling.md) | [reports/scaling.ja.md](reports/scaling.ja.md) | [reports/scaling.zh-CN.md](reports/scaling.zh-CN.md) |
+| Original reviews, `TASKS.md`, `PROGRESS.md`, `TDD_LOG.md`, `tdd/README.md` | English only | — | — |
 
 ## Conventions
 

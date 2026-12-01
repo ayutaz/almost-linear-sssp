@@ -11,7 +11,7 @@
 | やりたいこと | 読む順番 |
 |---|---|
 | ここまでに何が分かったかを知る | [../README.ja.md](../README.ja.md) → [research/thresholds.ja.md](research/thresholds.ja.md) §2–§3 → [ADR 0003](adr/0003-three-implementation-modes.ja.md) → [ADR 0008](adr/0008-mode-a-outer-base-case-variants.ja.md) |
-| 何を再現し、どこまで確かめたかを知る | [PAPER_MAPPING.ja.md](PAPER_MAPPING.ja.md) → [reviews/](reviews/) → [reports/reproduction.md](reports/reproduction.md)(草稿) |
+| 何を再現し、どこまで確かめたかを知る | [PAPER_MAPPING.ja.md](PAPER_MAPPING.ja.md) → [reviews/](reviews/) → [reports/reproduction.ja.md](reports/reproduction.ja.md)(草稿) |
 | 何が終わり、次に何をするかを知る | [PROGRESS.md](PROGRESS.md) → [TASKS.md](TASKS.md) |
 | 論文の一部を実装する | [research/README.ja.md](research/README.ja.md) → 担当する節のノート → [PAPER_MAPPING.ja.md](PAPER_MAPPING.ja.md) → [research/open-questions.ja.md](research/open-questions.ja.md) → [tdd/README.md](tdd/README.md) |
 | グラフ、ベースライン、検証に手を入れる | [design/graph_library.ja.md](design/graph_library.ja.md)、[design/baselines.ja.md](design/baselines.ja.md)、[design/numerics.ja.md](design/numerics.ja.md) |
@@ -96,7 +96,12 @@ Architecture Decision Record(設計上の決定の記録)です。今後の作�
 
 ### `reports/` — 結果
 
-[reports/reproduction.md](reports/reproduction.md) は最終的な再現報告の草稿です。何を再現したか、逸脱、レビューの判定、ベンチマークの計画を書いています。**まだ何も計測していない**ので、結果の欄はすべて「not measured」です。ここに載る数値は、すべて保存された計測から取ったものでなければなりません。
+[reports/reproduction.ja.md](reports/reproduction.ja.md) は最終的な再現報告の草稿で、再現範囲、逸脱、レビューの判定、実測の研究を記します。
+現在の評価を先に置き、過去の草稿は明示的に保存しています。過去の未完了状態は現在の状態ではありません。
+標準スイートは Actions で実行中で、全体の時間・スケーリング結果は未確定です。
+[reports/scaling.ja.md](reports/scaling.ja.md) は対象条件、実行件数の照合、当てはめ条件を、
+[reports/correctness-review.ja.md](reports/correctness-review.ja.md) は修正、一意行カバレッジ 95.15% の受理結果、残るレビューの制約を記します。
+実測値はすべて保存した実行を根拠にする必要があります。
 
 ## 言語
 
@@ -109,7 +114,10 @@ Architecture Decision Record(設計上の決定の記録)です。今後の作�
 | 論文とコードの対応表 | [PAPER_MAPPING.md](PAPER_MAPPING.md) | [PAPER_MAPPING.ja.md](PAPER_MAPPING.ja.md) | まだ無い |
 | 決定の記録(索引) | [adr/README.md](adr/README.md) | [adr/README.ja.md](adr/README.ja.md) | [adr/README.zh-CN.md](adr/README.zh-CN.md) |
 | 設計文書 | [design/](design/) | 上の表を参照 | 上の表を参照 |
-| レビュー、報告の草稿、`TASKS.md`、`PROGRESS.md`、`TDD_LOG.md`、`tdd/README.md` | 英語版のみ | — | — |
+| 再現報告 | [reports/reproduction.md](reports/reproduction.md) | [reports/reproduction.ja.md](reports/reproduction.ja.md) | [reports/reproduction.zh-CN.md](reports/reproduction.zh-CN.md) |
+| 正しさの根拠 | [reports/correctness-review.md](reports/correctness-review.md) | [reports/correctness-review.ja.md](reports/correctness-review.ja.md) | [reports/correctness-review.zh-CN.md](reports/correctness-review.zh-CN.md) |
+| スケーリング研究 | [reports/scaling.md](reports/scaling.md) | [reports/scaling.ja.md](reports/scaling.ja.md) | [reports/scaling.zh-CN.md](reports/scaling.zh-CN.md) |
+| 元のレビュー、`TASKS.md`、`PROGRESS.md`、`TDD_LOG.md`、`tdd/README.md` | 英語版のみ | — | — |
 
 ## 決まりごと
 

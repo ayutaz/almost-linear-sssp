@@ -15,7 +15,7 @@
 | 如果你想…… | 按以下顺序阅读 |
 |---|---|
 | 了解项目目前的发现 | [../README.zh-CN.md](../README.zh-CN.md) → [research/thresholds.zh-CN.md](research/thresholds.zh-CN.md) §2–§3 → [ADR 0003](adr/0003-three-implementation-modes.zh-CN.md) → [ADR 0008](adr/0008-mode-a-outer-base-case-variants.zh-CN.md) |
-| 查看复现了哪些内容、检验得有多充分 | [PAPER_MAPPING.md](PAPER_MAPPING.md) → [reviews/](reviews/) → [reports/reproduction.md](reports/reproduction.md)(草稿) |
+| 查看复现了哪些内容、检验得有多充分 | [PAPER_MAPPING.md](PAPER_MAPPING.md) → [reviews/](reviews/) → [reports/reproduction.zh-CN.md](reports/reproduction.zh-CN.md)(草稿) |
 | 查看哪些已完成、接下来做什么 | [PROGRESS.md](PROGRESS.md) → [TASKS.md](TASKS.md) |
 | 实现论文的某个部分 | [research/README.zh-CN.md](research/README.zh-CN.md) → 你负责的那一节的笔记 → [PAPER_MAPPING.md](PAPER_MAPPING.md) → [research/open-questions.zh-CN.md](research/open-questions.zh-CN.md) → [tdd/README.md](tdd/README.md) |
 | 开发图库、基线或验证工具 | [design/graph_library.zh-CN.md](design/graph_library.zh-CN.md)、[design/baselines.zh-CN.md](design/baselines.zh-CN.md)、[design/numerics.zh-CN.md](design/numerics.zh-CN.md) |
@@ -124,10 +124,12 @@ oracle 尝试攻破它们,并逐项记录结论。发现的
 
 ### `reports/`:结果
 
-[reports/reproduction.md](reports/reproduction.md) 是最终复现报告的草稿:
-复现了哪些内容、偏差、评审结论和基准测试计划。**目前尚未进行任何
-测量**,因此每个结果单元格都写着"not measured"(未测量)。这里出现的每一个数字
-都必须来自保存下来的运行记录。
+[reports/reproduction.zh-CN.md](reports/reproduction.zh-CN.md) 是最终复现报告草稿,
+记录复现范围、偏差、评审结论与实测研究。当前评估在前,旧草稿明确归档;
+归档中的待办状态不是当前状态。标准套件正在 Actions 上运行,整体时间与规模分析结果待定。
+[reports/scaling.zh-CN.md](reports/scaling.zh-CN.md) 记录组合范围、进程核对与拟合条件;
+[reports/correctness-review.zh-CN.md](reports/correctness-review.zh-CN.md) 记录修复、
+已接受的 95.15% 唯一行覆盖率与剩余评审限制。实测数字必须来自保存的运行。
 
 ## 语言
 
@@ -140,7 +142,10 @@ oracle 尝试攻破它们,并逐项记录结论。发现的
 | 论文 ↔ 代码对应表 | [PAPER_MAPPING.md](PAPER_MAPPING.md) | [PAPER_MAPPING.ja.md](PAPER_MAPPING.ja.md) | 暂无 |
 | 决策记录(索引) | [adr/README.md](adr/README.md) | [adr/README.ja.md](adr/README.ja.md) | [adr/README.zh-CN.md](adr/README.zh-CN.md) |
 | 设计文档 | [design/](design/) | 见上表 | 见上表 |
-| 评审报告、报告草稿、`TASKS.md`、`PROGRESS.md`、`TDD_LOG.md`、`tdd/README.md` | 仅英文 | — | — |
+| 复现报告 | [reports/reproduction.md](reports/reproduction.md) | [reports/reproduction.ja.md](reports/reproduction.ja.md) | [reports/reproduction.zh-CN.md](reports/reproduction.zh-CN.md) |
+| 正确性依据 | [reports/correctness-review.md](reports/correctness-review.md) | [reports/correctness-review.ja.md](reports/correctness-review.ja.md) | [reports/correctness-review.zh-CN.md](reports/correctness-review.zh-CN.md) |
+| 规模研究 | [reports/scaling.md](reports/scaling.md) | [reports/scaling.ja.md](reports/scaling.ja.md) | [reports/scaling.zh-CN.md](reports/scaling.zh-CN.md) |
+| 原评审报告、`TASKS.md`、`PROGRESS.md`、`TDD_LOG.md`、`tdd/README.md` | 仅英文 | — | — |
 
 ## 约定
 
