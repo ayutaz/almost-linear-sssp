@@ -36,7 +36,7 @@ evidence is separate. Ten nominal timing samples do not meet the 20-sample tail 
 so p95 remains descriptive. RNG seed 1 conditions the solver timings; this is not an
 expected-runtime experiment over randomized seeds.
 
-No standard timing is accepted yet. GitHub-hosted observations will be labelled exploratory
+Full-standard timing and scaling summaries are still pending. GitHub-hosted observations will be labelled exploratory
 shared-VM results, without dedicated-machine performance decisions or theorem claims.
 Coverage 46726451195 passed all 1650 CTest items but failed accounting. Its raw output is
 preserved; 68277c2 / coverage 46743115824 reruns strict HTML/DA checks with a full mapping
@@ -45,6 +45,22 @@ is accepted until that gate passes. Current caveats are in the
 [question register](../research/open-questions.md), including general double rejection
 conditions, numeric/model deviations, the outer t=1 setting and unreviewed post-repair
 scope. Historical review verdicts are not silently upgraded to a new independent review.
+
+### First completed curve (partial suite)
+
+`ba--constant--d16`, source 2cf8ceb / run 46740690109 / artifact 15542291977:
+108 planned, attempted and finished processes; 98 complete, 10 memory-limit failures,
+zero partial/interrupted/missing. The two excluded million-vertex scan jobs are separate.
+The audited set has 882 successful records (including warm-ups) and 10 untimed failures;
+490 non-warm-up timing observations and 294 diagnostics observations are usable.
+All eleven algorithm/setting variants have both builds at four or more sizes, including
+100–100000. These observations are not the completed 32-curve study or a fitted result.
+
+At n=1000000, practical-local and all four Mode B settings failed in both builds under
+the 6000MiB `ulimit -v` virtual-address-space cap. This does not measure their peak RSS
+or establish a solver-only memory requirement. The VM reports AMD EPYC 7763, four logical
+two physical cores, Ubuntu 26.04.1 LTS / Linux 7.0.0-1020-azure. Power/thermal fields are
+unknown. Archive source/clean flags and all six build-file hashes were checked.
 
 ## Archived draft and intermediate checkpoints
 

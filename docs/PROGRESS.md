@@ -11,7 +11,7 @@ for the current state. All planned algorithm repairs, the Mode B differential ma
 SC-14 checks and measurement preparation are integrated locally. Frozen combined source
 2c44d5d passed ci 46726448088 and sanitizer 46726454516. Coverage 46726451195 passed all 1650 CTest items and exported its artifacts, then failed
 strict accounting because LLVM aggregate LF/LH disagree with unique per-line DA data.
-No final coverage percentage has been accepted. Standard timings remain unavailable.
+No final coverage percentage has been accepted. The full standard summary remains pending; first-curve observations are recorded below.
 
 An additional verification repair, P0-CI-BUILT-TOOLS at 2cf8ceb, directs Python to the
 actually built CI preset. Its real Debug suite reported 988 passed / 2 skipped in job
@@ -381,3 +381,5 @@ Where the module proposals in the three analysis documents disagreed on names or
 - Current review reconciliation now records successful combined-source gates (2c44d5d and real-tool 2cf8ceb), the actual 1650-test coverage export with failed accounting, and the strict rerun 68277c2 / 46743115824. It enumerates outstanding numerical/model caveats and retains the explicit absence of a fresh independent-person review of later repairs/full outer construction. P4-REVIEW remains IN_PROGRESS; no new independent review is claimed. TASKS now reflects the running standard workflow rather than treating its exact-source gates as pending.
 
 - The reproduction report now starts with a current 2026-12-02 assessment (EN/JA/ZH): implemented modes, actual combined gates, planned standard cohort, timing/counter distinction and remaining evidence limits. The complete previous draft/checkpoint body is preserved unchanged below an explicit archive heading; LF-normalized preservation hashes are saved locally. Standard values and final coverage remain pending and are not filled from estimates.
+
+- First standard curve ba--constant--d16 (2cf8ceb, run 46740690109, job142991823152, artifact15542291977) completed: 108 planned/attempted/finished, 98 complete, 10 memory_limit (exit5), zero partial/interrupted/missing. Its audit has 882 successful records including98 warm-ups, plus10 untimed failures: 490 usable timing and294 diagnostics observations. All11 variants have at least four sizes including100..100000 in both builds; at1m, practical-local and4ModeB settings hit the6000MiB virtual-address cap in both builds. This is not the full32-curve result or a solver-only memory/RSS measurement. Source/clean flags and untimed failures were checked. Compiler archive6 hashes match; first VM AMD EPYC7763 logical4/physical2, Ubuntu26.04.1/Linux7.0.0-1020-azure. New coverage-fix Debug Python at68277c2 passed1005 / skipped2 (job142985363431).
