@@ -1,0 +1,21 @@
+{
+  "id": "P4-DIFF-MODE-B",
+  "kind": "test-only",
+  "test_only_reason": "Expand independent Bellman-Ford and shortest-path-tree verification; no solver behavior change. Mutation detection remains required before DONE.",
+  "spec": "All four named Q-03 settings run the outer construction on every generator family for at least 20 graph and RNG seeds, with exact integer/dyadic distances, valid trees, explicit fallback accounting and clustered local-radial coverage; unverifiable non-dyadic input is failure, not replacement success.",
+  "paper_ref": "Q-03; Q-63; Q-64; D-7 through D-11; Alg 7 and Alg 8",
+  "files": {
+    "impl": [],
+    "tests": [
+      "tests/differential/paper_experimental/test_thresholds_vs_bellman_ford.cpp"
+    ],
+    "covers": [
+      "src/experimental/paper_experimental/sssp.cpp",
+      "src/paper/outer/shortest_paths.cpp",
+      "src/paper/owner/owner_distances.cpp"
+    ]
+  },
+  "phase": "GREEN",
+  "events": [],
+  "commit": null
+}

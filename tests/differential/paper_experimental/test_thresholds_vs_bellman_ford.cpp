@@ -12,11 +12,13 @@
 // Inputs: clusters of light edges (weights 1..4) joined by heavy edges, so that atoms reach the
 // local radial size; and library generator families. Integer weights only, also as integral
 // (dyadic) doubles: Q-06 / Q-55 plan A; uint64 weights stay far below the D-20 range.
+#include <array>
 #include <catch2/catch_template_test_macros.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -137,6 +139,55 @@ const pe::ThresholdSetting& setting_named(std::string_view name) {
   return all.front();
 }
 
+constexpr std::array<std::string_view, 10> kMatrixFamilies{"er",
+                                                           "regular",
+                                                           "ba",
+                                                           "grid",
+                                                           "road",
+                                                           "tree",
+                                                           "chung_lu",
+                                                           "adversarial_decrease_key",
+                                                           "adversarial_long_path",
+                                                           "geometric"};
+constexpr std::array<std::string_view, 4> kMatrixSettings{
+    "q03-outer-forced-b64", "q03-both-forced-b64-l4", "q03-both-forced-b1024-l31",
+    "q03-scaled-L3-L2"};
+
+template <class W>
+void verify_matrix_family(std::string_view type, std::string_view setting_name) {
+  const auto& setting = setting_named(setting_name);
+  // 400 suffices for the three forced settings; the scaled setting needs N > 1331.
+  // Both are square grid sizes. Fixed-topology adversaries ignore the graph seed, but
+  // every case still varies the solver's RNG over 20 seeds; they are not 20 distinct graphs.
+  const std::size_t n = setting_name == "q03-scaled-L3-L2" ? 1600 : 400;
+  for (std::uint64_t seed = 1; seed <= 20; ++seed) {
+    INFO("family=" << type << " graph seed=" << seed);
+    const auto g = family<W>(type, n, seed, 1e6);
+    // Source 0 also keeps the independent Bellman-Ford oracle practical on the dense
+    // decrease-key adversary; source diversity is covered by the original cases above.
+    const auto bf = sssp::baseline::bellman_ford(g, Vertex{0});
+    run_outer(setting, g, Vertex{0}, bf, seed ^ 0x9e3779b97f4a7c15ULL);
+  }
+}
+
+template <class W>
+void verify_matrix_clusters(std::string_view setting_name) {
+  const auto& setting = setting_named(setting_name);
+  const std::size_t clusters = setting_name == "q03-scaled-L3-L2" ? 40 : 10;
+  std::uint64_t radial = 0;
+  for (std::uint64_t seed = 1; seed <= 20; ++seed) {
+    const auto g = clustered<W>(clusters, 40, std::uint64_t{1} << 20, seed);
+    const auto bf = sssp::baseline::bellman_ford(g, Vertex{0});
+    radial += run_outer(setting, g, Vertex{0}, bf, seed ^ 0xd1b54a32d192ed03ULL);
+  }
+  const auto least = setting.least_local_radial_size;
+  if (least && *least <= 40) {
+    CHECK(radial > 0);
+  } else {
+    CHECK(radial == 0);
+  }
+}
+
 }  // namespace
 
 TEMPLATE_TEST_CASE("Q-03 settings: outer and local radial constructions on clustered graphs",
@@ -218,4 +269,89 @@ TEMPLATE_TEST_CASE(
     radial_total += run_outer(setting, g, Vertex{0}, bf, gseed);
   }
   CHECK(radial_total > 0);
+}
+
+// P4-DIFF-MODE-B: one CTest item per (family, setting, weight type), not a monolithic loop.
+TEST_CASE("Mode B full matrix catalog covers every generator and Q-03 setting",
+          "[paper_experimental][differential][mode_b_matrix]") {
+  std::set<std::string_view> families, settings;
+  for (const auto& entry : sssp::gen::generator_catalog()) families.insert(entry.name);
+  const auto all_settings = pe::q03_threshold_settings();
+  for (const auto& entry : all_settings) settings.insert(entry.name);
+  CHECK(families == std::set<std::string_view>(kMatrixFamilies.begin(), kMatrixFamilies.end()));
+  CHECK(settings == std::set<std::string_view>(kMatrixSettings.begin(), kMatrixSettings.end()));
+}
+
+#define MODE_B_MATRIX_CASE(FAMILY, SETTING)                                                    \
+  TEMPLATE_TEST_CASE("Mode B full matrix: " FAMILY " / " SETTING,                              \
+                     "[paper_experimental][differential][mode_b_matrix][slow]", std::uint64_t, \
+                     double) {                                                                 \
+    verify_matrix_family<TestType>(FAMILY, SETTING);                                           \
+  }
+
+MODE_B_MATRIX_CASE("er", "q03-outer-forced-b64")
+MODE_B_MATRIX_CASE("er", "q03-both-forced-b64-l4")
+MODE_B_MATRIX_CASE("er", "q03-both-forced-b1024-l31")
+MODE_B_MATRIX_CASE("er", "q03-scaled-L3-L2")
+MODE_B_MATRIX_CASE("regular", "q03-outer-forced-b64")
+MODE_B_MATRIX_CASE("regular", "q03-both-forced-b64-l4")
+MODE_B_MATRIX_CASE("regular", "q03-both-forced-b1024-l31")
+MODE_B_MATRIX_CASE("regular", "q03-scaled-L3-L2")
+MODE_B_MATRIX_CASE("ba", "q03-outer-forced-b64")
+MODE_B_MATRIX_CASE("ba", "q03-both-forced-b64-l4")
+MODE_B_MATRIX_CASE("ba", "q03-both-forced-b1024-l31")
+MODE_B_MATRIX_CASE("ba", "q03-scaled-L3-L2")
+MODE_B_MATRIX_CASE("grid", "q03-outer-forced-b64")
+MODE_B_MATRIX_CASE("grid", "q03-both-forced-b64-l4")
+MODE_B_MATRIX_CASE("grid", "q03-both-forced-b1024-l31")
+MODE_B_MATRIX_CASE("grid", "q03-scaled-L3-L2")
+MODE_B_MATRIX_CASE("road", "q03-outer-forced-b64")
+MODE_B_MATRIX_CASE("road", "q03-both-forced-b64-l4")
+MODE_B_MATRIX_CASE("road", "q03-both-forced-b1024-l31")
+MODE_B_MATRIX_CASE("road", "q03-scaled-L3-L2")
+MODE_B_MATRIX_CASE("tree", "q03-outer-forced-b64")
+MODE_B_MATRIX_CASE("tree", "q03-both-forced-b64-l4")
+MODE_B_MATRIX_CASE("tree", "q03-both-forced-b1024-l31")
+MODE_B_MATRIX_CASE("tree", "q03-scaled-L3-L2")
+MODE_B_MATRIX_CASE("chung_lu", "q03-outer-forced-b64")
+MODE_B_MATRIX_CASE("chung_lu", "q03-both-forced-b64-l4")
+MODE_B_MATRIX_CASE("chung_lu", "q03-both-forced-b1024-l31")
+MODE_B_MATRIX_CASE("chung_lu", "q03-scaled-L3-L2")
+MODE_B_MATRIX_CASE("adversarial_decrease_key", "q03-outer-forced-b64")
+MODE_B_MATRIX_CASE("adversarial_decrease_key", "q03-both-forced-b64-l4")
+MODE_B_MATRIX_CASE("adversarial_decrease_key", "q03-both-forced-b1024-l31")
+MODE_B_MATRIX_CASE("adversarial_decrease_key", "q03-scaled-L3-L2")
+MODE_B_MATRIX_CASE("adversarial_long_path", "q03-outer-forced-b64")
+MODE_B_MATRIX_CASE("adversarial_long_path", "q03-both-forced-b64-l4")
+MODE_B_MATRIX_CASE("adversarial_long_path", "q03-both-forced-b1024-l31")
+MODE_B_MATRIX_CASE("adversarial_long_path", "q03-scaled-L3-L2")
+MODE_B_MATRIX_CASE("geometric", "q03-outer-forced-b64")
+MODE_B_MATRIX_CASE("geometric", "q03-both-forced-b64-l4")
+MODE_B_MATRIX_CASE("geometric", "q03-both-forced-b1024-l31")
+MODE_B_MATRIX_CASE("geometric", "q03-scaled-L3-L2")
+
+#undef MODE_B_MATRIX_CASE
+
+TEMPLATE_TEST_CASE("Mode B full matrix clusters: q03-outer-forced-b64",
+                   "[paper_experimental][differential][mode_b_matrix][slow]", std::uint64_t,
+                   double) {
+  verify_matrix_clusters<TestType>("q03-outer-forced-b64");
+}
+
+TEMPLATE_TEST_CASE("Mode B full matrix clusters: q03-both-forced-b64-l4",
+                   "[paper_experimental][differential][mode_b_matrix][slow]", std::uint64_t,
+                   double) {
+  verify_matrix_clusters<TestType>("q03-both-forced-b64-l4");
+}
+
+TEMPLATE_TEST_CASE("Mode B full matrix clusters: q03-both-forced-b1024-l31",
+                   "[paper_experimental][differential][mode_b_matrix][slow]", std::uint64_t,
+                   double) {
+  verify_matrix_clusters<TestType>("q03-both-forced-b1024-l31");
+}
+
+TEMPLATE_TEST_CASE("Mode B full matrix clusters: q03-scaled-L3-L2",
+                   "[paper_experimental][differential][mode_b_matrix][slow]", std::uint64_t,
+                   double) {
+  verify_matrix_clusters<TestType>("q03-scaled-L3-L2");
 }
