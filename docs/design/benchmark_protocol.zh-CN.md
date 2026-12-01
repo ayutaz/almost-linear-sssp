@@ -50,6 +50,8 @@ Dijkstra 系基线进行比较时的测量步骤。这里**只写步骤和设定
 
 `dijkstra-radix` × `double` 的作业不会由计划(`scripts/bench/plan.py`)生成。它不在对象范围内,也不作为失败记录。
 `practical-local` × `double` 同样处理(运行器以退出码 3 拒绝;不替换为其他算法)。
+所有默认配置都包含受支持的 `uint64` 组合下的 `practical-local`。图表沿用该算法现有的中性色，
+不增加第 9 个调色板槽位。
 
 关于 `paper-faithful` / `paper-faithful-d1`:
 

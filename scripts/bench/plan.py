@@ -63,6 +63,8 @@ BENCH_ALGORITHMS = (
     # construction) stays a reserved schema name and is not planned until it exists.
     "paper-faithful",
     "paper-faithful-d1",
+    # Mode C is registered for uint64 only; INTEGER_ONLY_ALGORITHMS excludes double jobs.
+    "practical-local",
 )
 #: Algorithms that the runner refuses (exit 3) above a vertex count, with the reason. Jobs beyond
 #: the limit are left out of the plan (see excluded_jobs) instead of being run to a refusal.

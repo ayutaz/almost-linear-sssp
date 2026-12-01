@@ -50,6 +50,8 @@ Dijkstra 系ベースラインを比較するときの計測手順を定める�
 
 `dijkstra-radix` × `double` のジョブはプラン(`scripts/bench/plan.py`)が作らない。対象外であり、失敗レコードにもしない。
 `practical-local` × `double` も同じ扱い(ランナーは終了コード 3 で断る。別のアルゴリズムに置き換えない)。
+すべての既定プロファイルに、対応する `uint64` の構成で `practical-local` を含めます。図では既存の
+中立色を使い、9 番目のパレット枠は追加しません。
 
 `paper-faithful` / `paper-faithful-d1` について:
 

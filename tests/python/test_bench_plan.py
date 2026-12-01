@@ -23,6 +23,17 @@ def test_profiles_match_protocol():
     assert set(full.weight_dists) == set(plan.WEIGHT_DISTS)
 
 
+@pytest.mark.parametrize("profile", tuple(plan.PROFILES))
+def test_default_profiles_include_every_supported_practical_local_job(profile):
+    jobs = plan.build_jobs(profile, order_seed=7)
+    actual = {job for job in jobs if job.algorithm == "practical-local"}
+    assert actual, "the registered Mode C solver must participate in default comparisons"
+    assert {job.weight_type for job in actual} == {"uint64"}
+    expected = set(plan.build_jobs(profile, order_seed=7, algorithms=["practical-local"]))
+    assert actual == expected
+    assert {job.build for job in actual} == set(plan.BUILDS)
+
+
 @pytest.mark.parametrize("profile", ["smoke", "standard", "full"])
 def test_jobs_are_single_algorithm_and_well_formed(profile):
     jobs = plan.build_jobs(profile, order_seed=1)
