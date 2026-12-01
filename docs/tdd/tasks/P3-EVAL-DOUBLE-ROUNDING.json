@@ -14,7 +14,7 @@
       "tests/unit/paper/hierarchy/test_child_order_bounds.cpp"
     ]
   },
-  "phase": "RED",
+  "phase": "DONE",
   "events": [
     {
       "phase": "RED",
@@ -39,7 +39,87 @@
       "reason": "Clarifies the preceding RED description: both C++ labels jobs fail the intended property/regression assertions (704 property assertions; source-1 distance 4 versus exact 5). Debug pytest also exits 127 because its uv setup step was skipped after the earlier CTest failures. This secondary setup failure is not the bug reproduction; the completed C++ test logs establish RED. Lint/build and all slow shards pass.",
       "timestamp": "2026-12-02T00:27:24+09:00",
       "output_tail": "\nX Process completed with exit code 8.\nci-release / ubuntu-26.04 / labels: .github#184\n\nX Process completed with exit code 8.\nci-release / ubuntu-26.04 / labels: .github#6668\n\nX Process completed with exit code 1.\nci result: .github#15\n\nX a required job finished with 'failure'\nci result: .github#14\n\n\nARTIFACTS\nctest-logs-ci-ubuntu-26.04-labels\nctest-logs-ci-release-ubuntu-26.04-labels\n\nTo see what failed, try: gh run view 46670505823 --log-failed\nView this run on GitHub: https://github.com/ayutaz/almost-linear-sssp/actions/runs/46670505823"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "unit:child order: hand example with a cyclic start inside a child - std::uint64_t",
+        "unit:child order: hand example with a cyclic start inside a child - double",
+        "unit:child order: children without outgoing light arcs finish immediately - std::uint64_t",
+        "unit:child order: children without outgoing light arcs finish immediately - double",
+        "unit:child order: Lemma 4.4 and 4.5 on threshold-SCC reference hierarchies - std::uint64_t",
+        "unit:child order: Lemma 4.4 and 4.5 on threshold-SCC reference hierarchies - double",
+        "unit:child order: Lemma 4.4 and 4.5 on Alg 4 base-case hierarchies - std::uint64_t",
+        "unit:child order: Lemma 4.4 and 4.5 on Alg 4 base-case hierarchies - double",
+        "unit:child order: a cyclic light quotient violates H3 and is rejected",
+        "unit:child order records path counters in Diagnostics",
+        "unit:child order bounds: root intervals enclose both rounding directions",
+        "unit:child order bounds: positive overflow has a finite lower endpoint",
+        "unit:child order bounds: exact subnormal sums stay exact",
+        "unit:child order range: uint64 hand example at scale 5 * 2^58 keeps exact gaps",
+        "unit:child order range: uint64 root distances beyond 2^64 are exact",
+        "unit:child order range: a uint64 gap that does not fit saturates at infinity",
+        "unit:child order range: uint64 gaps are homogeneous up to the top of the type",
+        "unit:child order range: base-case gaps equal exact F distances at the top scale - std::uint64_t",
+        "unit:child order range: base-case gaps equal exact F distances at the top scale - double",
+        "unit:child order range: double gaps of quarter-integer lengths scale exactly",
+        "unit:child order range: double hand example at scale 5 * 2^1018 keeps exact gaps",
+        "unit:child order range: a double gap beyond the range is +infinity, never NaN",
+        "unit:eval invariants: the hand-trace fixtures have the Sec 4.2 child order",
+        "property:Evaluate on full-mantissa doubles is within k eps of the exact distances",
+        "regression:20261127-evaluate-double-gap-rounding: P4-REVIEW-local 4.2 (Alg 4 base case)",
+        "regression:20261127-evaluate-double-gap-rounding: P4-REVIEW-hierarchy F-1 (2^53 path)"
+      ],
+      "command": "ctest --preset ci -R 'child order|full-mantissa|evaluate-double-gap-rounding' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-01T15:43:08+00:00",
+      "output_tail": "      Start  280: unit:eval invariants: the hand-trace fixtures have the Sec 4.2 child order\n20/26 Test  #277: unit:child order range: double hand example at scale 5 * 2^1018 keeps exact gaps ..................   Passed    0.01 sec\n      Start 1141: property:Evaluate on full-mantissa doubles is within k eps of the exact distances\n21/26 Test  #278: unit:child order range: a double gap beyond the range is +infinity, never NaN .....................   Passed    0.01 sec\n      Start 1350: regression:20261127-evaluate-double-gap-rounding: P4-REVIEW-local 4.2 (Alg 4 base case)\n22/26 Test  #280: unit:eval invariants: the hand-trace fixtures have the Sec 4.2 child order ........................   Passed    0.01 sec\n      Start 1351: regression:20261127-evaluate-double-gap-rounding: P4-REVIEW-hierarchy F-1 (2^53 path)\n23/26 Test #1350: regression:20261127-evaluate-double-gap-rounding: P4-REVIEW-local 4.2 (Alg 4 base case) ...........   Passed    0.00 sec\n24/26 Test #1351: regression:20261127-evaluate-double-gap-rounding: P4-REVIEW-hierarchy F-1 (2^53 path) .............   Passed    0.00 sec\n25/26 Test  #276: unit:child order range: double gaps of quarter-integer lengths scale exactly ......................   Passed    0.04 sec\n26/26 Test #1141: property:Evaluate on full-mantissa doubles is within k eps of the exact distances .................   Passed    0.48 sec\n\n100% tests passed out of 26\n\nLabel Time Summary:\nproperty      =   0.48 sec*proc (1 test)\nregression    =   0.01 sec*proc (2 tests)\nunit          =   0.69 sec*proc (23 tests)\n\nTotal Test time (real) =   0.67 sec"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "unit:child order: hand example with a cyclic start inside a child - std::uint64_t",
+        "unit:child order: hand example with a cyclic start inside a child - double",
+        "unit:child order: children without outgoing light arcs finish immediately - std::uint64_t",
+        "unit:child order: children without outgoing light arcs finish immediately - double",
+        "unit:child order: Lemma 4.4 and 4.5 on threshold-SCC reference hierarchies - std::uint64_t",
+        "unit:child order: Lemma 4.4 and 4.5 on threshold-SCC reference hierarchies - double",
+        "unit:child order: Lemma 4.4 and 4.5 on Alg 4 base-case hierarchies - std::uint64_t",
+        "unit:child order: Lemma 4.4 and 4.5 on Alg 4 base-case hierarchies - double",
+        "unit:child order: a cyclic light quotient violates H3 and is rejected",
+        "unit:child order records path counters in Diagnostics",
+        "unit:child order bounds: root intervals enclose both rounding directions",
+        "unit:child order bounds: positive overflow has a finite lower endpoint",
+        "unit:child order bounds: exact subnormal sums stay exact",
+        "unit:child order range: uint64 hand example at scale 5 * 2^58 keeps exact gaps",
+        "unit:child order range: uint64 root distances beyond 2^64 are exact",
+        "unit:child order range: a uint64 gap that does not fit saturates at infinity",
+        "unit:child order range: uint64 gaps are homogeneous up to the top of the type",
+        "unit:child order range: base-case gaps equal exact F distances at the top scale - std::uint64_t",
+        "unit:child order range: base-case gaps equal exact F distances at the top scale - double",
+        "unit:child order range: double gaps of quarter-integer lengths scale exactly",
+        "unit:child order range: double hand example at scale 5 * 2^1018 keeps exact gaps",
+        "unit:child order range: a double gap beyond the range is +infinity, never NaN",
+        "unit:eval invariants: the hand-trace fixtures have the Sec 4.2 child order",
+        "property:Evaluate on full-mantissa doubles is within k eps of the exact distances",
+        "regression:20261127-evaluate-double-gap-rounding: P4-REVIEW-local 4.2 (Alg 4 base case)",
+        "regression:20261127-evaluate-double-gap-rounding: P4-REVIEW-hierarchy F-1 (2^53 path)"
+      ],
+      "command": "ctest --preset ci -R 'child order|full-mantissa|evaluate-double-gap-rounding' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-01T15:43:08+00:00",
+      "output_tail": "      Start  265: unit:child order: a cyclic light quotient violates H3 and is rejected\n20/26 Test  #269: unit:child order bounds: exact subnormal sums stay exact ..........................................   Passed    0.01 sec\n      Start  267: unit:child order bounds: root intervals enclose both rounding directions\n21/26 Test  #268: unit:child order bounds: positive overflow has a finite lower endpoint ............................   Passed    0.01 sec\n      Start 1350: regression:20261127-evaluate-double-gap-rounding: P4-REVIEW-local 4.2 (Alg 4 base case)\n22/26 Test #1350: regression:20261127-evaluate-double-gap-rounding: P4-REVIEW-local 4.2 (Alg 4 base case) ...........   Passed    0.00 sec\n      Start 1351: regression:20261127-evaluate-double-gap-rounding: P4-REVIEW-hierarchy F-1 (2^53 path)\n23/26 Test  #265: unit:child order: a cyclic light quotient violates H3 and is rejected .............................   Passed    0.01 sec\n24/26 Test  #267: unit:child order bounds: root intervals enclose both rounding directions ..........................   Passed    0.01 sec\n25/26 Test #1351: regression:20261127-evaluate-double-gap-rounding: P4-REVIEW-hierarchy F-1 (2^53 path) .............   Passed    0.00 sec\n26/26 Test #1141: property:Evaluate on full-mantissa doubles is within k eps of the exact distances .................   Passed    0.56 sec\n\n100% tests passed out of 26\n\nLabel Time Summary:\nproperty      =   0.56 sec*proc (1 test)\nregression    =   0.01 sec*proc (2 tests)\nunit          =   0.70 sec*proc (23 tests)\n\nTotal Test time (real) =   0.58 sec"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "Existing complete CI and sanitizer on a9560bdef9359c2d674c07691cfe61fc781a654a (observation only)"
+      ],
+      "command": "python scripts/ci/wait.py a9560bdef9359c2d674c07691cfe61fc781a654a --since 2026-12-01T15:35:00Z --timeout-min 1 --interval 30",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T01:20:22+09:00",
+      "output_tail": "01:20 a9560bd ci run 46681686728: success\n01:20 a9560bd sanitizer run 46681696574: success\na9560bd GREEN"
     }
   ],
-  "commit": null
+  "commit": "46f8f18caf9ea8787d12e9de7a93834dd42c8da0"
 }

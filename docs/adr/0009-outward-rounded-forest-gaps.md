@@ -2,7 +2,7 @@
 
 **English** | [日本語](0009-outward-rounded-forest-gaps.ja.md) | [简体中文](0009-outward-rounded-forest-gaps.zh-CN.md)
 
-Date: 2026-12-02. Status: accepted design; implementation verification pending.
+Date: 2026-12-02. Status: accepted; implementation verified for the recorded checks.
 Task: P3-EVAL-DOUBLE-ROUNDING. Deviation: D-35. Paper: Sec 4.2, Lemmas 4.4–4.5;
 Sec 4.3, Alg 2 l.6, Lemma 4.6. Supersedes D-27's permission for gaps to round below a walk.
 
@@ -33,3 +33,5 @@ inputs. Never loosen the documented shortest-path tolerance to accept the repair
 Acceptance requires the minimal regressions, the 600 full-mantissa exact-reference runs,
 existing exact-arithmetic/range tests, and full ci/sanitizer gates. This ADR does not itself
 certify the implementation or resolve other double rejection conditions (D-24, Q-87).
+
+Validation: implementation 46f8f18 tested as a9560bd. Targeted Actions 46681686666 passed all 26 CTest items, including 600 exact-reference evaluations, both regressions, exact-integer/range cases and overflow/subnormal bounds. Full ci 46681686728 and sanitizer 46681696574 succeeded. The hop-based tolerance was unchanged. The successful log does not capture the maximum observed relative error; no zero-error or universal-input claim is made. Integrated locally in 2e2fe4e; combined-main validation is separate.

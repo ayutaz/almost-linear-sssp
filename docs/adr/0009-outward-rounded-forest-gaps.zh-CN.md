@@ -2,7 +2,7 @@
 
 [English](0009-outward-rounded-forest-gaps.md) | [日本語](0009-outward-rounded-forest-gaps.ja.md) | **简体中文**
 
-日期：2026-12-02。状态：接受设计，实施验证尚未完成。
+日期：2026-12-02。状态：接受；已完成所记录检查的实施验证。
 任务：P3-EVAL-DOUBLE-ROUNDING。偏离：D-35。论文：Sec 4.2、Lemma 4.4–4.5、
 Sec 4.3、Alg 2 l.6、Lemma 4.6。替代 D-27 对 gap 可向下舍入到小于所证明步行长度的许可。
 
@@ -24,3 +24,5 @@ LCA 为 l 的森林移动 a–b 用朝 +infinity 舍入的 (hi[a]−lo[l])+(hi[b
 
 验收要求最小回归例、600 次 full-mantissa 精确参考运行、现有精确运算及范围测试，以及完整 ci/sanitizer。
 本 ADR 本身不证明实现已通过验证，也不解决其他 double 拒绝条件(D-24、Q-87)。
+
+验证：实施 46f8f18 以 a9560bd 接受检查。Actions 46681686666 的全部 26 个 CTest 项通过，包括 600 次精确参考求值、两项回归、整数和范围旧例、溢出与 subnormal 边界。完整 ci 46681686728 和 sanitizer 46681696574 均通过。基于跳数的容差不变。成功日志未保留最大相对误差值，因此不声称零误差或全部输入保证。已合入本地 2e2fe4e；合并后 main 的验证单独处理。

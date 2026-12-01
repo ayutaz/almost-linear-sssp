@@ -117,6 +117,11 @@ Reasoning valid for reals that fails for doubles, and must not be relied on in `
 Algorithms whose termination or bucket arguments use strict growth must be tested on
 `extreme_ratio`-style inputs with `double`, and are primarily validated on `uint64_t`.
 
+
+### 4.1 Forest-gap cancellation (D-35)
+
+Root sums used by Sec 4.2 have outward-rounded lower/upper bounds. Forest differences and traversal charges round up, so cancellation cannot create a supplemental offer below its certified walk. TwoSum and nextafter assume IEEE round-to-nearest, gradual underflow and no fast-math; exactly representable operations stay exact. Positive overflow has lower bound DBL_MAX and upper bound infinity. Extra work is counted, and inflated gaps do not inherit the exact real-arithmetic evaluator bound. ADR 0009 records the 600 exact-reference runs and full CI/sanitizer checks on a9560bd. This repair does not resolve other rejection conditions (D-24, Q-87).
+
 ## 5. Why fast-math is forbidden
 
 `cmake/Warnings.cmake` passes `-fno-fast-math` to every target. `-ffast-math` would enable:

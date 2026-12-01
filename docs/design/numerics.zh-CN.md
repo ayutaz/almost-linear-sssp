@@ -84,6 +84,11 @@ IEEE-754 加法不会因下溢而损失精度:两个 double 之和若为非规�
 
 终止性或桶的论证用到严格增长的算法,必须用 `double` 在 `extreme_ratio` 类型的输入上测试,并主要在 `uint64_t` 上验证。
 
+
+### 4.1 森林 gap 的消去误差 (D-35)
+
+为 Sec 4.2 的根路径和保留向外舍入上下界，并将森林距离差和遍历 charge 向上舍入，防止消去误差使补充报价小于所证明步行长度。TwoSum 和 nextafter 假定 IEEE 最近舍入、渐进下溢且禁用 fast-math；可精确表示的运算保持精确。正溢出的下界为 DBL_MAX，上界为无穷。额外运算计入计数；膨胀后的 gap 不继承精确实数求值器复杂度界限。ADR 0009 记录 a9560bd 的 600 次精确参考和完整 CI、sanitizer 证据；其他拒绝条件 (D-24、Q-87) 仍单独处理。
+
 ## 5. 为什么禁止 fast-math
 
 `cmake/Warnings.cmake` 向每个目标传入 `-fno-fast-math`。`-ffast-math` 会启用:
