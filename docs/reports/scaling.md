@@ -45,6 +45,8 @@ correctness evidence, not the reference used for every large benchmark trial.
 The process limit is 120 seconds with a 10-second kill grace; `ulimit -v` limits virtual
 address space to 6000MiB. An allocation failure under this cap is not a measurement of
 peak RSS and does not isolate the solver's memory requirement.
+The process budget includes generation, verification, warm-ups and all trials; a timeout
+does not establish the duration of one solver call.
 
 Each curve has 108 runnable plan rows. Receipts and inventory distinguish planned,
 attempted, finished, complete, failed, partial, interrupted and missing processes.
@@ -52,6 +54,14 @@ All successful prefixes of incomplete or failed processes are excluded from timi
 Explicit size exclusions are reported separately. A green measurement job can therefore
 contain correctly recorded resource failures; it does not mean every process succeeded.
 The report re-audits the exact 32-curve universe before analysis.
+
+The retained [ER/constant/d4 inventory](../../results/summary/standard/inventory/er--constant--d4.json)
+already shows why timing and diagnostics must remain separate. For `q03-outer-forced-b64`
+and `q03-both-forced-b64-l4`, the Release processes at nominal n=100000 timed out;
+n=1000000 failed allocation. Complete timing sizes are only 100, 1000 and 10000, so the
+four-size fit gate is not met. Both diagnostics variants completed those three sizes
+and 100000. Their times cannot replace the missing Release observations. This checkpoint
+is process eligibility evidence, not a computed fit or the whole-suite result.
 
 ## Models and acceptance conditions
 

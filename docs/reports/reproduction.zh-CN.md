@@ -78,13 +78,13 @@ n=1000000时，practical-local与Mode B四设置在两构建均因`ulimit -v`的
 ### 已保存的进程清单检查点
 
 [组合 manifest](../../results/summary/standard/cohort.json) 保留同一 source/run/attempt 的
-32 条曲线中 13 条工件:计划、尝试、结束均为 1404 个进程,1275 完整、129 失败
-（虚拟地址上限下的 exit 5 分配失败 110 个,exit 124 timeout 19 个）,部分/中断/缺失为零。
-已收集部分的 26 项显式规模排除另计,完整计划仍有 64 项排除。
-manifest 列出全部 19 条未收集曲线,状态仍为 `in_progress`。
+32 条曲线中 15 条工件:计划、尝试、结束均为 1620 个进程,1469 完整、151 失败
+（虚拟地址上限下的 exit 5 分配失败 128 个,exit 124 timeout 23 个）,部分/中断/缺失为零。
+已收集部分的 30 项显式规模排除另计,完整计划仍有 64 项排除。
+manifest 列出全部 17 条未收集曲线,状态仍为 `in_progress`。
 
 各 inventory 保持工件成员原始字节,并记录 SHA256 与 archive ID/hash。
-全部 13 项 archive SHA256 均与 GitHub 公布的 digest 一致;LF checkout 规则在各平台保留 inventory 成员哈希。
+全部 15 项 archive SHA256 均与 GitHub 公布的 digest 一致;LF checkout 规则在各平台保留 inventory 成员哈希。
 [binary manifest](../../results/summary/standard/binary-manifest.json) 保留六项已检查文件的 hash;
 六项均在已保存归档中独立复核,没有在本地执行二进制。
 这些是进程与执行计数记录,不是已拟合的计时。待在 Actions 执行的分析方法见

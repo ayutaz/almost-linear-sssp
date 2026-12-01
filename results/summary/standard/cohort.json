@@ -4,7 +4,7 @@
   "workflow_run": 46740690109,
   "run_attempt": 1,
   "collection_state": "in_progress",
-  "collected_at_utc": "2026-12-01T22:55:14.832514+00:00",
+  "collected_at_utc": "2026-12-01T23:13:16.504470+00:00",
   "expected_curves": [
     "adversarial_long_path--builtin--dfixed",
     "ba--constant--d16",
@@ -39,10 +39,8 @@
     "tree--uniform_int--dfixed",
     "tree--wide_range--dfixed"
   ],
-  "collected_curves": 13,
+  "collected_curves": 15,
   "uncollected_curves": [
-    "er--constant--d16",
-    "er--constant--d4",
     "er--uniform_int--d16",
     "er--uniform_int--d4",
     "er--wide_range--d16",
@@ -64,18 +62,18 @@
   "full_plan_processes": 3456,
   "full_plan_explicit_exclusions": 64,
   "counts_collected": {
-    "planned": 1404,
-    "attempted": 1404,
-    "finished": 1404,
-    "complete": 1275,
-    "failed": 129,
+    "planned": 1620,
+    "attempted": 1620,
+    "finished": 1620,
+    "complete": 1469,
+    "failed": 151,
     "partial": 0,
     "interrupted": 0,
     "missing": 0
   },
   "failed_exit_codes_collected": {
-    "5": 110,
-    "124": 19
+    "5": 128,
+    "124": 23
   },
   "checked_binaries": {
     "artifact_id": 15540600576,
@@ -436,6 +434,59 @@
       "inventory_path": "results/summary/standard/inventory/chung_lu--wide_range--d4.json",
       "inventory_member": "inventory/standard-46740690109-1-chung_lu--wide_range--d4.json",
       "inventory_sha256": "5f924757a5b02679cfe26a6aaa7ccfed49e847470e98543c2bc2d814ed7a64df"
+    },
+    {
+      "curve": "er--constant--d16",
+      "artifact_id": 15550111029,
+      "archive_sha256": "14ee33429ebd3dbc5396a14a7d16b47e06e44196572137e129d09cc5c872e720",
+      "counts": {
+        "planned": 108,
+        "attempted": 108,
+        "finished": 108,
+        "complete": 98,
+        "failed": 10,
+        "partial": 0,
+        "interrupted": 0,
+        "missing": 0
+      },
+      "all_attempted": true,
+      "all_complete": false,
+      "excluded_timing_records": 0,
+      "failed_exit_codes": {
+        "5": 10
+      },
+      "github_digest": "sha256:14ee33429ebd3dbc5396a14a7d16b47e06e44196572137e129d09cc5c872e720",
+      "archive_digest_verified": true,
+      "inventory_path": "results/summary/standard/inventory/er--constant--d16.json",
+      "inventory_member": "inventory/standard-46740690109-1-er--constant--d16.json",
+      "inventory_sha256": "ed07546f0a6e5af9d7295a3d6fe0c0e5b252d027c297ecd7716dc05fb4e3dd3a"
+    },
+    {
+      "curve": "er--constant--d4",
+      "artifact_id": 15550597957,
+      "archive_sha256": "e3df2b770aaaa6a143b52cb530ddd99b8027e7abe7f50686b0187437178e84f0",
+      "counts": {
+        "planned": 108,
+        "attempted": 108,
+        "finished": 108,
+        "complete": 96,
+        "failed": 12,
+        "partial": 0,
+        "interrupted": 0,
+        "missing": 0
+      },
+      "all_attempted": true,
+      "all_complete": false,
+      "excluded_timing_records": 0,
+      "failed_exit_codes": {
+        "124": 4,
+        "5": 8
+      },
+      "github_digest": "sha256:e3df2b770aaaa6a143b52cb530ddd99b8027e7abe7f50686b0187437178e84f0",
+      "archive_digest_verified": true,
+      "inventory_path": "results/summary/standard/inventory/er--constant--d4.json",
+      "inventory_member": "inventory/standard-46740690109-1-er--constant--d4.json",
+      "inventory_sha256": "268f4e1a44143aa035557dd347ba887b9729059c47982a367a544c29b3dfb03e"
     }
   ]
 }
