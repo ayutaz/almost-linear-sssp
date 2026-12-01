@@ -972,7 +972,7 @@ TEST_CASE("PL-11: unaligned block with an atom end to end (SC-8 input, weights a
     INFO("s=" << s);
     const auto rc = predict_range(g, s, 3, p1_only(3), 3);
     for (Vertex v = 0; v < 6; ++v) REQUIRE(rc.dist[v] == d[s][v]);
-    REQUIRE(rc.kind != RangeCase::Kind::kCalendars);
+    REQUIRE(rc.kind == RangeCase::Kind::kExact);
     require_predicted(
         rc, rc.dist,
         [&] {
