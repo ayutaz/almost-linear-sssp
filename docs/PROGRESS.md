@@ -56,6 +56,13 @@ The protocol and scaling report now state Q-69's fallback-size units explicitly:
 recorded region sizes are not deduplicated unique-input coverage and can exceed the
 normalizing denominator. Occurrence rates remain distinct; reported size ratios are not clipped.
 
+The user authorized parallel agent work on 2026-12-02. A separate independent reviewer
+now owns P4-REVIEW-OUTER-B in an isolated worktree at frozen bcf5c3d: full Sec 8.2/8.3,
+all four Q-03 Mode B settings and D-35/D-36. The reviewer derives expectations from the
+paper/contracts; new C++ tests, built mutation checks and full gates run on Actions.
+No verdict is recorded yet. Benchmark collection and report preparation continue in
+parallel; the active standard run and its completed artifacts are retained.
+
 ## Continuation plan (2026-12-01)
 
 The requested end state includes correctness repairs, verification, measurements,
