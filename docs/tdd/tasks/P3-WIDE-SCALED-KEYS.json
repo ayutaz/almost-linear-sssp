@@ -27,7 +27,8 @@
       "tests/support/*.hpp",
       ".tdd/ci-task.json",
       "tests/property/paper/test_calendars_property.cpp",
-      "tests/property/paper/test_owner_distances_property.cpp"
+      "tests/property/paper/test_owner_distances_property.cpp",
+      "tests/property/paper/test_lemma83_exhaustive_property.cpp"
     ]
   },
   "phase": "RED",
