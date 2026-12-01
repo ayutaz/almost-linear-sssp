@@ -220,7 +220,7 @@ def test_one_run_list_per_workflow_per_poll_for_all_shas(wait):
     for c in calls:
         assert c[c.index("-R") + 1] == "owner/repo"
         assert c[c.index("-e") + 1] == "workflow_dispatch"
-        assert c[c.index("-b") + 1] == "main"
+        assert "-b" not in c, "exact-SHA gates can use a WIP workflow definition"
 
 
 def test_repo_comes_from_gh_repo_view_without_env(monkeypatch):

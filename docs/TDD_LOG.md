@@ -6,6 +6,7 @@ Do not edit by hand; edit the evidence files and regenerate.
 | Task | Phase | RED→GREEN | Paper | Commit | Spec |
 | :- | :- | -: | :- | :- | :- |
 | P0-BOOTSTRAP | DONE | 1 | none | f43dbc5 | scripts/bootstrap.sh checks clang++, cmake>=3.24, ninja, clang-format, clang-tidy, uv (required) and gh (optional) by command, fails when a required tool is missing or too old in both modes, and otherwise runs uv sync and configures the debug preset |
+| P0-CI-BUILT-TOOLS | REFACTOR | 1 | none; CI verification gap found in combined source 2c44d5d job 142925675988 | - | Explicit SSSP_BUILD_DIR selects the actually built CI preset for Python runner/schema and exact cross-language checks; missing explicitly requested tools fail instead of skip. Standard preflight checks the real release tools, and exact-SHA gate discovery supports WIP workflow definitions. |
 | P0-CI-FIX-2 | DONE | 1 | - | 76f3930 | Google Benchmark (third-party: benchmark, benchmark_main) builds under its own unconditional -pedantic-errors with every clang 22.x, including apt clang 22.1.2 where -Wno-error=X does not downgrade -pedantic-errors diagnostics (that override only exists from clang 22.1.4, llvm-project #184756): the __COUNTER__ C2y-extension diagnostic is disabled outright (-Wno-c2y-extensions, added only when the compiler knows the flag) for those dependency targets, so their build emits no -Wc2y-extensions diagnostic at all; our own targets keep their warning set and -Werror |
 | P0-CI-FIX | DONE | 1 | - | 17257b4 | CI builds with clang 22 and runs on GitHub macOS VMs: Google Benchmark (third-party) is built without its own -Werror/-pedantic-errors and its headers are SYSTEM for our targets, while our own -Werror stays; bench.envinfo reports efficiency_cores=0 when hw.nperflevels is 1 (no perflevel1), and null only when the core split cannot be determined |
 | P0-CI-MUTATION-EVIDENCE | DONE | 2 | none | 9e7030209a7d5721f23a1f5ce8cb64f509d6fa0c | A test-only CI task may apply bounded literal mutations only within its declared covered implementation files, count only built nonempty assertion failures as detections, preserve actual logs and hashes, restore original bytes after every outcome and rebuild/retest the original source before refactor evidence. |
@@ -165,6 +166,16 @@ Do not edit by hand; edit the evidence files and regenerate.
 - RED (exit 1, 2026-11-27T13:36:46+09:00): old bootstrap.sh checks Linux tools via dpkg-query (absent in sandbox), never checks gh or a C++ compiler, ignores HOMEBREW_PREFIX, never configures the debug preset and continues past an old cmake; test_macos_install_mode_* deselected for RED because the old script would call the host's real Homebrew — `uv run pytest -q tests/python/test_bootstrap.py --deselect tests/python/test_bootstrap.py::test_macos_install_mode_brews_only_missing_formulae_then_configures`
 - GREEN (exit 0, 2026-11-27T13:41:14+09:00) — `uv run pytest -q tests/python`
 - REFACTOR (exit 0, 2026-11-27T13:43:05+09:00) — `uv run pytest -q tests/python`
+
+## P0-CI-BUILT-TOOLS
+
+- Spec: Explicit SSSP_BUILD_DIR selects the actually built CI preset for Python runner/schema and exact cross-language checks; missing explicitly requested tools fail instead of skip. Standard preflight checks the real release tools, and exact-SHA gate discovery supports WIP workflow definitions.
+- Impl: `.github/workflows/ci.yml`, `.github/workflows/benchmark-standard.yml`, `scripts/ci/wait.py`
+- Tests: `tests/python/test_ci_built_tools.py`, `tests/python/test_ci_wait.py`, `tests/python/test_bench_runner_integration.py`, `tests/python/test_cross_language.py`
+- RED (exit 1, 2026-12-02T04:48:37+09:00): Actual combined Linux log has 13 skipped real-runner checks and an entirely skipped cross-language module: build/debug is selected instead of built build/ci. Gate discovery also filters out WIP workflow definitions. — `uv run --offline python -m pytest tests/python/test_ci_built_tools.py tests/python/test_ci_wait.py -q --basetemp .cache/pytest-ci-built-tools-red`
+- RED (exit 1, 2026-12-02T04:49:25+09:00): Selecting an explicit missing CI build must fail collection rather than silently skip real schema or cross-language verification; retain the ordinary unbuilt-local-debug skip. — `uv run --offline python -m pytest tests/python/test_ci_built_tools.py tests/python/test_ci_wait.py -q --basetemp .cache/pytest-ci-built-tools-red-explicit`
+- GREEN (exit 0, 2026-12-02T04:50:38+09:00) — `uv run --offline python -m pytest tests/python/test_ci_built_tools.py tests/python/test_ci_wait.py -q --basetemp .cache/pytest-ci-built-tools-green`
+- REFACTOR (exit 0, 2026-12-02T04:51:17+09:00) — `uv run --offline python -m pytest tests/python/test_ci_built_tools.py tests/python/test_ci_wait.py tests/python/test_bench_standard.py tests/python/test_bench_binaries.py tests/python/test_bench_plan.py -q --basetemp .cache/pytest-ci-built-tools-refactor`
 
 ## P0-CI-FIX-2
 

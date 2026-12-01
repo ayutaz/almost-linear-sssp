@@ -14,9 +14,9 @@ the C++ side.
   only: they are not relaxation baselines, so bit identity is not claimed for them.
 
 The executables are looked up in ``$SSSP_BUILD_DIR`` or ``build/debug``. If ``sssp_gen`` is not
-there the C++ project has not been built, and the module is skipped with that reason (CI runs
-pytest after ctest, so it is found). If ``sssp_gen`` exists but ``sssp_run`` does not, the tests
-fail: the build is incomplete.
+there in the default local build the module is skipped. An explicitly requested build must
+exist; CI supplies its actual preset directory. If ``sssp_gen`` exists but ``sssp_run`` does
+not, the tests fail: the build is incomplete.
 """
 
 from __future__ import annotations
@@ -38,6 +38,8 @@ SSSP_RUN = BUILD_DIR / "sssp_run"
 CHECK_CLI = Path(__file__).resolve().parent / "reference" / "check_double.py"
 
 if not SSSP_GEN.is_file():
+    if "SSSP_BUILD_DIR" in os.environ:
+        raise RuntimeError("explicitly requested C++ cross-language tools are not built")
     pytest.skip(
         f"C++ tools not built: {SSSP_GEN.name} not found in "
         f"{BUILD_DIR.relative_to(REPO) if BUILD_DIR.is_relative_to(REPO) else BUILD_DIR}; "

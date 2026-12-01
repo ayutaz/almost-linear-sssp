@@ -216,6 +216,8 @@ jobs:
 
       - name: pytest (tests/harness, tests/python)
         if: ${{ !cancelled() && matrix.preset == 'ci' && matrix.shard == 'labels' && steps.build.outcome == 'success' }}
+        env:
+          SSSP_BUILD_DIR: ${{ github.workspace }}/build/${{ matrix.preset }}
         run: |
           set -uo pipefail
           uv sync --locked
