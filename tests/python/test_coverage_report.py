@@ -66,3 +66,21 @@ def test_cli_preserves_report_and_fails_below_target(repo):
     md = repo / "report.md"
     assert main([str(lcov), "--root", str(repo), "--out", str(out), "--markdown", str(md)]) == 1
     assert out.is_file() and "50.00" in md.read_text()
+
+
+def test_empty_profile_mapping_preserves_lines_missing_from_profile(repo):
+    actual = record("src/paper/a.cpp", {1: 7, 2: 0})
+    universe = record("src/paper/a.cpp", {1: 0, 2: 0, 3: 0})
+    report = summarize(actual, repo, universe_text=universe)
+    assert (report["hit"], report["lines"]) == (1, 3)
+    assert report["files"][0]["missed_lines"] == [2, 3]
+    assert report["unprofiled_lines"] == {"src/paper/a.cpp": [3]}
+
+
+@pytest.mark.parametrize(
+    "universe",
+    [record("src/paper/a.cpp", {1: 1, 2: 0}), record("src/paper/a.cpp", {1: 0})],
+)
+def test_mapping_universe_must_be_zero_hit_and_contain_every_observed_line(repo, universe):
+    with pytest.raises(ValueError):
+        summarize(record("src/paper/a.cpp", {1: 1, 2: 0}), repo, universe_text=universe)

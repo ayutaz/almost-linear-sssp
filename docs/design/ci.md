@@ -234,3 +234,24 @@ At 2cf8ceb, Debug job 142952746362 reported 988 passed / 2 skipped, and Release 
 not just mocked path-selection checks. The remaining Debug skips concern the Apple
 Silicon query on Linux and the pre-existing harness policy for a temporary directory
 under /tmp. Whole-workflow conclusions remain separate from these completed job results.
+
+## Unique-line coverage accounting
+
+Coverage 46726451195 on 2c44d5d passed all 1650 CTest items, then failed accounting.
+LLVM 22 exports DA from primary file line mappings and LF/LH from aggregate summaries;
+template/expansion totals can differ. The normalizer checks original LF/LH against the
+HTML index and every primary source row against DA, excluding nested instantiation
+tables. Raw output is preserved and every summary adjustment is audited.
+
+The run also warned of 214 profile-hash mismatches; LLVM can omit those function
+mappings. The same instrumented binaries therefore export an `-empty-profile` mapping
+universe. Lines absent from the measured profile remain uncovered in the denominator.
+Synthetic zero counts establish a mapping inventory, never executed tests. The exact
+90% gate is unchanged. Four explicit-instantiation-only CPP files (model length/random,
+primitives dijkstra/split_findmin) have pinned LF-normalized source hashes and require
+their executable paired headers. Changed hashes or other missing units fail. No
+executable line is removed. A fresh Actions run is required before accepting a percentage.
+
+LLVM 22 sources: [LCOV exporter](https://github.com/llvm/llvm-project/blob/llvmorg-22.1.0/llvm/tools/llvm-cov/CoverageExporterLcov.cpp),
+[profile loading](https://github.com/llvm/llvm-project/blob/llvmorg-22.1.0/llvm/lib/ProfileData/Coverage/CoverageMapping.cpp),
+[empty-profile option](https://github.com/llvm/llvm-project/blob/llvmorg-22.1.0/llvm/tools/llvm-cov/CodeCoverage.cpp).
