@@ -17,6 +17,32 @@ sanitizer 46733996187，C++/build输入一致。Debug Python为988通过/2项条
 | C | `practical-local` 为uint64注册，记录direct/trivial fallback | 不主张论文复杂度的实用算法 |
 | Baselines | 计时4种Dijkstra，Bellman–Ford保留为oracle | 独立比较，不替代未实现的论文组件 |
 
+### 实现与验证范围
+
+当前[对应表](../PAPER_MAPPING.md)的 92 个组件行保留如下分类,不含单独的 16 行阈值表,
+TODO 为 0 行。VERIFIED 表示已有独立 oracle 与性质检查记录,仍保留各行的范围与偏差。
+其中两个 VERIFIED 行仅覆盖基础分支。GREEN 不仅表示存在未修复反例,也记录尚不足的验证与数值/模型限制。
+这些计数不是置信度百分比,也不是定理证明。
+
+| 范围 | 行数 | VERIFIED | GREEN | DEVIATES |
+|---|---:|---:|---:|---:|
+| Sec 1–2 | 6 | 1 | 5 | 0 |
+| Sec 3 | 15 | 8 | 7 | 0 |
+| Sec 4 | 11 | 0 | 11 | 0 |
+| Sec 5 | 23 | 18 | 5 | 0 |
+| Sec 6 | 12 | 7 | 5 | 0 |
+| Sec 7 | 13 | 13 | 0 | 0 |
+| Sec 8 | 12 | 6 | 5 | 1 |
+| **总计** | **92** | **53** | **38** | **1** |
+
+D 台账与这些状态计数分开。新增 D-35 对 double gap 向外舍入,消除已记录的低估反例,
+但可能增加评价器工作量。D-36 在有效 AuxGraph 边界将 uint64 的辅助 calendar/outer 坐标保留为 UInt128,
+增加重建工作与存储,上游表示限制仍存在。二者都是 opaque-real 模型之外的数值表示。
+D-1 改变模式 A heap 变体的基础情形上界,模式 B 改变阈值;这些观测不能证明原论文的定理。
+修复检查与开放问题见[当前正确性依据](correctness-review.zh-CN.md)。
+
+### 标准测量
+
 标准Actions [46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)
 在门禁通过的精确源码2cf8ceb运行。计划范围为8类图、3种可变整数权分布及2类图的内置权重，
 共32条不同family/weight/degree曲线。名义规模为100、1000、10000、100000、1000000。

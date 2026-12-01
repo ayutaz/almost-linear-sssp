@@ -18,6 +18,37 @@ sanitizer 46733996187 with identical C++/build inputs. Debug Python recorded 988
 | C | `practical-local` is registered for uint64 and records its direct/trivial fallbacks | A practical algorithm, without the paper's complexity claim |
 | Baselines | Four Dijkstra variants are timed; Bellman–Ford remains an oracle | A separate comparison, not a substitute for an unimplemented paper component |
 
+### Implementation and verification scope
+
+The live [mapping](../PAPER_MAPPING.md) retains the following classifications over its
+92 component rows; the separate 16-row threshold table is excluded. There are zero TODO
+rows. VERIFIED means recorded independent-oracle and property checks, with each row's
+scope and deviations retained. Two VERIFIED rows cover only the base branch. GREEN does
+not imply a currently unfixed counterexample: it also records incomplete verification
+and numerical/model caveats. These counts are not confidence percentages or theorem proofs.
+
+| Area | Rows | VERIFIED | GREEN | DEVIATES |
+|---|---:|---:|---:|---:|
+| Sec 1–2 | 6 | 1 | 5 | 0 |
+| Sec 3 | 15 | 8 | 7 | 0 |
+| Sec 4 | 11 | 0 | 11 | 0 |
+| Sec 5 | 23 | 18 | 5 | 0 |
+| Sec 6 | 12 | 7 | 5 | 0 |
+| Sec 7 | 13 | 13 | 0 | 0 |
+| Sec 8 | 12 | 6 | 5 | 1 |
+| **total** | **92** | **53** | **38** | **1** |
+
+The D register is separate from these status counts. Recent D-35 uses outward-rounded
+double gaps; it removes the recorded underestimation counterexample but can increase
+evaluator work. D-36 preserves uint64 auxiliary calendar/outer coordinates in UInt128
+at the valid-AuxGraph boundary, with extra reconstruction work/storage and remaining
+upstream representation limits. Both are numerical representations outside the opaque-real
+model. D-1 changes the Mode A heap variant's base-case bound, and Mode B changes thresholds;
+their measured behavior does not establish the original theorem. See the
+[current correctness evidence](correctness-review.md) for repair checks and open questions.
+
+### Standard measurement
+
 Standard Actions [46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)
 is running on exact gated source 2cf8ceb. Its planned scope is eight families, three variable
 integer weight distributions plus the two families' built-in weights, and 32 distinct

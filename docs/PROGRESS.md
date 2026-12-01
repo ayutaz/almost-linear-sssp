@@ -44,6 +44,10 @@ per-reason fallback denominators and resource censoring; fitted results remain p
 The English/Japanese paper-mapping rows now replace stale repair-in-progress notes for
 slots/Scan/Evaluate, OwnerDistances and the outer construction with the recorded repairs
 and tests. Broader GREEN scopes and historical review verdicts remain unchanged.
+The current reproduction assessment now includes freshly recounted mapping classifications:
+92 component rows, 53 VERIFIED, 38 GREEN, 1 DEVIATES and 0 TODO, excluding the separate
+16-row threshold table. The two base-branch-only rows and numeric/model limits are explicit;
+these labels are not percentages of the theorem proved. Historical report bodies are retained.
 
 ## Continuation plan (2026-12-01)
 
