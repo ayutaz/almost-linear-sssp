@@ -28,6 +28,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: Toolchain
+        id: toolchain
         run: |
           set -euo pipefail
           pkgs=()
@@ -44,6 +45,7 @@ jobs:
           enable-cache: true
           cache-dependency-glob: uv.lock
       - name: Python checks for the orchestration
+        id: python
         run: |
           uv sync --locked
           uv run pytest tests/python/test_ci_task_evidence.py tests/python/test_ci_evidence_redaction.py tests/python/test_ci_mutation_evidence.py
@@ -65,7 +67,9 @@ jobs:
           clang-format-${LLVM_MAJOR} --dry-run --Werror "${files[@]}"
           uv run ruff format --check .
           uv run ruff check .
+      # Preserve formatting failures while still collecting real feature-test evidence.
       - name: Run the configured task
+        if: ${{ !cancelled() && steps.python.outcome == 'success' && steps.toolchain.outcome == 'success' }}
         run: |
           mkdir -p .tdd/runtime
           git rev-parse HEAD > .tdd/runtime/source-sha.txt

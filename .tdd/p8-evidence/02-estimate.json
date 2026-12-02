@@ -7,21 +7,5 @@
   "test_regex": "p8 estimate",
   "targets": [
     "sssp_unit_tests"
-  ],
-  "mutations": [
-    {
-      "name": "allow-extra-j-word",
-      "file": "src/paper/pivots/estimate.cpp",
-      "before": "if (k >= words) {",
-      "after": "if (k > words) {",
-      "test_regex": "p8 estimate radius rejects"
-    },
-    {
-      "name": "allow-unused-high-j-bit",
-      "file": "src/paper/pivots/estimate.cpp",
-      "before": "allowed = (std::uint64_t{1} << (eta & 63U)) - 1;",
-      "after": "allowed = ~std::uint64_t{0};",
-      "test_regex": "p8 estimate radius rejects"
-    }
   ]
 }

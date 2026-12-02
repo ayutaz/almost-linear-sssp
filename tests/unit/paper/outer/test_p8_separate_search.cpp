@@ -202,6 +202,6 @@ TEST_CASE("p8 separate saturated sentinel remains a valid bounded endpoint",
   // The final owner distance is near 2^55.  Calendar scaling reaches the
   // finite upper marker, while the 2^9 max-R grid target saturates to infinity.
   auto r = to::run_scales(to::make_outer_case<std::uint64_t>(16, saturated_piece_tail_edges(), 64,
-                                                              to::Names::kExactP1, 1));
+                                                             to::Names::kExactP1, 1));
   require_bounded_search_contract(r, false, true);
 }
