@@ -1,0 +1,140 @@
+{
+  "id": "P4-REVIEW-OUTER-B",
+  "kind": "test-only",
+  "test_only_reason": "Independent verification of the already implemented Sec. 8.2/8.3 construction and post-review D-35/D-36 numeric contracts; no implementation behaviour is added.",
+  "spec": "The complete Mode B outer construction returns exact distances and a verified predecessor tree for all four Q-03 settings, while D-35 and D-36 preserve their numeric contracts.",
+  "paper_ref": "Sec. 8.2-8.3, Lemmas 8.1-8.5, Algorithm 8 l.8-17",
+  "files": {
+    "impl": [],
+    "tests": [
+      "tests/differential/paper_experimental/test_independent_outer_review.cpp",
+      "tests/property/paper/test_independent_numeric_review.cpp"
+    ],
+    "covers": [
+      "src/paper/outer/*.cpp",
+      "src/paper/owner/*.cpp",
+      "src/paper/hierarchy/*.cpp",
+      "src/experimental/paper_experimental/*.cpp"
+    ]
+  },
+  "phase": "REFACTOR",
+  "events": [
+    {
+      "phase": "GREEN",
+      "tests": [
+        "differential:independent outer q03-outer-forced-b64 / uint64",
+        "differential:independent outer q03-both-forced-b64-l4 / uint64",
+        "differential:independent outer q03-both-forced-b1024-l31 / uint64",
+        "differential:independent outer q03-scaled-L3-L2 / uint64",
+        "differential:independent outer q03-outer-forced-b64 / double",
+        "differential:independent outer q03-both-forced-b64-l4 / double",
+        "differential:independent outer q03-both-forced-b1024-l31 / double",
+        "differential:independent outer q03-scaled-L3-L2 / double",
+        "property:independent numeric review D-35: long shared prefixes never emit below delta",
+        "property:independent numeric review D-36: wide calendar keys preserve physical distances"
+      ],
+      "command": "ctest --preset ci -R 'independent outer|independent numeric review' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T00:09:37+00:00",
+      "output_tail": " 3/10 Test #154: differential:independent outer q03-both-forced-b1024-l31 / uint64 ..........................   Passed    0.47 sec\n      Start 158: differential:independent outer q03-both-forced-b1024-l31 / double\n 4/10 Test #156: differential:independent outer q03-outer-forced-b64 / double ...............................   Passed    0.29 sec\n      Start 159: differential:independent outer q03-scaled-L3-L2 / double\n 5/10 Test #157: differential:independent outer q03-both-forced-b64-l4 / double .............................   Passed    0.42 sec\n      Start 314: property:independent numeric review D-35: long shared prefixes never emit below delta\n 6/10 Test #314: property:independent numeric review D-35: long shared prefixes never emit below delta ......   Passed    0.01 sec\n      Start 315: property:independent numeric review D-36: wide calendar keys preserve physical distances\n 7/10 Test #315: property:independent numeric review D-36: wide calendar keys preserve physical distances ...   Passed    0.02 sec\n 8/10 Test #158: differential:independent outer q03-both-forced-b1024-l31 / double ..........................   Passed    0.47 sec\n 9/10 Test #155: differential:independent outer q03-scaled-L3-L2 / uint64 ...................................   Passed    2.39 sec\n10/10 Test #159: differential:independent outer q03-scaled-L3-L2 / double ...................................   Passed    2.23 sec\n\n100% tests passed out of 10\n\nLabel Time Summary:\ndifferential-slow    =   6.98 sec*proc (8 tests)\nproperty             =   0.02 sec*proc (2 tests)\n\nTotal Test time (real) =   2.82 sec"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "differential:independent outer q03-outer-forced-b64 / uint64",
+        "differential:independent outer q03-both-forced-b64-l4 / uint64",
+        "differential:independent outer q03-both-forced-b1024-l31 / uint64",
+        "differential:independent outer q03-scaled-L3-L2 / uint64",
+        "differential:independent outer q03-outer-forced-b64 / double",
+        "differential:independent outer q03-both-forced-b64-l4 / double",
+        "differential:independent outer q03-both-forced-b1024-l31 / double",
+        "differential:independent outer q03-scaled-L3-L2 / double",
+        "property:independent numeric review D-35: long shared prefixes never emit below delta",
+        "property:independent numeric review D-36: wide calendar keys preserve physical distances"
+      ],
+      "command": "ctest --preset ci -R 'independent outer|independent numeric review' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T00:10:00+00:00",
+      "output_tail": " 3/10 Test #153: differential:independent outer q03-both-forced-b64-l4 / uint64 .............................   Passed    0.42 sec\n      Start 156: differential:independent outer q03-outer-forced-b64 / double\n 4/10 Test #157: differential:independent outer q03-both-forced-b64-l4 / double .............................   Passed    0.43 sec\n      Start 152: differential:independent outer q03-outer-forced-b64 / uint64\n 5/10 Test #152: differential:independent outer q03-outer-forced-b64 / uint64 ...............................   Passed    0.29 sec\n      Start 315: property:independent numeric review D-36: wide calendar keys preserve physical distances\n 6/10 Test #156: differential:independent outer q03-outer-forced-b64 / double ...............................   Passed    0.29 sec\n      Start 314: property:independent numeric review D-35: long shared prefixes never emit below delta\n 7/10 Test #314: property:independent numeric review D-35: long shared prefixes never emit below delta ......   Passed    0.01 sec\n 8/10 Test #315: property:independent numeric review D-36: wide calendar keys preserve physical distances ...   Passed    0.02 sec\n 9/10 Test #159: differential:independent outer q03-scaled-L3-L2 / double ...................................   Passed    2.59 sec\n10/10 Test #155: differential:independent outer q03-scaled-L3-L2 / uint64 ...................................   Passed    2.89 sec\n\n100% tests passed out of 10\n\nLabel Time Summary:\ndifferential-slow    =   7.85 sec*proc (8 tests)\nproperty             =   0.02 sec*proc (2 tests)\n\nTotal Test time (real) =   3.31 sec"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "differential:independent outer q03-outer-forced-b64 / uint64",
+        "differential:independent outer q03-both-forced-b64-l4 / uint64",
+        "differential:independent outer q03-both-forced-b1024-l31 / uint64",
+        "differential:independent outer q03-scaled-L3-L2 / uint64",
+        "differential:independent outer q03-outer-forced-b64 / double",
+        "differential:independent outer q03-both-forced-b64-l4 / double",
+        "differential:independent outer q03-both-forced-b1024-l31 / double",
+        "differential:independent outer q03-scaled-L3-L2 / double",
+        "property:independent numeric review D-35: long shared prefixes never emit below delta",
+        "property:independent numeric review D-36: wide calendar keys preserve physical distances"
+      ],
+      "command": "ctest --preset ci -R 'independent outer|independent numeric review' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T00:20:41+00:00",
+      "output_tail": " 3/10 Test #154: differential:independent outer q03-both-forced-b1024-l31 / uint64 ..........................   Passed    0.24 sec\n      Start 158: differential:independent outer q03-both-forced-b1024-l31 / double\n 4/10 Test #156: differential:independent outer q03-outer-forced-b64 / double ...............................   Passed    0.16 sec\n      Start 159: differential:independent outer q03-scaled-L3-L2 / double\n 5/10 Test #157: differential:independent outer q03-both-forced-b64-l4 / double .............................   Passed    0.23 sec\n      Start 314: property:independent numeric review D-35: long shared prefixes never emit below delta\n 6/10 Test #314: property:independent numeric review D-35: long shared prefixes never emit below delta ......   Passed    0.01 sec\n      Start 315: property:independent numeric review D-36: wide calendar keys preserve physical distances\n 7/10 Test #315: property:independent numeric review D-36: wide calendar keys preserve physical distances ...   Passed    0.01 sec\n 8/10 Test #158: differential:independent outer q03-both-forced-b1024-l31 / double ..........................   Passed    0.25 sec\n 9/10 Test #155: differential:independent outer q03-scaled-L3-L2 / uint64 ...................................   Passed    1.35 sec\n10/10 Test #159: differential:independent outer q03-scaled-L3-L2 / double ...................................   Passed    1.27 sec\n\n100% tests passed out of 10\n\nLabel Time Summary:\ndifferential-slow    =   3.86 sec*proc (8 tests)\nproperty             =   0.02 sec*proc (2 tests)\n\nTotal Test time (real) =   1.59 sec"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "differential:independent outer q03-outer-forced-b64 / uint64",
+        "differential:independent outer q03-both-forced-b64-l4 / uint64",
+        "differential:independent outer q03-both-forced-b1024-l31 / uint64",
+        "differential:independent outer q03-scaled-L3-L2 / uint64",
+        "differential:independent outer q03-outer-forced-b64 / double",
+        "differential:independent outer q03-both-forced-b64-l4 / double",
+        "differential:independent outer q03-both-forced-b1024-l31 / double",
+        "differential:independent outer q03-scaled-L3-L2 / double",
+        "property:independent numeric review D-35: long shared prefixes never emit below delta",
+        "property:independent numeric review D-36: wide calendar keys preserve physical distances"
+      ],
+      "command": "ctest --preset ci -R 'independent outer|independent numeric review' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T00:20:56+00:00",
+      "output_tail": " 3/10 Test #154: differential:independent outer q03-both-forced-b1024-l31 / uint64 ..........................   Passed    0.26 sec\n      Start 153: differential:independent outer q03-both-forced-b64-l4 / uint64\n 4/10 Test #157: differential:independent outer q03-both-forced-b64-l4 / double .............................   Passed    0.23 sec\n      Start 156: differential:independent outer q03-outer-forced-b64 / double\n 5/10 Test #153: differential:independent outer q03-both-forced-b64-l4 / uint64 .............................   Passed    0.23 sec\n      Start 152: differential:independent outer q03-outer-forced-b64 / uint64\n 6/10 Test #156: differential:independent outer q03-outer-forced-b64 / double ...............................   Passed    0.16 sec\n      Start 314: property:independent numeric review D-35: long shared prefixes never emit below delta\n 7/10 Test #314: property:independent numeric review D-35: long shared prefixes never emit below delta ......   Passed    0.01 sec\n 8/10 Test #152: differential:independent outer q03-outer-forced-b64 / uint64 ...............................   Passed    0.16 sec\n 9/10 Test #155: differential:independent outer q03-scaled-L3-L2 / uint64 ...................................   Passed    1.42 sec\n10/10 Test #159: differential:independent outer q03-scaled-L3-L2 / double ...................................   Passed    1.44 sec\n\n100% tests passed out of 10\n\nLabel Time Summary:\ndifferential-slow    =   4.15 sec*proc (8 tests)\nproperty             =   0.02 sec*proc (2 tests)\n\nTotal Test time (real) =   1.66 sec"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "differential:independent outer q03-outer-forced-b64 / uint64",
+        "differential:independent outer q03-both-forced-b64-l4 / uint64",
+        "differential:independent outer q03-both-forced-b1024-l31 / uint64",
+        "differential:independent outer q03-scaled-L3-L2 / uint64",
+        "differential:independent outer q03-outer-forced-b64 / double",
+        "differential:independent outer q03-both-forced-b64-l4 / double",
+        "differential:independent outer q03-both-forced-b1024-l31 / double",
+        "differential:independent outer q03-scaled-L3-L2 / double",
+        "property:independent numeric review D-35: long shared prefixes never emit below delta",
+        "property:independent numeric review D-35: directed gap bounds a wide F star",
+        "property:independent numeric review D-36: wide calendar keys preserve physical distances"
+      ],
+      "command": "ctest --preset ci -R 'independent outer|independent numeric review' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T00:28:13+00:00",
+      "output_tail": " 4/11 Test #156: differential:independent outer q03-outer-forced-b64 / double ...............................   Passed    0.30 sec\n      Start 159: differential:independent outer q03-scaled-L3-L2 / double\n 5/11 Test #157: differential:independent outer q03-both-forced-b64-l4 / double .............................   Passed    0.43 sec\n      Start 314: property:independent numeric review D-35: long shared prefixes never emit below delta\n 6/11 Test #314: property:independent numeric review D-35: long shared prefixes never emit below delta ......   Passed    0.01 sec\n      Start 315: property:independent numeric review D-35: directed gap bounds a wide F star\n 7/11 Test #315: property:independent numeric review D-35: directed gap bounds a wide F star ................   Passed    0.01 sec\n      Start 316: property:independent numeric review D-36: wide calendar keys preserve physical distances\n 8/11 Test #316: property:independent numeric review D-36: wide calendar keys preserve physical distances ...   Passed    0.02 sec\n 9/11 Test #158: differential:independent outer q03-both-forced-b1024-l31 / double ..........................   Passed    0.48 sec\n10/11 Test #155: differential:independent outer q03-scaled-L3-L2 / uint64 ...................................   Passed    2.60 sec\n11/11 Test #159: differential:independent outer q03-scaled-L3-L2 / double ...................................   Passed    2.44 sec\n\n100% tests passed out of 11\n\nLabel Time Summary:\ndifferential-slow    =   7.46 sec*proc (8 tests)\nproperty             =   0.03 sec*proc (3 tests)\n\nTotal Test time (real) =   3.06 sec"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "differential:independent outer q03-outer-forced-b64 / uint64",
+        "differential:independent outer q03-both-forced-b64-l4 / uint64",
+        "differential:independent outer q03-both-forced-b1024-l31 / uint64",
+        "differential:independent outer q03-scaled-L3-L2 / uint64",
+        "differential:independent outer q03-outer-forced-b64 / double",
+        "differential:independent outer q03-both-forced-b64-l4 / double",
+        "differential:independent outer q03-both-forced-b1024-l31 / double",
+        "differential:independent outer q03-scaled-L3-L2 / double",
+        "property:independent numeric review D-35: long shared prefixes never emit below delta",
+        "property:independent numeric review D-35: directed gap bounds a wide F star",
+        "property:independent numeric review D-36: wide calendar keys preserve physical distances"
+      ],
+      "command": "ctest --preset ci -R 'independent outer|independent numeric review' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T00:28:37+00:00",
+      "output_tail": " 4/11 Test #153: differential:independent outer q03-both-forced-b64-l4 / uint64 .............................   Passed    0.43 sec\n      Start 156: differential:independent outer q03-outer-forced-b64 / double\n 5/11 Test #157: differential:independent outer q03-both-forced-b64-l4 / double .............................   Passed    0.43 sec\n      Start 152: differential:independent outer q03-outer-forced-b64 / uint64\n 6/11 Test #156: differential:independent outer q03-outer-forced-b64 / double ...............................   Passed    0.30 sec\n      Start 314: property:independent numeric review D-35: long shared prefixes never emit below delta\n 7/11 Test #152: differential:independent outer q03-outer-forced-b64 / uint64 ...............................   Passed    0.30 sec\n      Start 315: property:independent numeric review D-35: directed gap bounds a wide F star\n 8/11 Test #314: property:independent numeric review D-35: long shared prefixes never emit below delta ......   Passed    0.01 sec\n 9/11 Test #315: property:independent numeric review D-35: directed gap bounds a wide F star ................   Passed    0.01 sec\n10/11 Test #155: differential:independent outer q03-scaled-L3-L2 / uint64 ...................................   Passed    2.70 sec\n11/11 Test #159: differential:independent outer q03-scaled-L3-L2 / double ...................................   Passed    2.70 sec\n\n100% tests passed out of 11\n\nLabel Time Summary:\ndifferential-slow    =   7.84 sec*proc (8 tests)\nproperty             =   0.03 sec*proc (3 tests)\n\nTotal Test time (real) =   3.11 sec"
+    }
+  ],
+  "commit": null
+}
