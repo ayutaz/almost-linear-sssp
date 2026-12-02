@@ -2,9 +2,52 @@
 
 Read this first when resuming work (then `docs/TASKS.md`, then `uv run python scripts/tdd.py status`).
 
-Last updated: 2026-12-03 (P8 scoped repairs under Actions; synthetic orchestration checked; actual multiseed pilot not yet started).
+Last updated: 2026-12-03 (accepted pilot replay; main protocol frozen; final orchestration gates pending).
 
 ## Current execution state
+
+P8 measured/binary source is `364834b58876ebe9033d77dbc357ad01438fcaa5` (A). Its
+CI46914953514 and sanitizer46914961405 succeeded: Debug1684, Release1664 and sanitizer1676
+unique contiguous test IDs. That old-main workflow's Python976 passed/18 skipped is not
+full built-tool coverage. Orchestration checkpoint `62c75dc3fb889745cba922a4c4d605b0fb183b74`
+(C) subsequently passed corrected-definition CI46923403547 and sanitizer46923413930 with
+identical C++/build/benchmark inputs: Python1114 passed/2 skipped and real Release
+interoperability104 passed. The two skips are not passes.
+
+Pilot46914954660 measured48 planned/attempted/finished processes:44 complete,4 allocation
+failures,0 missing/partial/interrupted. All4 failures were Mode B at1,000,000 vertices,
+G1/S1 or17, both builds, under6000MiB virtual-address cap. The original report failed
+because it required an inventory field the producer does not emit. Original run remains
+failure. Strict analysis-only replay46926710245 on `f48c7f95b49d9cdf54d0df66cf0d775969ae7b12`
+succeeded without restarting measurement. Its provider ZIP15629244947 (2672608 bytes,
+11 regular members) and every member were verified; original inventory bytes match.
+There are114 raw/usable records including4 failure records. Mode B Release fit is refused
+for the missing million-vertex size; one-graph-seed bootstraps and diagnostic fits remain
+refused. Full lossless derived analysis and metadata are retained under
+`results/summary/p8/multiseed/pilot/`; no raw benchmark JSONL is committed.
+
+Final orchestration code is `84f29361d4a0ac9cb158412ce4f337f15ed9a0ae` (D). Its
+CI46928189148 and sanitizer46928191764 are pending.84 combined synthetic/mock tests passed;
+161 official task records validated. Actual provider/API/ZIP pre-registration verification
+also passed, without executing local binaries or fitting real data. The earlier
+c531dbd runs46919186265/46919193661 were cancelled and are not successes. An additional
+analysis-only replay46928189095 was automatically triggered by D's WIP branch name;
+it is separate from the accepted replay frozen above and is not another measurement.
+
+The main plan is frozen in `docs/design/p8-protocol.json` and the three-language protocol:
+ER uniform_int uint64, densities2/16, G1/17/1000, S1/17/1000, n100/1000/10000/100000,
+7 deterministic algorithms plus q03-both-forced-b64-l4.6 curves/480 processes,0 exclusions,
+180sec whole-process timeout,6000MiB virtual-address cap. All-success record counts are
+planned only: Release960 (720 timed/240 warmup), diagnostics240. Each complete curve stays
+on one VM;3-graph-seed uncertainty is exploratory and confounded with VM variation.
+The original million-vertex failures and other3 Mode B settings remain explicit outside
+this main scope. Main reuses the exact pilot archive only after original checked/measure
+job success, bound strict replay and all provider/archive/manifest/six-file checks pass.
+Integration waits for final code gates and actual main/report acceptance. Full-model
+correctness, termination and expected-work obligations remain unresolved; this is not a
+full reproduction claim. No actual local benchmark or real-data fit has been run.
+
+### Previously accepted baseline
 
 The checkpoints below retain their original dates and pending states; use this section
 for the current state. All planned algorithm repairs, the Mode B differential matrix,

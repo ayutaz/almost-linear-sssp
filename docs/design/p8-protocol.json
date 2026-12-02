@@ -1,0 +1,156 @@
+{
+  "analysis_contract": {
+    "execution_and_fits": "GitHub Actions only",
+    "failure_policy": "retain original raw bytes, receipts, failed/censored rows and explicit fit refusal; all-attempts-accounted differs from all-solver-success",
+    "fallbacks": "separate per reason, original and contracted denominators; undefined nonpositive denominators remain undefined; shares across reasons need not partition",
+    "fit_gate": "complete planned four-size, graph-seed, nested solver-seed, source and trial identity; at least 100x size span; failures, missing samples and excluded sizes cannot be interpolated",
+    "operation_and_retry_scope": "genuine diagnostic operations and retries by solver seed, not proof of abstract real-register work",
+    "paper_claims": "no full-model correctness, almost-sure termination, expected-bound or native Mode A outer-construction claim",
+    "per_curve_vm": "all sizes, algorithms, solver seeds and builds on one VM; per-curve nonce and before/after environment must match",
+    "statistics": "median, mean, p95 (linear interpolation), population standard deviation (ddof=0), n, min, max; no warmups or failed samples",
+    "timing": "Release only; diagnostic timing never substitutes for Release",
+    "uncertainty": "trial median per source/solver seed, nested solver-seed median per graph; graph-cluster bootstrap over 3 graph seeds is exploratory and confounded with between-curve VM variation"
+  },
+  "budget": {
+    "actions_curve_limit_minutes": 350,
+    "formula": "80 * (180 + 10) + 900",
+    "max_parallel_curves": 4,
+    "per_curve_upper_budget_seconds": 16100,
+    "wall_time_guaranteed": false
+  },
+  "code_identity": "Measured C++/build/benchmark modules remain source_sha. Analysis/reuse orchestration comes from the immutable protocol/workflow commit and is reported separately.",
+  "config": {
+    "algorithms": [
+      "dijkstra-binary",
+      "dijkstra-4ary",
+      "dijkstra-fibonacci",
+      "dijkstra-radix",
+      "paper-faithful",
+      "paper-faithful-d1",
+      "practical-local",
+      "paper-experimental"
+    ],
+    "densities": [
+      2,
+      16
+    ],
+    "diag_trials": 1,
+    "diag_warmup": 0,
+    "graph_seeds": [
+      1,
+      17,
+      1000
+    ],
+    "graph_type": "er",
+    "memory_limit_mb": 6000,
+    "mode_b_settings": [
+      "q03-both-forced-b64-l4"
+    ],
+    "order_seed": 20261202,
+    "release_trials": 3,
+    "release_warmup": 1,
+    "sizes": [
+      100,
+      1000,
+      10000,
+      100000
+    ],
+    "solver_seeds": [
+      1,
+      17,
+      1000
+    ],
+    "sources": 1,
+    "timeout_sec": 180,
+    "weight_dist": "uniform_int",
+    "weight_type": "uint64"
+  },
+  "pilot_checked_binary": {
+    "archive_sha256": "fcc324509b36650aede8c7a1ff83f5c9ab660909bbf4a5be6a83a93e26dda830",
+    "artifact_id": 15628231428,
+    "artifact_name": "p8-pilot-checked-364834b58876ebe9033d77dbc357ad01438fcaa5",
+    "attempt": 1,
+    "github_digest": "sha256:d10ef32569d25e39a21640fe1cc4854363bacfeea77327f8760679500f729375",
+    "manifest_sha256": "ec7ac718a69c8635d50a0bda602b645935cc2e8642538ae2e8cce0b0b27681ab",
+    "run_id": 46914954660,
+    "size_in_bytes": 2160453
+  },
+  "pilot_failure_recovery": {
+    "allowed_failed_job_names": [
+      "report"
+    ],
+    "checked_job_name": "checked-binaries",
+    "measure_job_names": [
+      "measure (er--d4--g1)"
+    ],
+    "replay": {
+      "analysis_source_sha": "f48c7f95b49d9cdf54d0df66cf0d775969ae7b12",
+      "artifact_id": 15629244947,
+      "artifact_name": "p8-report-replay-46926710245-1",
+      "attempt": 1,
+      "github_digest": "sha256:b7adfddf2f58a0039da1bbedd94bcf5e84772829cfe2e8323cb4285da5f8a4ec",
+      "run_id": 46926710245,
+      "size_in_bytes": 2672608,
+      "workflow_path": ".github/workflows/p8-report-replay.yml"
+    }
+  },
+  "pilot_observations": {
+    "all_attempts_accounted": true,
+    "all_solver_success": false,
+    "attempted": 48,
+    "complete": 44,
+    "failed": 4,
+    "failed_scope": "Mode B q03-both-forced-b64-l4, n=1000000, G=1, S=1/17, both builds, exit 5 allocation refusal under 6000 MiB virtual-address cap",
+    "finished": 48,
+    "interrupted": 0,
+    "missing": 0,
+    "original_report": "failed; inventory producer has no curve field",
+    "partial": 0,
+    "planned": 48,
+    "process_elapsed": "not independently recorded; no elapsed value inferred from exit status",
+    "strict_analysis_replay": "successful; no measurements restarted"
+  },
+  "pilot_workflow_head_sha": "364834b58876ebe9033d77dbc357ad01438fcaa5",
+  "pilot_workflow_path": ".github/workflows/p8-multiseed.yml",
+  "planned_counts": {
+    "curves": 6,
+    "diagnostic_records_if_all_success": 240,
+    "jobs_per_curve": 80,
+    "processes": 480,
+    "release_records_if_all_success": 960,
+    "release_timed_records_if_all_success": 720,
+    "release_warmup_records_if_all_success": 240,
+    "scan_exclusions": 0
+  },
+  "pre_registration_evidence": {
+    "binary_source_ci": 46914953514,
+    "binary_source_sanitizer": 46914961405,
+    "built_tool_ci": 46923403547,
+    "built_tool_orchestration_checkpoint": "62c75dc3fb889745cba922a4c4d605b0fb183b74",
+    "built_tool_sanitizer": 46923413930,
+    "orchestration_ci": 46928189148,
+    "orchestration_code_checkpoint": "84f29361d4a0ac9cb158412ce4f337f15ed9a0ae",
+    "orchestration_gate_status_at_registration": "pending; integration waits for both, unchanged measured C++/build/bench inputs already gated",
+    "orchestration_sanitizer": 46928191764,
+    "strict_replay_provider_verification": "passed before registration; no local binary execution or real-data fit",
+    "synthetic_mock_tests": 84
+  },
+  "registered_date": "2026-12-03",
+  "source_sha": "364834b58876ebe9033d77dbc357ad01438fcaa5",
+  "status": "registered_before_main",
+  "study_scope": {
+    "construction_timing": "not independently measured",
+    "excluded_mode_b_settings": [
+      "q03-outer-forced-b64",
+      "q03-both-forced-b1024-l31",
+      "q03-scaled-L3-L2"
+    ],
+    "excluded_setting_policy": "out of this registered study, not failed or removed implementations",
+    "excluded_sizes": [
+      1000000
+    ],
+    "host": "GitHub-hosted ubuntu-26.04 shared VMs; conditional observations, not dedicated-host performance decisions",
+    "pilot_failures_retained": true
+  },
+  "version": 1
+}
