@@ -54,7 +54,8 @@ TEST_CASE("p8 exact rational scalar adapter is bounded and independent",
 TEST_CASE("p8 exact production core boundary is present and non-empty",
           "[paper][model][p8][exact-ops]") {
 #if SSSP_P8_EXACT_OPS_HEADER
-  STATIC_REQUIRE(requires(Backend scalar, Ledger* ledger) { Core{scalar, ledger}; });
+  STATIC_REQUIRE(requires(Backend scalar, Ledger* ledger) { Core(scalar, ledger); });
+  STATIC_REQUIRE(sssp::paper::model::ExactScalarBackend<Backend>);
   STATIC_REQUIRE(requires(Core core, Backend scalar) {
     typename Core::value_type;
     typename Core::signed_type;

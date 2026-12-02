@@ -1,0 +1,22 @@
+{
+  "id": "P8-CORE-MUTATIONS",
+  "kind": "test-only",
+  "test_only_reason": "The exact core and local-window repair receive independent built mutation checks after their ordinary intended RED/GREEN cycles",
+  "spec": "Exact signed cross addition infinity handling and bounded separate search tests detect real built defects with original source restored and retested",
+  "paper_ref": "Sec 2 exact operations; Sec 8.2 separate search",
+  "files": {
+    "impl": [],
+    "tests": [
+      "tests/unit/paper/model/test_p8_exact_ops.cpp",
+      "tests/unit/paper/outer/test_p8_separate_search.cpp",
+      "tests/unit/paper/model/test_p8_exact_signed_boundaries.cpp"
+    ],
+    "covers": [
+      "src/paper/model/exact_ops.hpp",
+      "src/paper/outer/scales.cpp"
+    ]
+  },
+  "phase": "GREEN",
+  "events": [],
+  "commit": null
+}
