@@ -61,7 +61,7 @@ coverage 68277c2 / 46743115824通过全部1650项CTest，接受src/paper唯一�
 paper行数为零。214项全局hash警告不隐藏。见
 [遗漏与来源](correctness-review.zh-CN.md#已接受的唯一源码行覆盖率)。一般double拒绝、数值/model偏差、outer t=1及修复后未审查范围等限制见
 [问题台账](../research/open-questions.zh-CN.md)。完整 Sec 8.2/8.3、四个 Q-03 设置及 D-35/D-36
-现由另一位人员在 P4-REVIEW-OUTER-B 中独立审查，测试固定在 `4bb06ad`，结论待定。
+现由另一位人员在 P4-REVIEW-OUTER-B 中独立审查，修正后的测试固定在 `e050c94`，结论待定。
 历史审查结论不改称为新的独立审查。
 
 ### 首条完成曲线（部分套件）

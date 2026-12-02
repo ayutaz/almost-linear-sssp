@@ -6,11 +6,16 @@
 审计。后续修复正由另一位人员独立审查，结论待定。历史结论仍对应原始源码快照。
 
 P4-REVIEW-OUTER-B 审查完整 Sec 8.2/8.3、全部四个 Q-03 模式 B 设置和 D-35/D-36。
-新独立测试的固定源码为 `4bb06ad319e35703160023be2537c1b0aab712ed`：
-[专用测试及变异检查](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46774126822)、
-[ci](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46774438599) 和
-[sanitizer](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46774442239) 正在运行。
-尚不声称这些运行已完成或 PASS。
+修正后独立测试的固定源码为 `e050c943518e176bd63abdf3c72ea97143190336`：
+[专用测试及变异检查](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46775753756)、
+[ci](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46775753533) 和
+[sanitizer](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46775760826) 标识此次尝试。
+专用运行的原源码GREEN和恢复后REFACTOR均通过全部10项。实际编译的4个变异中，
+丢弃距离和缺失父边两个被检出；D-35舍入减法和D-36反转删除谓词未被检出。
+四个源码hash均已恢复。因此专用workflow整体失败，评审者正在加强数值检查。
+完整ci/sanitizer仍在运行，尚不声称整体评审PASS。
+首次专用运行通过8项；两个scaled设置的输入在调用solver前不满足适用条件。
+修正后的输入规模为1020，此时L_N=10且1020>10^3。严格分支断言保留，这不是solver反例。
 
 原典为 arXiv:2611.34911v1，Sec 2–8，缓存 PDF 的固定 SHA256 为
 `0dc54949de1f27014e25609c44146a2718142f2a97205992423e78e692d609bc`。

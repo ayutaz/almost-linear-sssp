@@ -69,6 +69,22 @@ the lead supplied an abbreviated ref. No test ran there; the replacement dispatc
 the same full source SHA. These setup failures are not RED or passing test evidence.
 README, correctness evidence and the current reproduction prefix now identify the running
 review in all three languages; verdicts and historical snapshot bodies remain unchanged.
+The first task run 46774126822 passed eight items and failed two fixture preconditions:
+the scaled graph had N=1040, L_N=11 and did not exceed L_N^3. The reviewer corrected
+the fixture to N=1020, L_N=10, retaining all four settings and strict applicability checks.
+There was no solver result on the two ineligible cases and no mutation phase ran.
+The obsolete full gates 46774438599/46774442239 were cancelled after this confirmed fixture
+failure. Corrected reviewer file blobs are preserved identically at e050c94 on the new
+isolated public branch. Task 46775753756, full ci 46775753533 and sanitizer 46775760826
+are running on that exact full SHA. Implementation/build inputs still equal gated 68277c2.
+Task 46775753756 then passed all ten original-source GREEN and restored REFACTOR items,
+but its whole workflow failed because only two of four built mutations were detected.
+Distance discard and parent-edge removal produced real Catch2 failures; D-35 ordinary
+subtraction and D-36 inverted deletion survived. All four original hashes were restored.
+Artifact 15552779999 (293492 bytes) matches its declared SHA256 and ZIP CRC; its source,
+task scope and event prefix were checked. The two real passing events were imported
+unchanged into the isolated task file, without treating the failed workflow as success.
+The independent reviewer is strengthening the numeric probes; no overall verdict is closed.
 
 ## Continuation plan (2026-12-01)
 

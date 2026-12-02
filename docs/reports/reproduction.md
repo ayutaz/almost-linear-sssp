@@ -77,7 +77,7 @@ measured profile. The 214 global hash warnings remain visible. See the
 [question register](../research/open-questions.md), including general double rejection
 conditions, numeric/model deviations, the outer t=1 setting and unreviewed post-repair
 scope. A separate P4-REVIEW-OUTER-B review of full Sec 8.2/8.3, all four Q-03 settings
-and D-35/D-36 is now running, with tests frozen at `4bb06ad`; its verdict is pending.
+and D-35/D-36 is now running, with corrected tests frozen at `e050c94`; its verdict is pending.
 Historical review verdicts are not silently upgraded to a new independent review.
 
 ### First completed curve (partial suite)

@@ -8,11 +8,18 @@ repairs are now under a separate independent review; its verdict is pending. His
 verdicts remain attached to their original source snapshots.
 
 P4-REVIEW-OUTER-B reviews full Sec 8.2/8.3, all four Q-03 Mode B settings and D-35/D-36.
-Its new independent tests are frozen at `4bb06ad319e35703160023be2537c1b0aab712ed`:
-[task/mutation checks](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46774126822),
-[ci](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46774438599) and
-[sanitizer](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46774442239) are running.
-No completed result or PASS is claimed for these runs.
+Its corrected independent tests are frozen at `e050c943518e176bd63abdf3c72ea97143190336`:
+[task/mutation checks](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46775753756),
+[ci](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46775753533) and
+[sanitizer](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46775760826) identify this attempt.
+The task's original-source GREEN and restored REFACTOR each passed all ten items. Two of
+four built mutations were detected (discarded distances and missing parent edges); the
+D-35 rounded subtraction and D-36 inverted deletion survived. All four source hashes were
+restored. The task workflow therefore failed; the reviewer is strengthening the numeric
+probes. Full ci/sanitizer are still running, and no overall review PASS is claimed.
+The first task run passed eight items; two scaled-setting fixtures failed the applicability
+precondition before invoking the solver. Their corrected size is 1020, where L_N=10 and
+1020>10^3. The strict branch assertion is retained; this is not a solver counterexample.
 
 The source is arXiv:2611.34911v1, Sec 2–8; its cached PDF has the pinned SHA256
 `0dc54949de1f27014e25609c44146a2718142f2a97205992423e78e692d609bc`.
