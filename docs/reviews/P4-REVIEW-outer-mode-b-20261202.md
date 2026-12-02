@@ -2,8 +2,8 @@
 
 ## Verdict
 
-**INCONCLUSIVE pending the full CI and sanitizer gates.** The public review candidate is
-`e050c943518e176bd63abdf3c72ea97143190336`. The task-evidence run `46775753756` passed its
+**INCONCLUSIVE pending stronger targeted checks and the full CI/sanitizer gates.** The first
+public review source `e050c943518e176bd63abdf3c72ea97143190336`, task run `46775753756`, passed its
 10/10 GREEN and 10/10 restored REFACTOR checks, and all four mutations built, restored the exact
 original source hashes, and produced archived evidence. The distance-discard and parent-edge
 mutations were detected by Catch2 assertions; the D-35 ordinary-subtraction and D-36 inverted-
@@ -11,7 +11,10 @@ deletion mutations survived. Those two survivors are retained as actual mutation
 reclassified as passes. No Linux/C++ execution was performed in this Windows worktree: `clang++`
 is unavailable and the prescribed offline `uv` environment could not be created because its cached
 packages do not include `numpy==2.5.5`. A PASS requires the full `ci` and `sanitizer` workflows on
-this exact source.
+the final test source. The second targeted source `bbaed7d8594dcfe29b6b77c2cadf2be6561651b3`,
+run `46777658894`, also passed 10/10 original and restored tests. Its direct D-36 checks
+detected the inverted-deletion mutant, improving the score to 3/4; D-35 still survived.
+The original 2/4 and later 3/4 outcomes remain distinct failed mutation attempts.
 
 ## Independent contract
 
@@ -66,17 +69,30 @@ bytes and followed by restoration and an original-source REFACTOR run:
 | restore the pre-repair rounded root-distance subtraction for D-35 | exact D-35 emissions |
 | invert the D-36 radial-deletion predicate | exact `2^62` distances and tree |
 
-The task-evidence run detected 2/4 mutations and recorded 2/4 survivors. A detected mutation is
+The first task-evidence run detected 2/4 mutations and recorded 2/4 survivors. A detected mutation is
 valid only when the built test exits with Catch2 assertion failures; configuration, compile,
 timeout, or missing-test failures do not count. The archive
 `15552779999` contains the verified CRC/source manifest and extracted mutation logs.
+
+The second archive `15555194394` matches SHA256
+`6d04fe9e8d427c29de534318959e78222d3fff1a59d08acc969dd41baf41e67b` and its ZIP CRC/source.
+All four mutations built and their original hashes were restored. Distance discard, missing
+parent edges and inverted D-36 deletion were detected; D-35 ordinary subtraction survived.
+The exact original GREEN/REFACTOR events from both attempts are retained unchanged.
+
+An additional three-leaf F-star property now targets D-35 directly. Its link lengths are
+2^53 and 1, and its backing directed arcs make the unseeded hierarchy valid. The sibling
+gap must bound the exact physical walk 2^53+1; the least representable upper value is
+nextafter(2^53,+infinity). The test requires a finite gap at least that large, without
+pinning an implementation-derived distance. Ordinary nearest addition returns 2^53 and
+violates the upper-bound contract. This new eleventh item is pending Actions.
 
 ## Required Actions evidence
 
 The task-evidence workflow should run the configured test regex
 `independent outer|independent numeric review` against `sssp_differential_tests` and
 `sssp_property_tests`, then run GREEN and REFACTOR mutation phases. The full `ci` and
-`sanitizer` workflows must also be dispatched against the same candidate commit `e050c94`. The
+`sanitizer` workflows must also be dispatched against the same final test commit. The
 final verdict will be updated only from those exact run IDs and their uploaded logs; no local run
 or source inspection alone can establish PASS.
 

@@ -10,7 +10,9 @@
 
 #include "experimental/paper_experimental/params.hpp"
 #include "experimental/paper_experimental/sssp.hpp"
+#include "paper/hierarchy/child_order.hpp"
 #include "paper/hierarchy/evaluate.hpp"
+#include "paper/hierarchy/normalize.hpp"
 #include "paper/hierarchy/ordered_hierarchy.hpp"
 #include "paper/hierarchy/reference_hierarchy.hpp"
 #include "paper/local/local_hierarchy.hpp"
@@ -72,6 +74,36 @@ TEST_CASE("independent numeric review D-35: long shared prefixes never emit belo
   auto threshold =
       sssp::paper::build_threshold_scc_hierarchy<double>(std::move(state_graph), projection);
   check({std::move(threshold), {{Vertex{1}, 0.0}}, {{sssp::paper::StateId{1}, 0.0}}});
+}
+
+TEST_CASE("independent numeric review D-35: directed gap bounds a wide F star",
+          "[property][paper][numeric_review][D35]") {
+  using W = double;
+  constexpr W big = 0x1p53;
+  sssp::paper::StateGraph<W> state_graph;
+  state_graph.num_states = 3;
+  state_graph.arcs = {{0, 1, big}, {0, 2, W{1}}};
+  const std::vector<Vertex> projection{0, 1, 2};
+  const auto physical = sssp::paper::physical_graph_of_arcs(state_graph, projection, 3);
+  auto hierarchy = sssp::paper::make_leaf_forest<W>(state_graph, projection);
+  const auto root = sssp::paper::add_internal_node<W>(hierarchy, 0x1p54, {0, 1, 2},
+                                                      {{0, 1, big, 0}, {0, 2, W{1}, 1}});
+  static_cast<void>(root);
+  sssp::paper::collect_roots(hierarchy);
+  const auto valid = sssp::paper::validate_ordered_hierarchy(hierarchy, physical);
+  REQUIRE(valid.ok());
+
+  auto normalized = sssp::paper::normalize(hierarchy);
+  sssp::paper::order_children(normalized);
+  const auto leaf_two = normalized.node_of_input[2];
+  REQUIRE(leaf_two < normalized.gap_next.size());
+  // The F star has paths of lengths 1 and 2^53 from its root.  Sec 4.2's
+  // sibling gap must bound the exact walk 1 + 2^53 from above.  Its least
+  // representable upper bound is nextafter(2^53, +inf); nearest addition
+  // would round down to 2^53.  Check the bound, not a solver-derived value.
+  const W least_upper = std::nextafter(big, std::numeric_limits<W>::infinity());
+  CHECK(std::isfinite(normalized.gap_next[leaf_two]));
+  CHECK(normalized.gap_next[leaf_two] >= least_upper);
 }
 
 TEST_CASE("independent numeric review D-36: wide calendar keys preserve physical distances",
