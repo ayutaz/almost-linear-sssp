@@ -48,7 +48,7 @@ Iman Gholami と MohammadTaghi Hajiaghayi の論文 **「Linear Single-Source Sh
 | モード C(実用最適化) | 最初の版: `practical-local`([アルゴリズム](#アルゴリズム)を参照) |
 | CI(GitHub Actions の `ci` と `sanitizer`。shard に分けて実行) | 計測ソース`2cf8ceb`・カバレッジ修正`68277c2`・レビューソース`eb0ae58`で両方成功。アルゴリズム・build入力は同一 |
 | 論文部分の実行可能行カバレッジ | 10268/10791(95.15%)。未実行 523 行も分母に保持。[集計と来歴](results/summary/paper_line_coverage_provenance.json) |
-| ベンチマークの結果 | 標準 [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109) を実行中。全体の時間・スケーリング結果は未確定 |
+| ベンチマークの結果 | 標準 [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109) の収集は完了（3456件を試行・終了、完了3130件、失敗326件）。Actions の集計と当てはめを実行中で、全体の時間・スケーリング結果は未確定 |
 
 作業項目の一覧は [docs/TASKS.md](docs/TASKS.md)、現在の要約は [docs/PROGRESS.md](docs/PROGRESS.md) にあります。論文の項目ごとの状態は [docs/PAPER_MAPPING.ja.md](docs/PAPER_MAPPING.ja.md) にあります。
 

@@ -127,11 +127,17 @@ these files by `scripts/tdd.py log`; it is not edited by hand.
 [reports/reproduction.md](reports/reproduction.md) is the draft of the final reproduction report:
 what was reproduced, deviations, review verdicts and the measured study. Its current assessment
 precedes an explicitly archived draft; archived pending states are not the current status.
-The standard suite is running on Actions, and aggregate timing/scaling results remain pending.
+The standard suite collection and re-audit are complete for all 32 curves: 3456 planned,
+attempted and finished processes, 3130 complete and 326 failed (262 exit-5 allocation failures
+under the 6000MiB virtual-address cap and 64 exit-124 process timeouts), with partial,
+interrupted and missing counts all zero; 64 explicit exclusions remain separate. The original
+[Actions run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)
+still has report aggregation in progress, so actual fits and timing/scaling results remain pending.
 [reports/scaling.md](reports/scaling.md) records the cohort, accounting and fit criteria;
 [reports/correctness-review.md](reports/correctness-review.md) records repairs, accepted
-95.15% unique-line coverage and remaining review limits. Every measured number must come
-from a saved run.
+95.15% unique-line coverage and remaining review limits. The [scoped independent AGENT review](reviews/P4-REVIEW-outer-mode-b-20261202.md)
+passed its finite outer/Mode B and D-35/D-36 scope with full CI and sanitizer gates successful;
+it is neither a human review nor an all-input proof. Every measured number must come from a saved run.
 
 ## Languages
 

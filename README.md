@@ -52,7 +52,7 @@ they do not imply that the remote `main` already contains every local change.
 | Mode C (practical-optimized) | first version: `practical-local` (see [Algorithms](#algorithms)) |
 | CI (GitHub Actions `ci` and `sanitizer`, run in shards) | both passed on measurement source `2cf8ceb`, coverage repair `68277c2` and review source `eb0ae58`; algorithm/build inputs match |
 | Paper executable-line coverage | 10268/10791 (95.15%), 523 unhit lines retained; [summary and provenance](results/summary/paper_line_coverage_provenance.json) |
-| Benchmark results | standard [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109) in progress; aggregate timing/scaling results pending |
+| Benchmark results | standard [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109) collection complete: 3456 attempted/finished, 3130 complete and 326 failed; Actions aggregation and fits in progress; timing/scaling results pending |
 
 The detailed task list is [docs/TASKS.md](docs/TASKS.md); the current summary is
 [docs/PROGRESS.md](docs/PROGRESS.md). The per-item state of the paper is in

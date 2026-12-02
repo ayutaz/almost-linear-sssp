@@ -126,10 +126,10 @@ oracle 尝试攻破它们,并逐项记录结论。发现的
 
 [reports/reproduction.zh-CN.md](reports/reproduction.zh-CN.md) 是最终复现报告草稿,
 记录复现范围、偏差、评审结论与实测研究。当前评估在前,旧草稿明确归档;
-归档中的待办状态不是当前状态。标准套件正在 Actions 上运行,整体时间与规模分析结果待定。
+归档中的待办状态不是当前状态。标准套件32个组合的收集与重新审计已完成：计划、尝试、结束均为3456个进程，3130完整、326失败（6000MiB虚拟地址空间上限下262次exit 5分配失败、64次exit 124进程timeout），部分、中断及缺失均为0；64项显式规模排除另计。原始[Actions run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)的report汇总仍在进行，实际拟合与整体时间、规模分析结果仍待定。
 [reports/scaling.zh-CN.md](reports/scaling.zh-CN.md) 记录组合范围、进程核对与拟合条件;
 [reports/correctness-review.zh-CN.md](reports/correctness-review.zh-CN.md) 记录修复、
-已接受的 95.15% 唯一行覆盖率与剩余评审限制。实测数字必须来自保存的运行。
+已接受的 95.15% 唯一行覆盖率与剩余评审限制。[范围限定的独立 AGENT 评审](reviews/P4-REVIEW-outer-mode-b-20261202.md)在有限外层/模式 B/D-35/D-36范围内通过，完整 CI 与 sanitizer 门禁均已成功；这不是人工评审或全输入证明。实测数字必须来自保存的运行。
 
 ## 语言
 
