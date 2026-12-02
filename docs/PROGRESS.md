@@ -77,7 +77,7 @@ First replay source7b5e39d /46792118142 failed before audit with ModuleNotFoundE
 
 ## Latest accepted measurements (2026-12-02)
 
-The authorised six-stage continuation is complete: correctness repairs, finite differential/property evidence, coverage and scoped review, standard measurements, actual scaling analysis, reproduction report and README synchronization. P6-SCALING, P6-REPORT and P7-README are DONE. P7-RELEASE remains a separate TODO.
+The authorised six-stage continuation is complete: correctness repairs, finite differential/property evidence, coverage and scoped review, standard measurements, actual scaling analysis, reproduction report and README synchronization. P6-SCALING, P6-REPORT and P7-README are DONE. P7-RELEASE remains a separate TODO. Result commit `f7df3844a4a3b6ac5c002791e7f71b5291291fd1` retains the complete analysis package, reports and evidence. Main publication is pending; no tag or release was created.
 
 All32 curves/3456planned-attempted-finished processes are accounted for:3130complete,326failed (262exit5 allocation failures under the6000MiB virtual-address cap,64exit124 whole-process timeouts),0partial/interrupted/missing;64explicit exclusions are separate. Actual analysis emitted126855ok and14903refused model/quantity rows,141758total. These counts are not independent experiments or proof percentages. All seven CSVs are retained byte-exact under results/summary/standard/analysis, with all rows, columns, refusals and quoted newlines independently reconstructed and privacy checked. The332593311byte scaling CSV uses64deterministic gzip byte-parts; each stored file is below5MiB. No actual fitting or benchmarking ran locally.
 
