@@ -10,11 +10,11 @@ We implement the paper in C++20, check results against independent oracles, and 
 accepted runs with Dijkstra baselines. This project is not affiliated with the
 authors.
 
-> **Status: correctness repairs and scoped review complete; standard aggregation recovery in progress.**
+> **Status: correctness repairs, scoped review and standard study analysis complete.**
 > Sections 2–8, including the outer construction, are implemented. The repaired source passes
 > Linux CI and sanitizers; unique executable-line coverage of `src/paper` is 10268/10791
-> (95.15%). All 32 standard measurement plans have finished; the report runner lost communication and aggregation failed.
-> Complete timing/scaling results remain pending. The separate independent-agent review of
+> (95.15%). All 32 standard curves have been measured and analysed, with failed processes and refused fits retained.
+> Exploratory timing/scaling outputs are available in the reports and lossless CSV package. The separate independent-agent review of
 > the post-repair outer/Mode B scope records a scoped PASS with full CI/sanitizers successful.
 
 ## Contents
@@ -52,7 +52,7 @@ they do not imply that the remote `main` already contains every local change.
 | Mode C (practical-optimized) | first version: `practical-local` (see [Algorithms](#algorithms)) |
 | CI (GitHub Actions `ci` and `sanitizer`, run in shards) | both passed on measurement source `2cf8ceb`, coverage repair `68277c2` and review source `eb0ae58`; algorithm/build inputs match |
 | Paper executable-line coverage | 10268/10791 (95.15%), 523 unhit lines retained; [summary and provenance](results/summary/paper_line_coverage_provenance.json) |
-| Benchmark results | standard [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109) collection complete: 3456 attempted/finished, 3130 complete and 326 failed; report job failed after runner communication loss; analysis-only recovery in progress; timing/scaling results pending |
+| Benchmark results | standard measurement [46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109): 3456 attempted/finished, 3130 complete, 326 failed; analysis-only [46792837251](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46792837251) succeeded; [results and refusals](docs/reports/scaling.md) |
 
 The detailed task list is [docs/TASKS.md](docs/TASKS.md); the current summary is
 [docs/PROGRESS.md](docs/PROGRESS.md). The per-item state of the paper is in
@@ -204,8 +204,10 @@ attempted and finished: 3130 complete, 326 failed (262 allocation failures under
 6000MiB virtual-address cap, 64 process timeouts). There are no partial, interrupted or
 missing processes; 64 explicit million-vertex scan exclusions are separate. Each curve
 kept all algorithms, settings, sizes and both checked builds on one VM. The full re-audit
-passed; Actions aggregation and fitted results remain pending. Exact artifact hashes and
+passed; analysis-only recovery 46792837251 succeeded on `de5ef23`, with measured source kept separate. Exact artifact hashes and
 process inventories are retained in [the cohort manifest](results/summary/standard/cohort.json).
+
+The [scaling report](docs/reports/scaling.md) gives actual fits, genuine operation counts and refusals; the [analysis package](results/summary/standard/analysis/README.md) preserves all seven CSVs byte for byte. The original report runner lost communication (cause unknown); the successful replay re-audited the same 32 artifacts without remeasurement. Full CI 46792835194 and sanitizer 46792839352 passed for the analysis source. The preselected ER/constant/d4 comparison retains all eleven variants; two Mode B timing series have only three complete sizes and remain refused.
 
 The protocol is fixed in advance ([docs/design/benchmark_protocol.md](docs/design/benchmark_protocol.md)):
 Release build with diagnostics compiled out; the same CSR graph, inputs, machine, warm-up and
@@ -224,7 +226,7 @@ Fallback shares are reported per reason with original and contracted denominator
 Hosted-runner observations are exploratory shared-VM measurements. They cannot establish
 dedicated-machine performance, expected runtime over randomized inputs/seeds or the paper's
 complexity bound. Mode A always uses its recorded base case at these sizes. See the
-[current reproduction assessment](docs/reports/reproduction.md#current-assessment-2026-12-02-measurement-in-progress)
+[current reproduction assessment](docs/reports/reproduction.md#current-assessment-2026-12-02-analysis-complete)
 for checked artifacts, failure boundaries and progress.
 
 The suites can also be run with `make benchmark-smoke`, `make benchmark` and

@@ -1,0 +1,23 @@
+	Command being timed: "uv run python scripts/ci/replay_standard_analysis.py --output-root .cache/p6-analysis-output --analysis-source de5ef23119964345ef75ea0ceb362b5e563aa913 --measured-source 2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c --workflow-run 46740690109 --attempt 1"
+	User time (seconds): 2874.56
+	System time (seconds): 113.49
+	Percent of CPU this job got: 96%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 51:41.23
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 5160820
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 727
+	Minor (reclaiming a frame) page faults: 45404564
+	Voluntary context switches: 310526
+	Involuntary context switches: 24884
+	Swaps: 0
+	File system inputs: 83945824
+	File system outputs: 85393408
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

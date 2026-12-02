@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "review_method": "model visual inspection and text reading; no OCR engine used",
+  "original_png_bytes_unchanged": true,
+  "statistics_recomputed": false,
+  "analysis_workflow_run": 46792837251,
+  "artifact_id": 15565985953,
+  "archive_sha256": "c8b07e11019a0a82efa50def1af36a9dd0df19b665d020680a85adad42953f24",
+  "original_figure_count": 121,
+  "selected_figures": [
+    {
+      "file": "docs/reports/figures/standard/runtime_vs_n__er.png",
+      "source_member": "figures/runtime_vs_n__er.png",
+      "sha256": "85fddfb01b90e718c74112cf5552a6942abe86c8ddd9ccc7977a3d2b722cb41f",
+      "bytes": 311791,
+      "width": 1345,
+      "height": 1087,
+      "axes_units_legend_and_full_parameters_readable": true,
+      "no_private_identifiers_visually_observed": true
+    },
+    {
+      "file": "docs/reports/figures/standard/runtime_vs_n__grid.png",
+      "source_member": "figures/runtime_vs_n__grid.png",
+      "sha256": "c707cdadab6afd81fcbcccfb6f584d5ae99010aa5e1e7dc28b0bee0c22a9e6bc",
+      "bytes": 201288,
+      "width": 1004,
+      "height": 1087,
+      "axes_units_legend_and_full_parameters_readable": true,
+      "no_private_identifiers_visually_observed": true
+    }
+  ],
+  "scope_note": "Other original figures remain in the verified Actions artifact and member-hash inventory. Some residual panel titles and speedup axis tick labels overlap; those figures are not selected for publication."
+}

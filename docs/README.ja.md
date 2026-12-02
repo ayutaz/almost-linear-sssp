@@ -11,7 +11,7 @@
 | やりたいこと | 読む順番 |
 |---|---|
 | ここまでに何が分かったかを知る | [../README.ja.md](../README.ja.md) → [research/thresholds.ja.md](research/thresholds.ja.md) §2–§3 → [ADR 0003](adr/0003-three-implementation-modes.ja.md) → [ADR 0008](adr/0008-mode-a-outer-base-case-variants.ja.md) |
-| 何を再現し、どこまで確かめたかを知る | [PAPER_MAPPING.ja.md](PAPER_MAPPING.ja.md) → [reviews/](reviews/) → [reports/reproduction.ja.md](reports/reproduction.ja.md)(草稿) |
+| 何を再現し、どこまで確かめたかを知る | [PAPER_MAPPING.ja.md](PAPER_MAPPING.ja.md) → [reviews/](reviews/) → [reports/reproduction.ja.md](reports/reproduction.ja.md) |
 | 何が終わり、次に何をするかを知る | [PROGRESS.md](PROGRESS.md) → [TASKS.md](TASKS.md) |
 | 論文の一部を実装する | [research/README.ja.md](research/README.ja.md) → 担当する節のノート → [PAPER_MAPPING.ja.md](PAPER_MAPPING.ja.md) → [research/open-questions.ja.md](research/open-questions.ja.md) → [tdd/README.md](tdd/README.md) |
 | グラフ、ベースライン、検証に手を入れる | [design/graph_library.ja.md](design/graph_library.ja.md)、[design/baselines.ja.md](design/baselines.ja.md)、[design/numerics.ja.md](design/numerics.ja.md) |
@@ -96,9 +96,9 @@ Architecture Decision Record(設計上の決定の記録)です。今後の作�
 
 ### `reports/` — 結果
 
-[reports/reproduction.ja.md](reports/reproduction.ja.md) は最終的な再現報告の草稿で、再現範囲、逸脱、レビューの判定、実測の研究を記します。
+[reports/reproduction.ja.md](reports/reproduction.ja.md) は現時点の完成した再現報告で、再現範囲、逸脱、レビューの判定、実測の研究を記します。
 現在の評価を先に置き、過去の草稿は明示的に保存しています。過去の未完了状態は現在の状態ではありません。
-標準スイートは32条件の収集と再監査が完了しました。計画・試行・終了は3456プロセス、完了3130件、失敗326件（6000MiB仮想アドレス空間上限下のexit 5割り当て失敗262件、exit 124のプロセスtimeout 64件）で、部分完了・中断・未記録はすべて0件です。明示的なサイズ除外64件は別に扱います。元の[Actions run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)はhosted runnerの通信断でreport集計に失敗しました。原因は未特定で、report成果物は生成されていません。同じ元の32成果物から解析だけを再実行する準備中で、実際の当てはめと全体の時間・スケーリング結果は未確定です。
+標準スイートは32条件の収集と再監査が完了しました。計画・試行・終了は3456プロセス、完了3130件、失敗326件（6000MiB仮想アドレス空間上限下のexit 5割り当て失敗262件、exit 124のプロセスtimeout 64件）で、部分完了・中断・未記録はすべて0件です。明示的なサイズ除外64件は別に扱います。元の[Actions run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)はhosted runnerの通信断でreport集計に失敗しました。原因は未特定で、report成果物は生成されていません。同じ元の32成果物を使った解析専用[46792837251](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46792837251)が`de5ef23`で成功し、同一ソースの通常CIとsanitizerも成功しました。[完全な解析パッケージ](../results/summary/standard/analysis/README.ja.md)に計算済みCSV全7件、出典、確認済みの図を保存しています。
 [reports/scaling.ja.md](reports/scaling.ja.md) は対象条件、実行件数の照合、当てはめ条件を、
 [reports/correctness-review.ja.md](reports/correctness-review.ja.md) は修正、一意行カバレッジ 95.15% の受理結果、残るレビューの制約を記します。[スコープ付き独立 AGENT レビュー](reviews/P4-REVIEW-outer-mode-b-20261202.md)は有限の外側・モード B・D-35/D-36範囲で PASS となり、CI と sanitizer の全ゲートも成功しました。人間のレビューや全入力の証明ではありません。
 実測値はすべて保存した実行を根拠にする必要があります。

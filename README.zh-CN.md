@@ -10,10 +10,10 @@
 并将接受的运行与 Dijkstra 基线比较。本项目与论文作者
 没有任何关系。
 
-> **状态:正确性修复与有限范围评审已完成,标准测量汇总正在恢复。**
+> **状态:正确性修复、有限范围评审及标准测量分析均已完成。**
 > 第 2–8 节及外层构造已实现。修复后的源码通过 Linux CI 和 sanitizer;
 > `src/paper` 的唯一可执行行覆盖率为 10268/10791(95.15%)。
-> 标准测量32个条件均已结束,report runner通信中断导致汇总失败,正在恢复,完整时间与规模分析结果仍待完成。
+> 标准32个条件均已测量并分析，保留失败进程与拒绝拟合，探索性结果现已提供。
 > 修复后的外层构造与模式 B 的独立智能体评审记录有限范围PASS,完整CI/sanitizer均成功。
 
 ## 目录
@@ -51,7 +51,7 @@
 | 模式 C(practical-optimized) | 第一个版本:`practical-local`(见[算法](#算法)) |
 | CI(GitHub Actions 的 `ci` 和 `sanitizer`,分片运行) | 测量源码`2cf8ceb`、覆盖率修复`68277c2`与评审源码`eb0ae58`均通过两项门禁;算法/build输入一致 |
 | 论文部分的可执行行覆盖率 | 10268/10791(95.15%),保留全部 523 个未命中行;[汇总与来源](results/summary/paper_line_coverage_provenance.json) |
-| 基准测试结果 | 标准 [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109) 收集已完成:3456个进程均已尝试并结束,3130完整、326失败;report runner通信中断后正准备仅重跑分析,整体时间与规模分析结果待定 |
+| 基准测试结果 | 标准测量[46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)：3456个进程已尝试并结束，3130完整、326失败；仅分析[46792837251](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46792837251)成功；[结果与拒绝拟合](docs/reports/scaling.zh-CN.md) |
 
 详细的任务列表见 [docs/TASKS.md](docs/TASKS.md),当前进展摘要见
 [docs/PROGRESS.md](docs/PROGRESS.md)。论文各条目的状态见
@@ -201,8 +201,10 @@ oracle 比对(对于完整的 SSSP,还要通过最短路径树验证器),并通�
 名义规模100–1000000。3456个计划进程均已尝试并结束:3130完整,326失败
 （6000MiB虚拟地址上限下262次分配失败、64次进程timeout）。不完整、中断和缺失均为0;
 64个百万顶点scan任务为单独的明确排除。每个组合的全部算法、设置、规模和两种已检查构建
-均在同一VM运行。全体重审已通过,Actions汇总与拟合结果仍待确定。工件hash与进程清单保留在
+均在同一VM运行。全体重审及分析源码`de5ef23`的仅分析run 46792837251均已成功，测量源码另行记录。工件hash与进程清单保留在
 [cohort manifest](results/summary/standard/cohort.json)。
+
+[规模分析报告](docs/reports/scaling.zh-CN.md)列出实际拟合、真实操作计数与拟合拒绝；[分析包](results/summary/standard/analysis/README.zh-CN.md)按原始字节保存全部七份CSV。原report runner通信中断的原因仍未知；成功重分析重新审计相同32个工件，没有重测。分析源码的完整CI 46792835194与sanitizer 46792839352也已成功。事先选定的ER/constant/d4比较包含全部11种设置；仅有三个完整计时规模的两个Mode B系列继续拒绝拟合。
 
 测量规程已事先确定([docs/design/benchmark_protocol.zh-CN.md](docs/design/benchmark_protocol.zh-CN.md)):
 使用 Release 构建并在编译时去掉诊断代码;所有算法使用相同的 CSR 图、相同的输入、相同的机器、

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "all_original_bytes_reconstructed": true,
+  "all_compressed_hashes_offsets_and_lengths_verified": true,
+  "all_columns_rows_and_decoded_privacy_checked": true,
+  "statistics_recomputed": false,
+  "files": [
+    {
+      "source": "fallback.csv",
+      "storage": "plain",
+      "bytes": 327905,
+      "sha256": "139ff388958538d421fe6b67ed7015d9bb8250d4b3163cdaea3a2390d1b0ae06",
+      "data_rows": 1573,
+      "columns": 24
+    },
+    {
+      "source": "memory.csv",
+      "storage": "plain",
+      "bytes": 188280,
+      "sha256": "9c0a9beab965d973d7da1122679c9a8152ebd878cbe74f30bc8c7d41ec08924f",
+      "data_rows": 1557,
+      "columns": 12
+    },
+    {
+      "source": "ops.csv",
+      "storage": "plain",
+      "bytes": 1367931,
+      "sha256": "46eb8aeee25a28ed655fe10565b6c7a303df9c2d58d5a6a5c5c3067d9ef59540",
+      "data_rows": 1573,
+      "columns": 312
+    },
+    {
+      "source": "scaling_fit.csv",
+      "storage": "byte-parts",
+      "bytes": 332593311,
+      "sha256": "51be9d8cf803ae0ea0b01fd71fa62f91230406d80c1e19a00b47fb671b198686",
+      "data_rows": 141758,
+      "columns": 41
+    },
+    {
+      "source": "speedup.csv",
+      "storage": "plain",
+      "bytes": 454072,
+      "sha256": "8789e8eb074e763c5a40801b21f538c2e3493aafb4df00eeea08c985e8b0f806",
+      "data_rows": 2794,
+      "columns": 14
+    },
+    {
+      "source": "status.csv",
+      "storage": "plain",
+      "bytes": 375438,
+      "sha256": "026922becf3ae01ec69b721bd6cf25479ee6b78b40ef95502e63371937a8b653",
+      "data_rows": 3456,
+      "columns": 15
+    },
+    {
+      "source": "timing_summary.csv",
+      "storage": "plain",
+      "bytes": 1395899,
+      "sha256": "58b3b4165ca84725aa5c7cfa721a0f03477cddc9c010232eebd6b73cd58c5250",
+      "data_rows": 6228,
+      "columns": 20
+    }
+  ]
+}

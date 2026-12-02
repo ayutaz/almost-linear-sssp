@@ -7,10 +7,10 @@ Iman Gholami と MohammadTaghi Hajiaghayi の論文 **「Linear Single-Source Sh
 
 論文のアルゴリズムを C++20 で実装し、結果を独立した参照実装で確かめ、受理した実行を Dijkstra 法と比較します。著者とは関係のない、独立したプロジェクトです。
 
-> **状態: 正しさの修正と範囲を限定したレビューは完了。標準計測の集計を復旧中です。**
+> **状態: 正しさの修正、範囲を限定したレビュー、標準計測の解析を完了しました。**
 > 外側の構成を含む Sec 2〜8 を実装済みです。修正後のソースは Linux CI と sanitizer を通過し、
 > `src/paper` の一意な実行可能行のカバレッジは 10268/10791(95.15%)です。
-> 標準計測は32条件すべて終了し、report runnerの通信断で集計が失敗し、復旧中です。全体の時間・スケーリング結果は未確定です。
+> 標準32条件の計測・解析を完了し、失敗プロセスと当てはめ拒否を残し、探索的な結果をレポートとCSVに記録しました。
 > 修正後の外側の構成・モード B の独立エージェントレビューは、範囲を限定したPASSを記録し、全体CI/sanitizerも成功しました。
 
 ## 目次
@@ -48,7 +48,7 @@ Iman Gholami と MohammadTaghi Hajiaghayi の論文 **「Linear Single-Source Sh
 | モード C(実用最適化) | 最初の版: `practical-local`([アルゴリズム](#アルゴリズム)を参照) |
 | CI(GitHub Actions の `ci` と `sanitizer`。shard に分けて実行) | 計測ソース`2cf8ceb`・カバレッジ修正`68277c2`・レビューソース`eb0ae58`で両方成功。アルゴリズム・build入力は同一 |
 | 論文部分の実行可能行カバレッジ | 10268/10791(95.15%)。未実行 523 行も分母に保持。[集計と来歴](results/summary/paper_line_coverage_provenance.json) |
-| ベンチマークの結果 | 標準 [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109) の収集は完了（3456件を試行・終了、完了3130件、失敗326件）。report runnerの通信断後、解析だけの再実行を準備中で、全体の時間・スケーリング結果は未確定 |
+| ベンチマークの結果 | 標準計測[46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)：3456件を試行・終了、完了3130件、失敗326件。解析専用[46792837251](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46792837251)が成功。[結果と当てはめ拒否](docs/reports/scaling.ja.md) |
 
 作業項目の一覧は [docs/TASKS.md](docs/TASKS.md)、現在の要約は [docs/PROGRESS.md](docs/PROGRESS.md) にあります。論文の項目ごとの状態は [docs/PAPER_MAPPING.ja.md](docs/PAPER_MAPPING.ja.md) にあります。
 
@@ -156,8 +156,10 @@ make fetch-paper               # download the paper into .cache/paper/ (never co
 完走3130件、失敗326件（6000MiBの仮想アドレス上限下での割り当て失敗262件、プロセスtimeout64件）です。
 不完全・中断・未実行は0件で、100万頂点のscan64件は別の明示的な除外です。
 各条件の全アルゴリズム・設定・サイズ・検証済みビルド2種を同じVMで実行しました。
-全件の再監査は成功し、Actionsでの集計と当てはめ結果は未確定です。成果物のhashとプロセス一覧は
+全件の再監査と、解析ソース`de5ef23`による解析専用run 46792837251が成功しました。計測元とは別に記録しています。成果物のhashとプロセス一覧は
 [cohort manifest](results/summary/standard/cohort.json)に保持しています。
+
+[スケーリング報告](docs/reports/scaling.ja.md)に実際の当てはめ、操作数、当てはめ拒否を掲載し、[解析パッケージ](results/summary/standard/analysis/README.ja.md)にCSV全7件を元のバイト列のまま保存しています。元のreport runnerの通信断は原因不明のまま記録し、成功した再解析は同じ32成果物を再監査して再計測せずに処理しました。解析ソースの通常CI 46792835194とsanitizer 46792839352も成功しています。事前に選んだER/constant/d4の比較は11設定すべてを含み、完全な時間サイズが3点だけのMode B 2系列は当てはめ拒否を維持しています。
 
 手順は前もって決めてあります([docs/design/benchmark_protocol.ja.md](docs/design/benchmark_protocol.ja.md))。診断機能を外した Release ビルドを使うこと。すべてのアルゴリズムで、同じ CSR グラフ、同じ入力、同じマシン、同じウォームアップと反復回数にすること。グラフの構築は計時に含めないこと。結果は検証を通ったものだけを数えること。環境の情報を結果と一緒に保存すること。中央値、平均、p95、標準偏差、標本数を報告すること。速度比は二分ヒープの Dijkstra を基準にすること。論文のアルゴリズムの時間には、基本ケースの割合を並べて示すこと。
 

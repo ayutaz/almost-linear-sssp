@@ -1,0 +1,79 @@
+{
+  "reviewer_kind": "independent_agent",
+  "verdict": "PASS",
+  "scope": "analysis_and_replay_contracts",
+  "source": {
+    "analysis_source": "de5ef23119964345ef75ea0ceb362b5e563aa913",
+    "measured_source": "2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c"
+  },
+  "gates": {
+    "full_ci": {
+      "run_id": 46792835194,
+      "status": "success"
+    },
+    "sanitizer": {
+      "run_id": 46792839352,
+      "status": "success"
+    },
+    "analysis_replay": {
+      "run_id": 46792837251,
+      "status": "success",
+      "original_workflow_run": 46740690109,
+      "original_run_attempt": 1
+    }
+  },
+  "replay_artifact": {
+    "artifact_id": 15565985953,
+    "archive_bytes": 101348051,
+    "archive_sha256": "c8b07e11019a0a82efa50def1af36a9dd0df19b665d020680a85adad42953f24",
+    "curve_count": 32,
+    "extracted_file_count": 196,
+    "summary_csv_count": 7,
+    "inventory_match_count": 32,
+    "jsonl_file_count": 0
+  },
+  "acceptance_markers": {
+    "success_status": "complete",
+    "analysis_only": true,
+    "artifact_catalog_verified": true,
+    "inventory_reaudit_verified": true,
+    "binaries_executed": false,
+    "measurements_restarted": false,
+    "checked_binary_inner_hashes_verified": 6,
+    "raw_payload_uploaded": false
+  },
+  "reviewed_contracts": [
+    "compact_record_exact_multiplicity_and_integer_sums",
+    "summary_denominator_and_missing_zero_handling",
+    "ordered_subset_identity_cache",
+    "frozen_measured_source_plan_and_inventory_audit",
+    "exact_actions_artifact_catalog_and_member_paths",
+    "checked_binary_zip_tar_and_inner_hashes",
+    "analysis_only_replay_and_raw_payload_cleanup",
+    "explicit_success_failure_provenance_markers"
+  ],
+  "failure_history": [
+    {
+      "run_id": 46792118142,
+      "status": "failed",
+      "reason": "ModuleNotFoundError: bench before artifact audit or analysis",
+      "successful_verification": false,
+      "numerical_counterexample": false
+    },
+    {
+      "run_id": 46792116124,
+      "status": "cancelled",
+      "successful_verification": false
+    },
+    {
+      "run_id": 46792120062,
+      "status": "cancelled",
+      "successful_verification": false
+    }
+  ],
+  "certification_limits": {
+    "human_review": false,
+    "theorem_certification": false,
+    "scientific_performance_certification": false
+  }
+}

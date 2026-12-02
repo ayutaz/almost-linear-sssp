@@ -16,7 +16,7 @@ Coverage 46726451195 passed all 1650 CTest items but failed accounting. Replacem
 mapping-universe gate: 10268/10791 unique executable src/paper lines, 95.15%. All 523 unhit
 lines remain in the denominator and are explained in the three-language correctness
 report. No additional paper line was missing from the actual profile; the 214 global hash
-warnings remain visible. P4-COVERAGE is DONE; standard suite analysis remains in progress.
+warnings remain visible. P4-COVERAGE is DONE; standard suite analysis is now complete.
 
 An additional verification repair, P0-CI-BUILT-TOOLS at 2cf8ceb, directs Python to the
 actually built CI preset. Its real Debug suite reported 988 passed / 2 skipped in job
@@ -32,20 +32,20 @@ All 32 original curve artifacts have been retained and audited: 3456 planned, at
 finished processes, 3130 complete and 326 failed (262 exit-5 allocation failures under the
 6000MiB virtual-address cap, 64 exit-124 timeouts). There are no missing, partial or
 interrupted processes. These are process counts, not individual trial records; 64 explicit
-scan-size exclusions are separate. The original run's report job 143117586614 passed the entire-cohort re-audit, then failed during analysis after hosted-runner communication loss (completed 2026-12-02T01:36:48Z). The cause is unknown. Logs were unavailable and no standard report artifact was produced; fitted results remain pending.
+scan-size exclusions are separate. The original run's report job 143117586614 passed the entire-cohort re-audit, then failed during analysis after hosted-runner communication loss (completed 2026-12-02T01:36:48Z). The cause is unknown. Logs were unavailable and no standard report artifact was produced; analysis-only recovery46792837251 subsequently succeeded and the complete outputs are retained below.
 `results/summary/standard/cohort.json` names all 32 source artifacts, whose archive SHA256s
 match GitHub's declared digests. All inventory members retain their original bytes. The
 checked binary manifest is retained too, with all six inner hashes independently reverified
 locally without running the binaries. Process-cohort provenance is now `complete`; this
-does not mean every process returned successfully or the report has finished.
+does not mean every process returned successfully. The separate analysis completion is recorded below.
 ER/constant/d4 has only three complete timing sizes for q03-outer-forced-b64 and
 q03-both-forced-b64-l4: nominal100000 timed out and1000000 failed allocation. Their
 diagnostics have four sizes, but cannot fill Release timings. The scaling report preserves
-this actual censoring and the unmet four-size gate before whole-suite fitting on Actions.
+this actual censoring; the actual Actions output explicitly refuses both timing quantities for these two settings.
 All three README versions now describe the integrated repairs, accepted coverage and
-measurement protocol. Their final results section remains pending the whole-suite report.
-The three-language scaling report defines the observed-size/fit gates, bootstrap scope,
-per-reason fallback denominators and resource censoring; fitted results remain pending.
+measurement protocol. Their completed results sections link the whole-suite report and full lossless CSV package.
+The three-language scaling report presents actual coefficients/refusals and genuine operation counts with observed-size gates, bootstrap scope,
+per-reason fallback denominators and resource censoring.
 The English/Japanese paper-mapping rows now replace stale repair-in-progress notes for
 slots/Scan/Evaluate, OwnerDistances and the outer construction with the recorded repairs
 and tests. Broader GREEN scopes and historical review verdicts remain unchanged.
@@ -71,9 +71,19 @@ PASS and explicit numeric/input limits. This is independent-agent review, not hu
 or an all-input proof. Historical review verdicts and failed mutation attempts remain intact.
 README, correctness evidence and the current reproduction prefixes are synchronized in
 three languages. The three archived reproduction bodies retain their exact saved LF hashes.
-Standard Actions aggregation failed after runner communication loss; no timing fit is claimed. P6-ANALYSIS-MEMORY is in progress in a separate worktree: tests-first lossless per-reason fallback compaction and ordered-subset caching, plus strict analysis-only replay from the exact 32 original artifacts and checked binaries. Original audited input totals 22307616123 bytes; source inspection proves unbounded record retention, but does not establish the cause of the runner failure. Independent test/replay/implementation work is parallel; all Git/shared-file changes remain lead-owned. Linux execution and real fits remain on Actions.
+Standard Actions aggregation originally failed after runner communication loss; its cause remains unknown. Analysis-only recovery46792837251 succeeded on exact source de5ef23119964345ef75ea0ceb362b5e563aa913. It reused all32 original measurement artifacts/run46740690109attempt1/source2cf8ceb without remeasurement or attempt pooling. Fresh inventories match the originals and all checked-binary hashes match. Full ci46792835194 and sanitizer46792839352 succeeded; exact source is integrated in a94ae6573ea6698654bf45184d3cd0adca7148b0. P6-ANALYSIS-MEMORY and P6-BENCH-STANDARD are officially DONE. Eight analysis-task events (including the unchanged original six-event prefix) and six standard-task events retain actual gate/replay observations.
 
-The first analysis-only replay, source7b5e39d / run46792118142, failed immediately before artifact audit with ModuleNotFoundError for bench: the new workflow lacked PYTHONPATH=scripts. Pytest conftest had supplied that path during portable tests. A workflow regression assertion reproduced the missing configuration in an official RED; the workflow now supplies the path explicitly. Old ci46792116124 and sanitizer46792120062 were cancelled as superseded, not counted as passes. No original measurement was restarted or modified. Replacement exact-source gates and analysis remain pending.
+First replay source7b5e39d /46792118142 failed before audit with ModuleNotFoundError for bench. A regression RED preceded the explicit PYTHONPATH fix. Superseded ci46792116124 and sanitizer46792120062 were cancelled, not passed. No failed run is relabelled successful. The original audited input totals22307616123bytes; retaining lossless per-reason counts/volumes bounds the retained fallback representation, but does not prove the cause of the original runner failure. Independent-agent analysis/replay review records scoped PASS, not human, theorem or scientific-performance certification.
+
+## Latest accepted measurements (2026-12-02)
+
+The authorised six-stage continuation is complete: correctness repairs, finite differential/property evidence, coverage and scoped review, standard measurements, actual scaling analysis, reproduction report and README synchronization. P6-SCALING, P6-REPORT and P7-README are DONE. P7-RELEASE remains a separate TODO.
+
+All32 curves/3456planned-attempted-finished processes are accounted for:3130complete,326failed (262exit5 allocation failures under the6000MiB virtual-address cap,64exit124 whole-process timeouts),0partial/interrupted/missing;64explicit exclusions are separate. Actual analysis emitted126855ok and14903refused model/quantity rows,141758total. These counts are not independent experiments or proof percentages. All seven CSVs are retained byte-exact under results/summary/standard/analysis, with all rows, columns, refusals and quoted newlines independently reconstructed and privacy checked. The332593311byte scaling CSV uses64deterministic gzip byte-parts; each stored file is below5MiB. No actual fitting or benchmarking ran locally.
+
+Replay artifact15565985953 is101348051bytes, SHA256c8b07e11019a0a82efa50def1af36a9dd0df19b665d020680a85adad42953f24, matching GitHub. All196members passed CRC/source/inventory checks;121original PNGs remain in the verified artifact, with two readable original runtime figures retained in the repository. Some unselected residual titles/speedup tick labels overlap; numeric CSVs remain authoritative. The pipeline resource record is51:41.23wall/maxRSS5160820KiB/exit0, not a solver benchmark measurement. Source-cohort SHA035956993dac5141ba5961fef6198afb5ed41c24c9d0c3921d16f8792bc6a0b6 matches the exact Git/LF blob; the Windows working copy differs only by932CRLF line endings.
+
+The preselected ER/constant/d4 report shows all11variants, both timing quantities, per-reason original/contracted fallback and genuine comparisons/additions. Two small-threshold Mode B timing series have only3sizes and remain refused despite4diagnostic sizes. Bootstrap remains10000/20261127. Observations are exploratory shared-VM data conditional on graph/solver seed1, not expected-time or dedicated-machine performance evidence. Three current reproduction assessments and README/index versions are synchronized; all three archived reproduction suffix hashes remain unchanged.
 
 Earlier attempts remain failures in their own scopes. Initial ci46774125597 and
 sanitizer46774130901 failed checkout because the lead supplied a short ref; no C++ test
@@ -128,7 +138,7 @@ in an ignored dedicated environment; the 14 existing benchmark-plan tests passed
 LF checkout contains the origin-saturation repair plus main, with no merge conflicts.
 No local C++ build or benchmark has passed on this machine yet.
 
-### Live continuation checkpoints
+### Historical continuation checkpoints
 
 - `work/p3-eval-origin-saturation` (`.cache/work-origin`), SHA cb795f8, is the
   conflict-free merge of public origin repair 382fe33 with main. Public safety: 643 files,
@@ -178,7 +188,7 @@ No local C++ build or benchmark has passed on this machine yet.
   table, not the C++ solver registry; no registered algorithm accepts params yet. Added
   P6-BENCH-MODE-B rather than silently omitting Mode B from the requested measurements.
 
-## Current phase
+## Historical phase checkpoint
 Origin saturation and calendar auxiliary-overflow repairs are integrated in local main (a0cc26b / 523a3d5). Both task branches passed ci and sanitizer; their missing TDD phases are now recorded. Combined-main verification/publication remains pending. Double gap rounding and wide scaled keys remain required before verification and measurement.
 
 Phase 3 (paper components) is complete on `main`, including the Alg 8 l.8-17 outer construction
@@ -186,10 +196,10 @@ Phase 3 (paper components) is complete on `main`, including the Alg 8 l.8-17 out
 Phase 6 (measurements, report) and Phase 7 (README, release) have not started, except the
 report draft `docs/reports/reproduction.md` (all result cells say "not measured").
 
-## Latest measurements
+## Historical measurement checkpoint
 Not measured. No benchmark result is reported yet.
 
-## CI
+## Historical CI checkpoint
 - Last code change `main` 6a54f66: ci 46344555806 and sanitizer 46344555763 succeeded
   (live GitHub verification on 2026-12-01). Later main commits through 49ac792 change docs only.
 - Subsequent scheduled sanitizer 46458809926 on 49ac792 failed: macos-26 slow-3 timed out
@@ -200,7 +210,7 @@ Not measured. No benchmark result is reported yet.
 - CI is sharded (P0-CI-SANITIZER-SHARD): sanitizer about 18 min, ci slow about 14 min on
   ubuntu (measured on run 45977998172 / 45978003463).
 
-## Resume here (work moved to another machine on 2026-11-30)
+## Historical resume checkpoint (work moved to another machine on 2026-11-30)
 All unfinished work is pushed to `wip/*` branches on GitHub; nothing is left only on the old
 machine. Check out a branch with `git fetch <url> wip/<name> && git switch -c <name> FETCH_HEAD`
 (or `git worktree add`), then continue its TDD cycle.
@@ -226,7 +236,7 @@ Notes for resuming:
   hook under `.claude/local-hooks/`, `.tdd/runtime/`, `.cache/paper/` (fetch with
   `scripts/fetch_paper.sh`).
 
-## Next tasks (after the branches above)
+## Historical next tasks (after the branches above)
 1. P4-DIFF-MODE-B (P5-EXP-THRESHOLDS is on `main`) with the four `q03_threshold_settings()` (hand-off in the P5-EXP-THRESHOLDS
    evidence and report: use `clustered()` inputs with >= 32-vertex clusters).
 2. New task needed: run Alg 7 keys and Sec 8 `scaled_distance` in a wide integer so that

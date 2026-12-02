@@ -21,7 +21,7 @@
       "tests/python/test_bench_mode_b.py"
     ]
   },
-  "phase": "REFACTOR",
+  "phase": "DONE",
   "events": [
     {
       "phase": "RED",
@@ -72,7 +72,23 @@
       "exit_code": 0,
       "timestamp": "2026-12-02T11:07:52+09:00",
       "output_tail": "........................................................................ [ 42%]\n........................................................................ [ 84%]\n..........................                                               [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline python scripts/ci/wait.py de5ef23119964345ef75ea0ceb362b5e563aa913 --since 2026-12-02T02:08:54Z --timeout-min 180",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T11:41:03+09:00",
+      "output_tail": "11:33 de5ef23 sanitizer run 46792839352: success\n11:41 de5ef23 ci run 46792835194: success\nde5ef23 GREEN"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "gh run watch 46792837251 -R ayutaz/almost-linear-sssp --exit-status",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T12:07:13+09:00",
+      "output_tail": "Run analysis-standard (46792837251) has already completed with 'success'"
     }
   ],
-  "commit": null
+  "commit": "de5ef23119964345ef75ea0ceb362b5e563aa913"
 }

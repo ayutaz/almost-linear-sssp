@@ -1,8 +1,8 @@
-# 复现报告(草稿)
+# 复现报告
 
 [English](reproduction.md) | [日本語](reproduction.ja.md) | **简体中文**
 
-## 当前评估（2026-12-02，测量进行中）
+## 当前评估（2026-12-02，分析完成）
 
 计划中的原点/calendar、向外舍入double gap（D-35）及uint64宽缩放键（D-36）修复均已
 合入本地。实测正确性证据及限制见[正确性记录](correctness-review.zh-CN.md)。合并2c44d5d
@@ -46,8 +46,8 @@ D-1 改变模式 A heap 变体的基础情形上界,模式 B 改变阈值;这些
 标准Actions [46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)
 在门禁通过的精确源码2cf8ceb完成全部32个测量job；随后report job因hosted runner通信中断而失败。计划范围为8类图、3种可变整数权分布及2类图的内置权重，
 共32条不同family/weight/degree曲线。名义规模为100、1000、10000、100000、1000000。
-同曲线的全部算法/设置和两种已验证构建均在同一VM。计划3456个进程与64项扫描规模显式排除，
-并非完成测量数。workflow每进程上限120秒/6000MiB；部分、timeout、中断及失败均保留在清单。
+计划、尝试、结束均为3456个进程，3130完整、326失败（6000MiB虚拟地址空间上限下262个exit 5分配失败、64个exit 124进程timeout）。
+部分、中断及缺失均为0。64项显式规模排除另计。workflow每进程上限120秒/6000MiB，失败和不完整进程仍保留在清单。
 
 计时使用diagnostics OFF的Release：每个源warm-up 1次、5次试验，共2个源。操作数来自
 独立diagnostics ON构建，每源3次。图生成及验证在solver时间之外，end-to-end包含solver
@@ -55,7 +55,16 @@ D-1 改变模式 A heap 变体的基础情形上界,模式 B 改变阈值;这些
 Bellman–Ford/有理数测试证据分别记录。名义10个时间样本低于尾部统计的20样本标准，p95仅作
 描述值。时间以solver RNG seed 1为条件，并非跨随机seed的期望运行时间实验。
 
-完整标准计时与缩放汇总仍待完成。全32条曲线重审通过，但report job143117586614在分析中失去runner通信。原因尚未确定，日志不可获取，也未生成report工件。将复用相同原始工件仅重跑分析，分别记录测量与分析源码SHA，不重测或混合attempt。GitHub共享VM数值只作探索观察，不支持专用机器性能决策或定理主张。
+全部标准数据的分析已完成。仅分析的[run 46792837251](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46792837251)、attempt 1使用分析源码 `de5ef23119964345ef75ea0ceb362b5e563aa913`，重新审计测量源码 `2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c` / run 46740690109 / attempt 1的原始32个工件。没有重新测量或混合attempt。32份新清单与原始内容一致；已核对检查过的二进制ZIP、tar、成员及内部六个文件的hash，重分析中未执行二进制。
+
+[规模分析报告](scaling.zh-CN.md)现已列出实际观察、模型系数、不确定性及明确拒绝的拟合。全部七份已计算CSV完整保存在[分析包](../../results/summary/standard/analysis/README.zh-CN.md)，保持原字节hash、列、逻辑行及引号内换行。bootstrap仍为10000次、seed 20261127。事先选定的ER/constant/d4比较包含全部11种设置。两个小阈值Mode B设置仅有三个完整计时规模，因此拒绝时间拟合；没有用诊断侧的四个规模填补Release观察。
+
+这些是以graph seed 1、solver seed 1为条件的GitHub共享VM探索性观察，不支持专用机器性能决策或期望时间定理主张。可行规模下Mode A测量的仍是base case，Mode B改变了阈值。结果同时列出逐原因fallback量及原图、收缩后分母。
+
+原report job 143117586614在runner通信中断后失败，原因仍未知。首次重分析46792118142也在审计或分析前因启动时 `ModuleNotFoundError: bench` 失败；两次失败均保留。修正后的分析源码通过170项相关portable测试、完整CI 46792835194、sanitizer 46792839352及实际重分析，已在 `a94ae65`合并。[独立智能体契约评审](../../results/summary/standard/analysis/contract-review.json)仅覆盖分析与重放正确性，不代表人工评审、科学性能认证或定理证明。
+
+### 验证与评审
+
 coverage 68277c2 / 46743115824通过全部1650项CTest，接受src/paper唯一可执行行
 10791中10268（95.15%），保留523未命中行。完整映射均计入分母，实测profile未包含的额外
 paper行数为零。214项全局hash警告不隐藏。见
@@ -68,7 +77,7 @@ paper行数为零。214项全局hash警告不隐藏。见
 均成功，已在f1bd2b0合入验证源码。此前2/4、3/4尝试仍作为变异检查失败保留在专门报告。
 这是智能体评审，不是人工评审或全输入证明。历史评审结论仍对应原始快照。
 
-### 首条完成曲线（部分套件）
+### 初期曲线检查点（历史记录）
 
 `ba--constant--d16`，源码2cf8ceb / run 46740690109 / artifact 15542291977：
 计划、尝试、结束均为108个进程，98完整、10内存限制失败，部分/中断/缺失为零。百万顶点
@@ -92,7 +101,7 @@ n=1000000时，practical-local与Mode B四设置在两构建均因`ulimit -v`的
 32 条曲线的 ZIP digest 均与 GitHub 公布值一致,保存的 inventory 字节也完全一致。
 [binary manifest](../../results/summary/standard/binary-manifest.json) 保留六项已检查文件的 hash;
 六项均在已保存归档中独立复核,没有在本地执行二进制。
-待在 Actions 执行的分析方法见[规模分析方法](scaling.zh-CN.md)。
+另行计算的结果见已完成的[规模分析报告](scaling.zh-CN.md)。
 
 ## 保留的草稿与中间检查点
 

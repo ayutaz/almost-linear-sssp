@@ -15,7 +15,7 @@
 | 如果你想…… | 按以下顺序阅读 |
 |---|---|
 | 了解项目目前的发现 | [../README.zh-CN.md](../README.zh-CN.md) → [research/thresholds.zh-CN.md](research/thresholds.zh-CN.md) §2–§3 → [ADR 0003](adr/0003-three-implementation-modes.zh-CN.md) → [ADR 0008](adr/0008-mode-a-outer-base-case-variants.zh-CN.md) |
-| 查看复现了哪些内容、检验得有多充分 | [PAPER_MAPPING.md](PAPER_MAPPING.md) → [reviews/](reviews/) → [reports/reproduction.zh-CN.md](reports/reproduction.zh-CN.md)(草稿) |
+| 查看复现了哪些内容、检验得有多充分 | [PAPER_MAPPING.md](PAPER_MAPPING.md) → [reviews/](reviews/) → [reports/reproduction.zh-CN.md](reports/reproduction.zh-CN.md) |
 | 查看哪些已完成、接下来做什么 | [PROGRESS.md](PROGRESS.md) → [TASKS.md](TASKS.md) |
 | 实现论文的某个部分 | [research/README.zh-CN.md](research/README.zh-CN.md) → 你负责的那一节的笔记 → [PAPER_MAPPING.md](PAPER_MAPPING.md) → [research/open-questions.zh-CN.md](research/open-questions.zh-CN.md) → [tdd/README.md](tdd/README.md) |
 | 开发图库、基线或验证工具 | [design/graph_library.zh-CN.md](design/graph_library.zh-CN.md)、[design/baselines.zh-CN.md](design/baselines.zh-CN.md)、[design/numerics.zh-CN.md](design/numerics.zh-CN.md) |
@@ -124,9 +124,9 @@ oracle 尝试攻破它们,并逐项记录结论。发现的
 
 ### `reports/`:结果
 
-[reports/reproduction.zh-CN.md](reports/reproduction.zh-CN.md) 是最终复现报告草稿,
+[reports/reproduction.zh-CN.md](reports/reproduction.zh-CN.md) 是当前已完成的复现报告,
 记录复现范围、偏差、评审结论与实测研究。当前评估在前,旧草稿明确归档;
-归档中的待办状态不是当前状态。标准套件32个组合的收集与重新审计已完成：计划、尝试、结束均为3456个进程，3130完整、326失败（6000MiB虚拟地址空间上限下262次exit 5分配失败、64次exit 124进程timeout），部分、中断及缺失均为0；64项显式规模排除另计。原始[Actions run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)的report job因hosted runner通信中断而失败，原因尚未确定，未生成report工件。正准备复用相同32个原始工件仅重跑分析，实际拟合与整体时间、规模分析结果仍待定。
+归档中的待办状态不是当前状态。标准套件32个组合的收集与重新审计已完成：计划、尝试、结束均为3456个进程，3130完整、326失败（6000MiB虚拟地址空间上限下262次exit 5分配失败、64次exit 124进程timeout），部分、中断及缺失均为0；64项显式规模排除另计。原始[Actions run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)的report job因hosted runner通信中断而失败，原因尚未确定，未生成report工件。复用相同32个原始工件的仅分析[46792837251](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46792837251)已在`de5ef23`成功，同一源码的完整CI及sanitizer也成功。[完整分析包](../results/summary/standard/analysis/README.zh-CN.md)保留全部七份已计算CSV、来源及已检查图。
 [reports/scaling.zh-CN.md](reports/scaling.zh-CN.md) 记录组合范围、进程核对与拟合条件;
 [reports/correctness-review.zh-CN.md](reports/correctness-review.zh-CN.md) 记录修复、
 已接受的 95.15% 唯一行覆盖率与剩余评审限制。[范围限定的独立 AGENT 评审](reviews/P4-REVIEW-outer-mode-b-20261202.md)在有限外层/模式 B/D-35/D-36范围内通过，完整 CI 与 sanitizer 门禁均已成功；这不是人工评审或全输入证明。实测数字必须来自保存的运行。

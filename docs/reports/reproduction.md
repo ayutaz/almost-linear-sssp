@@ -1,8 +1,8 @@
-# Reproduction report (DRAFT)
+# Reproduction report
 
 **English** | [日本語](reproduction.ja.md) | [简体中文](reproduction.zh-CN.md)
 
-## Current assessment (2026-12-02, measurement in progress)
+## Current assessment (2026-12-02, analysis complete)
 
 The planned origin/calendar, outward-rounded double-gap (D-35) and wide uint64 scaled-key
 (D-36) repairs are integrated locally. Measured correctness evidence and its limitations
@@ -54,8 +54,9 @@ completed all 32 measurement jobs on exact gated source 2cf8ceb; the report job 
 integer weight distributions plus the two families' built-in weights, and 32 distinct
 family/weight/degree curves. Nominal sizes are 100, 1000, 10000, 100000 and 1000000.
 Each complete curve stays on one VM with all algorithms/settings and both checked builds.
-There are 3456 planned processes plus 64 explicit scan-size exclusions. These are planned
-counts, not completed measurements. The workflow override is 120s per process and 6000MiB;
+There are 3456 planned, attempted and finished processes: 3130 complete and 326 failed
+(262 exit-5 allocation failures under the 6000MiB virtual-address cap, 64 exit-124 timeouts).
+Partial, interrupted and missing counts are zero. The 64 explicit scan-size exclusions remain separate. The workflow override is 120s per process and 6000MiB;
 partial, timed-out, interrupted and failed processes remain visible in the inventory.
 
 Timing uses Release with diagnostics OFF: one warm-up and five trials at each of two
@@ -67,9 +68,16 @@ evidence is separate. Ten nominal timing samples do not meet the 20-sample tail 
 so p95 remains descriptive. RNG seed 1 conditions the solver timings; this is not an
 expected-runtime experiment over randomized seeds.
 
-Full-standard timing and scaling summaries are still pending. GitHub-hosted observations will be labelled exploratory
-shared-VM results, without dedicated-machine performance decisions or theorem claims. The process-accounting
-re-audit passed in report job `143117586614`, then analysis failed with hosted-runner communication loss. The cause is unknown; logs were unavailable and no report artifact was produced. Analysis-only recovery reuses all original artifacts, without new measurements or pooled attempts. Measured source `2cf8ceb` and the repaired analysis source will be recorded separately.
+Whole-standard analysis is complete. Analysis-only [run 46792837251](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46792837251), attempt 1, used analysis source `de5ef23119964345ef75ea0ceb362b5e563aa913` and re-audited the exact 32 original measurement artifacts from source `2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c` / run 46740690109 / attempt 1. No measurement was restarted and no attempts were pooled. All 32 fresh inventories match the originals; checked-binary ZIP/tar/member hashes and all six inner file hashes were verified without executing the binaries during replay.
+
+The [scaling report](scaling.md) now presents the observed results, model coefficients, uncertainty and explicit refusals. All seven computed CSVs are retained losslessly in the [analysis package](../../results/summary/standard/analysis/README.md), with original byte hashes, columns, logical rows and quoted newlines preserved. Bootstrap settings remain 10000 resamples / seed 20261127. The preselected ER/constant/d4 comparison includes all eleven variants. The two small-threshold Mode B settings still have only three complete timing sizes and therefore refuse timing fits; their four diagnostics sizes do not replace Release observations.
+
+These are exploratory GitHub shared-VM observations conditional on graph seed 1 and solver seed 1. They support no dedicated-machine performance decision or expected-time theorem claim. Feasible Mode A measurements remain base-case measurements; Mode B changes thresholds. Per-reason fallback volumes and original/contracted denominators accompany the results.
+
+The original report job 143117586614 failed after runner communication loss; its cause remains unknown. First replay 46792118142 also failed at startup with `ModuleNotFoundError: bench`, before audit or analysis. Both failures remain recorded. The corrected analysis source passed 170 related portable tests, full CI 46792835194, sanitizer 46792839352 and the actual replay. It is integrated in `a94ae65`. The [independent-agent contract review](../../results/summary/standard/analysis/contract-review.json) is scoped to analysis/replay correctness, not human review, scientific performance certification or theorem proof.
+
+### Verification and review
+
 Coverage 68277c2 / 46743115824 passed all 1650 CTest items and accepted 10268/10791
 unique src/paper executable lines (95.15%), retaining 523 unhit lines. The mapping-only
 universe retained the full denominator; no additional paper line was absent from the
@@ -86,7 +94,7 @@ the tested source is integrated in f1bd2b0. Earlier 2/4 and 3/4 attempts remain 
 checks in the dedicated report. This is agent review, not human review or an all-input proof.
 Historical review verdicts remain attached to their original snapshots.
 
-### First completed curve (partial suite)
+### Early curve checkpoint (historical)
 
 `ba--constant--d16`, source 2cf8ceb / run 46740690109 / artifact 15542291977:
 108 planned, attempted and finished processes; 98 complete, 10 memory-limit failures,
@@ -114,7 +122,7 @@ records, not fitted timings.
 All 32 curve ZIP digests match GitHub's declared digests, and the archived inventory bytes
 are exact. The [binary manifest](../../results/summary/standard/binary-manifest.json) retains
 six checked file hashes, all independently rechecked in the saved archive without executing
-the binaries locally. The [scaling methods](scaling.md) describe the pending Actions analysis.
+the binaries locally. The completed [scaling report](scaling.md) presents the separately computed results.
 
 ## Archived draft and intermediate checkpoints
 

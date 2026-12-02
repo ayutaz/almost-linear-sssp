@@ -15,7 +15,7 @@ are the same in every language.
 | If you want to… | Read, in this order |
 |---|---|
 | understand what the project found so far | [../README.md](../README.md) → [research/thresholds.md](research/thresholds.md) §2–§3 → [ADR 0003](adr/0003-three-implementation-modes.md) → [ADR 0008](adr/0008-mode-a-outer-base-case-variants.md) |
-| see what was reproduced and how well it is checked | [PAPER_MAPPING.md](PAPER_MAPPING.md) → [reviews/](reviews/) → [reports/reproduction.md](reports/reproduction.md) (draft) |
+| see what was reproduced and how well it is checked | [PAPER_MAPPING.md](PAPER_MAPPING.md) → [reviews/](reviews/) → [reports/reproduction.md](reports/reproduction.md) |
 | see what is done and what is next | [PROGRESS.md](PROGRESS.md) → [TASKS.md](TASKS.md) |
 | implement a part of the paper | [research/README.md](research/README.md) → the note for your section → [PAPER_MAPPING.md](PAPER_MAPPING.md) → [research/open-questions.md](research/open-questions.md) → [tdd/README.md](tdd/README.md) |
 | work on graphs, baselines or verification | [design/graph_library.md](design/graph_library.md), [design/baselines.md](design/baselines.md), [design/numerics.md](design/numerics.md) |
@@ -100,7 +100,7 @@ defects found are turned into tasks in [TASKS.md](TASKS.md).
 | [P4-REVIEW-outer.md](reviews/P4-REVIEW-outer.md) | Sec 8 components and the public entry point | PASS for the public entry point and the base-case path |
 
 - **Who reads it:** anyone who wants to know how far the implementation can be trusted.
-- The reviews were made at a fixed commit named in each report; later fixes are tracked in
+- These historical verdicts describe the fixed commit named in each report; later fixes are tracked in
   [TASKS.md](TASKS.md).
 
 ### `TASKS.md` and `PROGRESS.md` — tracking
@@ -124,7 +124,7 @@ these files by `scripts/tdd.py log`; it is not edited by hand.
 
 ### `reports/` — results
 
-[reports/reproduction.md](reports/reproduction.md) is the draft of the final reproduction report:
+[reports/reproduction.md](reports/reproduction.md) is the completed current reproduction report:
 what was reproduced, deviations, review verdicts and the measured study. Its current assessment
 precedes an explicitly archived draft; archived pending states are not the current status.
 The standard suite collection and re-audit are complete for all 32 curves: 3456 planned,
@@ -132,8 +132,8 @@ attempted and finished processes, 3130 complete and 326 failed (262 exit-5 alloc
 under the 6000MiB virtual-address cap and 64 exit-124 process timeouts), with partial,
 interrupted and missing counts all zero; 64 explicit exclusions remain separate. The original
 [Actions run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)
-failed in the report job after hosted-runner communication loss. The cause is unknown; no report artifact was produced. Analysis-only recovery will reuse the same original 32 artifacts, so actual fits and timing/scaling results remain pending.
-[reports/scaling.md](reports/scaling.md) records the cohort, accounting and fit criteria;
+failed in the report job after hosted-runner communication loss. The cause is unknown; no report artifact was produced. Analysis-only recovery [46792837251](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46792837251) succeeded on `de5ef23` using those same 32 original artifacts. Full CI and sanitizer passed for that source. The [lossless analysis package](../results/summary/standard/analysis/README.md) retains all seven computed CSVs, provenance and selected reviewed figures.
+[reports/scaling.md](reports/scaling.md) records the actual fits, operation counts, refusals, cohort and criteria;
 [reports/correctness-review.md](reports/correctness-review.md) records repairs, accepted
 95.15% unique-line coverage and remaining review limits. The [scoped independent AGENT review](reviews/P4-REVIEW-outer-mode-b-20261202.md)
 passed its finite outer/Mode B and D-35/D-36 scope with full CI and sanitizer gates successful;
