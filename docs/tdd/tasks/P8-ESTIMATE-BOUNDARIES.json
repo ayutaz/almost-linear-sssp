@@ -38,6 +38,30 @@
       "exit_code": 0,
       "timestamp": "2026-12-02T14:05:06+00:00",
       "output_tail": "Test project ./build/ci\n    Start 756: unit:p8 estimate radius rejects bits outside the declared j range\n    Start 754: unit:p8 estimate constants cover the largest legal t\n    Start 755: unit:p8 estimate radius accepts the eta=256 highest limb exactly\n1/3 Test #754: unit:p8 estimate constants cover the largest legal t ................   Passed    0.01 sec\n2/3 Test #756: unit:p8 estimate radius rejects bits outside the declared j range ...   Passed    0.01 sec\n3/3 Test #755: unit:p8 estimate radius accepts the eta=256 highest limb exactly ....   Passed    0.01 sec\n\n100% tests passed out of 3\n\nLabel Time Summary:\nunit    =   0.02 sec*proc (3 tests)\n\nTotal Test time (real) =   2.89 sec"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "unit:p8 estimate constants cover the largest legal t",
+        "unit:p8 estimate radius accepts the eta=256 highest limb exactly",
+        "unit:p8 estimate radius rejects bits outside the declared j range"
+      ],
+      "command": "ctest --preset ci -R 'p8 estimate' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T14:37:28+00:00",
+      "output_tail": "Test project ./build/ci\n    Start 758: unit:p8 estimate constants cover the largest legal t\n    Start 759: unit:p8 estimate radius accepts the eta=256 highest limb exactly\n    Start 760: unit:p8 estimate radius rejects bits outside the declared j range\n1/3 Test #759: unit:p8 estimate radius accepts the eta=256 highest limb exactly ....   Passed    0.01 sec\n2/3 Test #758: unit:p8 estimate constants cover the largest legal t ................   Passed    0.01 sec\n3/3 Test #760: unit:p8 estimate radius rejects bits outside the declared j range ...   Passed    0.01 sec\n\n100% tests passed out of 3\n\nLabel Time Summary:\nunit    =   0.03 sec*proc (3 tests)\n\nTotal Test time (real) =   0.03 sec"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "unit:p8 estimate constants cover the largest legal t",
+        "unit:p8 estimate radius accepts the eta=256 highest limb exactly",
+        "unit:p8 estimate radius rejects bits outside the declared j range"
+      ],
+      "command": "ctest --preset ci -R 'p8 estimate' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T14:37:28+00:00",
+      "output_tail": "Test project ./build/ci\n    Start 758: unit:p8 estimate constants cover the largest legal t\n    Start 760: unit:p8 estimate radius rejects bits outside the declared j range\n    Start 759: unit:p8 estimate radius accepts the eta=256 highest limb exactly\n1/3 Test #760: unit:p8 estimate radius rejects bits outside the declared j range ...   Passed    0.01 sec\n2/3 Test #758: unit:p8 estimate constants cover the largest legal t ................   Passed    0.01 sec\n3/3 Test #759: unit:p8 estimate radius accepts the eta=256 highest limb exactly ....   Passed    0.01 sec\n\n100% tests passed out of 3\n\nLabel Time Summary:\nunit    =   0.03 sec*proc (3 tests)\n\nTotal Test time (real) =   0.03 sec"
     }
   ],
   "commit": null
