@@ -56,7 +56,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from analyze_results import fallback_table, to_frame
-from bench import schema, stats
+from bench import analysis, schema, stats
 
 ROOT = Path(__file__).resolve().parents[1]
 SERIES = ("graph_type", "avg_degree", "weight_dist", "weight_type", "algorithm", "mode", "params")
@@ -97,13 +97,7 @@ MODELS: dict[str, Callable[[float, float], float] | None] = {
 
 # ---------------------------------------------------------------- loading
 def load_records(raw_dir: Path) -> tuple[list[dict[str, Any]], list[str]]:
-    records: list[dict[str, Any]] = []
-    errors: list[str] = []
-    for path in sorted(raw_dir.glob("*.jsonl")) if raw_dir.is_dir() else []:
-        recs, errs = schema.load_jsonl(path)
-        records += recs
-        errors += errs
-    return records, errors
+    return analysis.load_records(raw_dir)
 
 
 def _series_key(rec: dict[str, Any]) -> tuple[Any, ...]:
@@ -145,6 +139,40 @@ def _value(rec: dict[str, Any], quantity: str) -> float | None:
 
 
 # ---------------------------------------------------------------- fallback share
+@dataclass
+class FallbackCache:
+    """Per-fit cache for fallback tables keyed by ordered record identities.
+
+    The key uses object identities for exact ordered-subset semantics.  The corresponding
+    tuple of records is retained so an id cannot be reused while a cache entry exists.
+    """
+
+    _details_cache: dict[tuple[int, ...], list[dict[str, Any]]] = field(default_factory=dict)
+    _shares_cache: dict[tuple[int, ...], dict[int, tuple[float, float | None]]] = field(
+        default_factory=dict
+    )
+    _references: dict[tuple[int, ...], tuple[dict[str, Any], ...]] = field(default_factory=dict)
+
+    def _key(self, records: Sequence[dict[str, Any]]) -> tuple[int, ...]:
+        key = tuple(id(record) for record in records)
+        self._references.setdefault(key, tuple(records))
+        return key
+
+    def details_for(self, records: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+        key = self._key(records)
+        if key not in self._details_cache:
+            self._details_cache[key] = _fallback_details(records)
+        return self._details_cache[key]
+
+    def shares_for(
+        self, records: Sequence[dict[str, Any]]
+    ) -> dict[int, tuple[float, float | None]]:
+        key = self._key(records)
+        if key not in self._shares_cache:
+            self._shares_cache[key] = _shares(records)
+        return self._shares_cache[key]
+
+
 def _shares(recs: Sequence[dict[str, Any]]) -> dict[int, tuple[float, float | None]]:
     """Legacy original-input shares, only when different reasons cannot be combined."""
     reasons = {
@@ -243,21 +271,24 @@ def fallback_for(
     diag: Sequence[dict[str, Any]],
     *,
     used_is_diag: bool,
+    cache: FallbackCache | None = None,
 ) -> Fallback:
     """Fallback share of the fitted sizes: from the fitted records, else from the diag run."""
     if mode == "baseline":
         return Fallback(NOT_APPLICABLE, {}, [])
-    own = _fallback_details(used)
+    details_for = cache.details_for if cache is not None else _fallback_details
+    shares_for = cache.shares_for if cache is not None else _shares
+    own = details_for(used)
     candidates = [("release-diag" if used_is_diag else "release", used, own)]
     if not used_is_diag:
-        candidates.append(("release-diag", diag, _fallback_details(diag)))
+        candidates.append(("release-diag", diag, details_for(diag)))
     complete = []
     for source, records, details in candidates:
         selected = [row for row in details if row["n"] in sizes]
         covered = {row["n"] for row in selected}
         if sizes and all(n in covered for n in sizes):
             score = sum(row["contracted_vertices_mean"] is not None for row in selected)
-            shares = {n: share for n, share in _shares(records).items() if n in sizes}
+            shares = {n: share for n, share in shares_for(records).items() if n in sizes}
             complete.append((score, Fallback(source, shares, [], selected)))
     if complete:
         return max(complete, key=lambda candidate: candidate[0])[1]
@@ -385,6 +416,7 @@ def analyse(
     *,
     resamples: int,
     seed: int,
+    cache: FallbackCache | None = None,
 ) -> tuple[list[dict[str, Any]], Series | None]:
     """CSV rows for one quantity of one series, and the fitted points (None if refused)."""
     is_time = quantity.startswith("time.")
@@ -395,7 +427,7 @@ def analyse(
         by_n.setdefault(r["n"], []).append(r)
     sizes = sorted(n for n in by_n if n >= LOGLOGLOG_MIN_N)
     kept = [r for n in sizes for r in by_n[n]]
-    fallback = fallback_for(mode, sizes, kept, diag, used_is_diag=not is_time)
+    fallback = fallback_for(mode, sizes, kept, diag, used_is_diag=not is_time, cache=cache)
     common: dict[str, Any] = {
         **dict(zip(SERIES, key, strict=True)),
         "quantity": quantity,
@@ -526,6 +558,7 @@ def fit_all(
         groups.setdefault(_series_key(r), []).append(r)
     rows: list[dict[str, Any]] = []
     fitted: dict[tuple[Any, ...], Series] = {}
+    cache = FallbackCache()
     for key in sorted(groups, key=_sort_key):
         timing = [r for r in groups[key] if _usable(r, diagnostics=False)]
         diag = [r for r in groups[key] if _usable(r, diagnostics=True)]
@@ -534,7 +567,9 @@ def fit_all(
         jobs = [(q, timing) for q in _quantities(timing, diagnostics=False)]
         jobs += [(q, diag) for q in _quantities(diag, diagnostics=True) or ["ops"]]
         for quantity, used in jobs:
-            new, series = analyse(key, quantity, used, diag, resamples=resamples, seed=seed)
+            new, series = analyse(
+                key, quantity, used, diag, resamples=resamples, seed=seed, cache=cache
+            )
             rows += new
             if series is not None:
                 fitted[(*key, quantity)] = series

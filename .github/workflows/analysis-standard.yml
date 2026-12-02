@@ -1,0 +1,82 @@
+name: analysis-standard
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Full commit SHA or branch to analyze with the current tools
+        required: false
+        default: ""
+  push:
+    branches:
+      - wip/p6-analysis-memory
+    paths:
+      - .github/workflows/analysis-standard.yml
+      - scripts/bench/**
+      - scripts/analyze_results.py
+      - scripts/scaling_fit.py
+      - scripts/ci/replay_standard_analysis.py
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  UV_PYTHON: "3.12"
+  PYTHONPATH: scripts
+
+jobs:
+  replay:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out the requested analysis source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install the locked Python environment
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Synchronize locked dependencies
+        run: uv sync --locked
+
+      - name: Replay and analyze the frozen standard cohort
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/p6-analysis-output
+          analysis_source="$(git rev-parse HEAD)"
+          /usr/bin/time -v -o .cache/p6-analysis-output/analysis-resource.txt \
+            uv run python scripts/ci/replay_standard_analysis.py \
+              --output-root .cache/p6-analysis-output \
+              --analysis-source "$analysis_source" \
+              --measured-source 2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c \
+              --workflow-run 46740690109 \
+              --attempt 1
+
+      - name: Upload strict replay evidence and analysis outputs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: analysis-standard-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            .cache/p6-analysis-output/provenance.json
+            .cache/p6-analysis-output/success.json
+            .cache/p6-analysis-output/failure.json
+            .cache/p6-analysis-output/binary-manifest.json
+            .cache/p6-analysis-output/inventories/
+            .cache/p6-analysis-output/summary/
+            .cache/p6-analysis-output/figures/
+            .cache/p6-analysis-output/analysis-resource.txt
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 30

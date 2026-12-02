@@ -10,10 +10,10 @@
 并将接受的运行与 Dijkstra 基线比较。本项目与论文作者
 没有任何关系。
 
-> **状态:正确性修复与有限范围评审已完成,标准测量正在汇总。**
+> **状态:正确性修复与有限范围评审已完成,标准测量汇总正在恢复。**
 > 第 2–8 节及外层构造已实现。修复后的源码通过 Linux CI 和 sanitizer;
 > `src/paper` 的唯一可执行行覆盖率为 10268/10791(95.15%)。
-> 标准测量32个条件均已结束,Actions正在汇总,完整时间与规模分析结果仍待完成。
+> 标准测量32个条件均已结束,report runner通信中断导致汇总失败,正在恢复,完整时间与规模分析结果仍待完成。
 > 修复后的外层构造与模式 B 的独立智能体评审记录有限范围PASS,完整CI/sanitizer均成功。
 
 ## 目录
@@ -51,7 +51,7 @@
 | 模式 C(practical-optimized) | 第一个版本:`practical-local`(见[算法](#算法)) |
 | CI(GitHub Actions 的 `ci` 和 `sanitizer`,分片运行) | 测量源码`2cf8ceb`、覆盖率修复`68277c2`与评审源码`eb0ae58`均通过两项门禁;算法/build输入一致 |
 | 论文部分的可执行行覆盖率 | 10268/10791(95.15%),保留全部 523 个未命中行;[汇总与来源](results/summary/paper_line_coverage_provenance.json) |
-| 基准测试结果 | 标准 [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109) 收集已完成:3456个进程均已尝试并结束,3130完整、326失败;Actions正在汇总并拟合,整体时间与规模分析结果待定 |
+| 基准测试结果 | 标准 [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109) 收集已完成:3456个进程均已尝试并结束,3130完整、326失败;report runner通信中断后正准备仅重跑分析,整体时间与规模分析结果待定 |
 
 详细的任务列表见 [docs/TASKS.md](docs/TASKS.md),当前进展摘要见
 [docs/PROGRESS.md](docs/PROGRESS.md)。论文各条目的状态见

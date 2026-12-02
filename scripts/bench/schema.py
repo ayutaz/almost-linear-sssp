@@ -17,7 +17,7 @@ import json
 import math
 import re
 import sys
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -405,11 +405,14 @@ def validate_env(env: Any) -> list[str]:
     return errs
 
 
-def load_jsonl(path: Path | str) -> tuple[list[dict[str, Any]], list[str]]:
-    """Valid records of a JSONL file and ``path:line: message`` errors for the rest."""
+def iter_jsonl(path: Path | str) -> Iterator[tuple[dict[str, Any] | None, list[str]]]:
+    """Yield one validated JSONL result at a time.
+
+    The iterator deliberately validates a line before yielding it.  A malformed or
+    schema-invalid line yields ``(None, errors)``; valid lines yield ``(record, [])``.
+    Blank lines are ignored, matching :func:`load_jsonl`.
+    """
     path = Path(path)
-    records: list[dict[str, Any]] = []
-    errors: list[str] = []
     with path.open(encoding="utf-8") as fh:
         for lineno, line in enumerate(fh, 1):
             if not line.strip():
@@ -417,13 +420,23 @@ def load_jsonl(path: Path | str) -> tuple[list[dict[str, Any]], list[str]]:
             try:
                 rec = json.loads(line)
             except json.JSONDecodeError as exc:
-                errors.append(f"{path}:{lineno}: invalid JSON: {exc.msg}")
+                yield None, [f"{path}:{lineno}: invalid JSON: {exc.msg}"]
                 continue
             errs = validate_record(rec)
             if errs:
-                errors += [f"{path}:{lineno}: {e}" for e in errs]
+                yield None, [f"{path}:{lineno}: {e}" for e in errs]
             else:
-                records.append(rec)
+                yield rec, []
+
+
+def load_jsonl(path: Path | str) -> tuple[list[dict[str, Any]], list[str]]:
+    """Valid records of a JSONL file and ``path:line: message`` errors for the rest."""
+    records: list[dict[str, Any]] = []
+    errors: list[str] = []
+    for rec, errs in iter_jsonl(path):
+        errors.extend(errs)
+        if rec is not None:
+            records.append(rec)
     return records, errors
 
 

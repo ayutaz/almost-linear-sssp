@@ -2,11 +2,11 @@
 
 **English** | [日本語](scaling.ja.md) | [简体中文](scaling.zh-CN.md)
 
-Status: collection complete and re-audit passed; Actions analysis is in progress, 2026-12-02.
+Status: collection complete and re-audit passed; the Actions report job failed after hosted-runner communication loss, 2026-12-02.
 The standard suite used source `2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c`,
 [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109),
 attempt 1. Whole-suite fitted coefficients, comparisons and plots remain pending while
-the report job completes. This study describes accepted observations on shared VMs,
+analysis-only recovery completes. The cause of the communication loss is unknown; report logs were unavailable and no report artifact was produced. The original 32 artifacts remain intact. Recovery validates and reuses those same measurements, with measured and analysis source SHAs recorded separately. This study describes accepted observations on shared VMs,
 conditioned on graph seed 1 and solver seed 1.
 It cannot establish the paper's expected-time bound.
 

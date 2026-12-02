@@ -32,8 +32,7 @@ All 32 original curve artifacts have been retained and audited: 3456 planned, at
 finished processes, 3130 complete and 326 failed (262 exit-5 allocation failures under the
 6000MiB virtual-address cap, 64 exit-124 timeouts). There are no missing, partial or
 interrupted processes. These are process counts, not individual trial records; 64 explicit
-scan-size exclusions are separate. The original run's report job 143117586614 is re-auditing
-the entire cohort before Actions analysis; fitted results remain pending.
+scan-size exclusions are separate. The original run's report job 143117586614 passed the entire-cohort re-audit, then failed during analysis after hosted-runner communication loss (completed 2026-12-02T01:36:48Z). The cause is unknown. Logs were unavailable and no standard report artifact was produced; fitted results remain pending.
 `results/summary/standard/cohort.json` names all 32 source artifacts, whose archive SHA256s
 match GitHub's declared digests. All inventory members retain their original bytes. The
 checked binary manifest is retained too, with all six inner hashes independently reverified
@@ -72,7 +71,9 @@ PASS and explicit numeric/input limits. This is independent-agent review, not hu
 or an all-input proof. Historical review verdicts and failed mutation attempts remain intact.
 README, correctness evidence and the current reproduction prefixes are synchronized in
 three languages. The three archived reproduction bodies retain their exact saved LF hashes.
-Standard Actions aggregation continues separately; no timing fit is claimed before receipt.
+Standard Actions aggregation failed after runner communication loss; no timing fit is claimed. P6-ANALYSIS-MEMORY is in progress in a separate worktree: tests-first lossless per-reason fallback compaction and ordered-subset caching, plus strict analysis-only replay from the exact 32 original artifacts and checked binaries. Original audited input totals 22307616123 bytes; source inspection proves unbounded record retention, but does not establish the cause of the runner failure. Independent test/replay/implementation work is parallel; all Git/shared-file changes remain lead-owned. Linux execution and real fits remain on Actions.
+
+The first analysis-only replay, source7b5e39d / run46792118142, failed immediately before artifact audit with ModuleNotFoundError for bench: the new workflow lacked PYTHONPATH=scripts. Pytest conftest had supplied that path during portable tests. A workflow regression assertion reproduced the missing configuration in an official RED; the workflow now supplies the path explicitly. Old ci46792116124 and sanitizer46792120062 were cancelled as superseded, not counted as passes. No original measurement was restarted or modified. Replacement exact-source gates and analysis remain pending.
 
 Earlier attempts remain failures in their own scopes. Initial ci46774125597 and
 sanitizer46774130901 failed checkout because the lead supplied a short ref; no C++ test

@@ -10,10 +10,10 @@ We implement the paper in C++20, check results against independent oracles, and 
 accepted runs with Dijkstra baselines. This project is not affiliated with the
 authors.
 
-> **Status: correctness repairs and scoped review complete; standard aggregation in progress.**
+> **Status: correctness repairs and scoped review complete; standard aggregation recovery in progress.**
 > Sections 2–8, including the outer construction, are implemented. The repaired source passes
 > Linux CI and sanitizers; unique executable-line coverage of `src/paper` is 10268/10791
-> (95.15%). All 32 standard measurement plans have finished; Actions aggregation is running.
+> (95.15%). All 32 standard measurement plans have finished; the report runner lost communication and aggregation failed.
 > Complete timing/scaling results remain pending. The separate independent-agent review of
 > the post-repair outer/Mode B scope records a scoped PASS with full CI/sanitizers successful.
 
@@ -52,7 +52,7 @@ they do not imply that the remote `main` already contains every local change.
 | Mode C (practical-optimized) | first version: `practical-local` (see [Algorithms](#algorithms)) |
 | CI (GitHub Actions `ci` and `sanitizer`, run in shards) | both passed on measurement source `2cf8ceb`, coverage repair `68277c2` and review source `eb0ae58`; algorithm/build inputs match |
 | Paper executable-line coverage | 10268/10791 (95.15%), 523 unhit lines retained; [summary and provenance](results/summary/paper_line_coverage_provenance.json) |
-| Benchmark results | standard [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109) collection complete: 3456 attempted/finished, 3130 complete and 326 failed; Actions aggregation and fits in progress; timing/scaling results pending |
+| Benchmark results | standard [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109) collection complete: 3456 attempted/finished, 3130 complete and 326 failed; report job failed after runner communication loss; analysis-only recovery in progress; timing/scaling results pending |
 
 The detailed task list is [docs/TASKS.md](docs/TASKS.md); the current summary is
 [docs/PROGRESS.md](docs/PROGRESS.md). The per-item state of the paper is in

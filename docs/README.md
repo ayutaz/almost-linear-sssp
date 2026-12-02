@@ -132,7 +132,7 @@ attempted and finished processes, 3130 complete and 326 failed (262 exit-5 alloc
 under the 6000MiB virtual-address cap and 64 exit-124 process timeouts), with partial,
 interrupted and missing counts all zero; 64 explicit exclusions remain separate. The original
 [Actions run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)
-still has report aggregation in progress, so actual fits and timing/scaling results remain pending.
+failed in the report job after hosted-runner communication loss. The cause is unknown; no report artifact was produced. Analysis-only recovery will reuse the same original 32 artifacts, so actual fits and timing/scaling results remain pending.
 [reports/scaling.md](reports/scaling.md) records the cohort, accounting and fit criteria;
 [reports/correctness-review.md](reports/correctness-review.md) records repairs, accepted
 95.15% unique-line coverage and remaining review limits. The [scoped independent AGENT review](reviews/P4-REVIEW-outer-mode-b-20261202.md)
