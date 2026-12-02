@@ -1,0 +1,91 @@
+{
+  "id": "P8-MULTISEED-TOOLS",
+  "spec": "Separate deterministic P8 curve plans and process receipts preserve graph/solver seed axes, verified complete samples, all failure outcomes, and cluster-level summaries without changing the original cohort",
+  "paper_ref": "none",
+  "files": {
+    "impl": [
+      "scripts/bench/p8_multiseed.py"
+    ],
+    "tests": [
+      "tests/python/test_p8_multiseed.py"
+    ]
+  },
+  "phase": "REFACTOR",
+  "events": [
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_multiseed.py -q",
+      "exit_code": 2,
+      "reason": "The new isolated bench.p8_multiseed module is absent; synthetic orchestration tests cannot import its specified API",
+      "timestamp": "2026-12-02T22:56:01+09:00",
+      "output_tail": "\n=================================== ERRORS ====================================\n_____________ ERROR collecting tests/python/test_p8_multiseed.py ______________\nImportError while importing test module '.\\tests\\python\\test_p8_multiseed.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n~/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\python\\test_p8_multiseed.py:17: in <module>\n    from bench import p8_multiseed as p8\nE   ImportError: cannot import name 'p8_multiseed' from 'bench' (.\\scripts\\bench\\__init__.py)\n=========================== short test summary info ===========================\nERROR tests/python/test_p8_multiseed.py\n!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-green-1428",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T23:27:46+09:00",
+      "output_tail": "....................                                                     [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-tools-refactor-1430",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T23:28:57+09:00",
+      "output_tail": "....................                                                     [100%]"
+    },
+    {
+      "phase": "RED",
+      "tests": [
+        "tests/python/test_p8_multiseed.py"
+      ],
+      "command": "'~/python.exe' -m pytest -q -p no:cacheprovider --basetemp '.cache\\pytest-p8-vmnonce-red-tdd' 'tests\\python\\test_p8_multiseed.py'",
+      "exit_code": 1,
+      "reason": "same hardware profile with mixed vm_instance_nonce must be rejected",
+      "timestamp": "2026-12-02T23:31:36+09:00",
+      "output_tail": "...............F.....                                                    [100%]\n================================== FAILURES ===================================\n___ test_audit_rejects_vm_instance_nonce_mixing_with_same_hardware_profile ____\n\n    def test_audit_rejects_vm_instance_nonce_mixing_with_same_hardware_profile():\n        job = next(\n            j\n            for j in plan_for().jobs\n            if j.build == \"release\" and j.algorithm == \"dijkstra-binary\"\n        )\n        receipts = receipts_for([job])\n        receipts[1][\"vm_instance_nonce\"] = \"synthetic-vm-instance-2\"\n>       with pytest.raises(ValueError, match=\"VM instance nonce\"):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValueError\n\ntests\\python\\test_p8_multiseed.py:459: Failed\n=========================== short test summary info ===========================\nFAILED tests/python/test_p8_multiseed.py::test_audit_rejects_vm_instance_nonce_mixing_with_same_hardware_profile"
+    },
+    {
+      "phase": "RED",
+      "tests": [
+        "tests/python/test_p8_multiseed.py"
+      ],
+      "command": "'~/python.exe' -m pytest -q -p no:cacheprovider --basetemp '.cache\\pytest-p8-summary-red-tdd' 'tests\\python\\test_p8_multiseed.py' -k 'summary_reports_release or diagnostic_timing'",
+      "exit_code": 1,
+      "reason": "release trial noise and diagnostic timing must have separate summaries; diagnostics cannot become primary scaling samples",
+      "timestamp": "2026-12-02T23:34:28+09:00",
+      "output_tail": "            j\n            for j in plan_for().jobs\n            if j.build == \"release-diag\"\n            and j.density == 2\n            and j.graph_seed == GRAPH_SEEDS[0]\n            and j.algorithm == \"dijkstra-binary\"\n        )\n        result = p8.fit_scaling(\n            [row for n in SIZES for row in rows_for(replace(job, n=n), diag_trials=1)]\n        )\n>       assert result[\"status\"] == \"refused\"\nE       AssertionError: assert 'ok' == 'refused'\nE         \nE         - refused\nE         + ok\n\ntests\\python\\test_p8_multiseed.py:516: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/python/test_p8_multiseed.py::test_summary_reports_release_trial_noise_and_diagnostic_fallback_denominators\nFAILED tests/python/test_p8_multiseed.py::test_diagnostic_timing_is_refused_as_primary_scaling_sample"
+    },
+    {
+      "phase": "RED",
+      "tests": [
+        "tests/python/test_p8_multiseed.py"
+      ],
+      "command": "'~/python.exe' -m pytest -q -p no:cacheprovider --basetemp '.cache\\pytest-p8-missingseries-red-tdd' 'tests\\python\\test_p8_multiseed.py' -k no_complete_samples",
+      "exit_code": 1,
+      "reason": "plan-backed analysis must retain an explicit refusal for every expected series with zero complete samples",
+      "timestamp": "2026-12-02T23:36:21+09:00",
+      "output_tail": "            algorithms=(\"dijkstra-binary\",),\n            mode_b_settings=(),\n        )\n        failures = [\n            p8._failure_from_job(\n                job,\n                synthetic_record(),\n                RUN,\n                \"timeout\",\n                \"SYNTHETIC timeout\",\n            )\n            for job in plan.jobs\n        ]\n>       result = p8.analyze_records(failures, plan)\n                 ^^^^^^^^^^^^^^^^^^\nE       AttributeError: module 'bench.p8_multiseed' has no attribute 'analyze_records'\n\ntests\\python\\test_p8_multiseed.py:539: AttributeError\n=========================== short test summary info ===========================\nFAILED tests/python/test_p8_multiseed.py::test_analyze_records_reports_expected_series_with_no_complete_samples"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-tools-final-green-1439",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T23:38:13+09:00",
+      "output_tail": ".........................                                                [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_multiseed.py tests/python/test_p8_report.py -q --basetemp .cache/pytest-p8-tools-refactor-1508",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:07:36+09:00",
+      "output_tail": "...................................                                      [100%]"
+    }
+  ],
+  "commit": null
+}
