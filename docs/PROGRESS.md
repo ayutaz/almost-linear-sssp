@@ -2,7 +2,7 @@
 
 Read this first when resuming work (then `docs/TASKS.md`, then `uv run python scripts/tdd.py status`).
 
-Last updated: 2026-12-02 (P8 execution authorized; claim contract fixed; three audits running).
+Last updated: 2026-12-03 (P8 scoped repairs under Actions; synthetic orchestration checked; actual multiseed pilot not yet started).
 
 ## Current execution state
 
@@ -79,9 +79,44 @@ First replay source7b5e39d /46792118142 failed before audit with ModuleNotFoundE
 
 The user authorized execution of the complete next plan. P8-CLAIM-CONTRACT is accepted in
 [the C1-C9 claim contract](reports/p8-claims.md). P8-BOUNDS-AUDIT, P8-NUMERIC-MODEL and
-P8-RANDOM-CONTRACT are running in parallel under separate review-file ownership. The
-lead owns shared documents, Git integration and workflow dispatch. No new execution
-outcome or full reproduction verdict is claimed yet. The planning text below records the
+P8-RANDOM-CONTRACT were completed in parallel under separate review-file ownership. The
+lead owns shared documents, Git integration and workflow dispatch. The static audits
+are available: [bounds](reviews/P8-BOUNDS-AUDIT.md), [numeric model](reviews/P8-NUMERIC-MODEL.md),
+[randomness](reviews/P8-RANDOM-CONTRACT.md), plus the [semantic contracts](reviews/P8-SEMANTIC-CONTRACTS.md).
+The 92-row/36-deviation inventory is an index with priority source inspections, not a proof
+of every caller or theorem. D-31 repair, an isolated generic exact-operation prototype,
+Estimate boundary tests and separate multiseed tools are in progress in work/p8-repairs.
+First Actions46897380617 on8fb6588 failed formatting before C++ setup/RED; no TDD phase was
+accepted from that run. Four generated format outputs were source/digest/member verified
+and applied as code formatting in e3f29b3. Actions46897940184 on e3f29b3 completed the
+configured evidence workflow: ExactOps has its intended capability RED; Estimate passed
+3 tests/11 assertions and detected both built mutations with source restoration verified.
+Separate-search tests reached intended missing-counter RED, but one saturation fixture
+failed its own witness precondition (the final intended exponent was unused); that fixture
+must be corrected and rechecked before accepting the complete test scope. Workflow success
+at this RED stage is not implementation success. CI-generated task JSON was imported
+unchanged after source/spec/files/event-prefix checks.
+Actions46902080223 on84a5782 stopped at clang-format before tests. Verified formatter output
+was applied. Actions46902756109 on8b488a2 retained a formatting failure and attempted actual
+compilation; a doubling parameter shadowed the ledger counter member, so setup failed before
+any new TDD phase. This is not an intended RED or GREEN. Source4bf93a4 corrects that compiler
+error and applies the verified clang-format output. Actions46903783523 succeeded: ExactOps
+passed7 selected tests in both phases and Estimate passed3. The second saturation fixture still
+failed its own witness condition, separately from the valid L4/long-tail counter RED; no D31
+GREEN was accepted. The source-versioned CI task JSON was copied unchanged after checks.
+A pending concept compile assertion was explicitly kept outside that accepted snapshot.
+Synthetic P8 tools passed20 tests in official GREEN/REFACTOR, then new provenance safeguards
+were requested before source freeze. Report assembly's first25-test combined run found a
+metadata validation gap; no report output or actual measurement has been accepted.
+Current P8 snapshot6cd4fac includes the D31 local-window implementation (f60a896), a third
+saturation fixture with two high nonpivot/root path edges, exact signed-order mutation probes
+(601f2b0), and separate multiseed/report tools. Its targeted Actions result is pending.
+The local portable checks used fabricated data and mocked processes only:25 multiseed tests
+plus10 report tests passed, and Ruff passed. No local actual benchmark or real-data fit ran.
+A subsequent workflow-entry review found that the report attempted to read its plan before
+fetching the checked artifact, and that the upload glob omitted end-environment JSON; these
+operational gaps are being fixed before source freeze and any actual pilot.
+No new correctness, performance or full reproduction verdict is claimed yet. The planning text below records the
 accepted work order; its original planning-only introduction is a historical checkpoint.
 
 ## Next reproduction plan (2026-12-02; planning only)

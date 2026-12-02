@@ -26,3 +26,6 @@
 | [0006](0006-diagnostics-compiled-out-for-timing.ja.md) | 計測用ビルドでは診断をコンパイルで除く | Accepted |
 | [0007](0007-no-fast-math.ja.md) | fast-math を使わない。正しさの検証では IEEE-754 の意味を保つ | Accepted |
 | [0008](0008-mode-a-outer-base-case-variants.ja.md) | Mode A の外側の基底ケース:忠実なスキャン版 Dijkstra と、逸脱 D-1 としての二分ヒープ版 | Accepted |
+| [0009](0009-outward-rounded-forest-gaps.ja.md) | 森の差分の外向き丸め | Accepted |
+| [0010](0010-wide-owner-calendar-keys.ja.md) | owner/calendar の広いキー | Accepted |
+| [0011](0011-p8-model-and-input-contracts.ja.md) | P8 の数値モデルと入力契約 | Accepted |
