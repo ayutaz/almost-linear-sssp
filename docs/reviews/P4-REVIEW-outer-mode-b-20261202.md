@@ -3,7 +3,7 @@
 ## Verdict
 
 **INCONCLUSIVE pending stronger targeted checks and the full CI/sanitizer gates.** The first
-public review source `e050c943518e176bd63abdf3c72ea97143190336`, task run `46775753756`, passed its
+corrected-fixture source `e050c943518e176bd63abdf3c72ea97143190336`, task run `46775753756`, passed its
 10/10 GREEN and 10/10 restored REFACTOR checks, and all four mutations built, restored the exact
 original source hashes, and produced archived evidence. The distance-discard and parent-edge
 mutations were detected by Catch2 assertions; the D-35 ordinary-subtraction and D-36 inverted-
@@ -81,11 +81,20 @@ parent edges and inverted D-36 deletion were detected; D-35 ordinary subtraction
 The exact original GREEN/REFACTOR events from both attempts are retained unchanged.
 
 An additional three-leaf F-star property now targets D-35 directly. Its link lengths are
-2^53 and 1, and its backing directed arcs make the unseeded hierarchy valid. The sibling
+2^53 and 1, and a physical star certifies its H5/H6 certificate-only links. It has no state
+arcs: H1/H3/H4 are vacuous, and successive DFS roots must be connected along F. The sibling
 gap must bound the exact physical walk 2^53+1; the least representable upper value is
 nextafter(2^53,+infinity). The test requires a finite gap at least that large, without
 pinning an implementation-derived distance. Ordinary nearest addition returns 2^53 and
-violates the upper-bound contract. This new eleventh item is pending Actions.
+violates the upper-bound contract. The two outer leaves are selected by their input mapping
+and adjacent ranks, without pinning which one appears first.
+
+The initial F-star version at b71d5df / task 46778607613 passed 11/11 original/restored
+checks but still detected only 3/4 mutations. Its backing state arcs allowed charged light
+crossings, so it did not isolate the mutated F-distance operation. Its archive 15554494755
+matches SHA256 `fc12d21ffeff9e5b3dee4ec6814a9d294b384b2e51e5ec6bd15a95e5dea70d8a` and CRC/source.
+All four mutations built and their source hashes were restored. The corrected certificate-only
+version keeps the same physical graph and upper-bound assertion; its outcome is pending Actions.
 
 ## Required Actions evidence
 
