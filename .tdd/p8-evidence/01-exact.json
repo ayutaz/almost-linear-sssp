@@ -1,0 +1,11 @@
+{
+  "task_id": "P8-EXACT-OPS",
+  "phases": [
+    "GREEN",
+    "REFACTOR"
+  ],
+  "test_regex": "p8 exact",
+  "targets": [
+    "sssp_unit_tests"
+  ]
+}

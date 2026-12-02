@@ -1,0 +1,276 @@
+{
+  "[\"er\",4.0,\"uniform_int\",\"uint64\",\"dijkstra-binary\",false,\"{}\"]": {
+    "alpha_by_graph_seed": {
+      "1": 1.2408577241477206
+    },
+    "alpha_mean": 1.2408577241477206,
+    "coefficient_by_graph_seed": {
+      "1": 16.392786498169404
+    },
+    "fit_observation_count": 4,
+    "graph_cluster_medians": {
+      "1": {
+        "1000": 99956.0,
+        "10000": 1428535.0,
+        "100000": 18948649.0,
+        "1000000": 577792846.0
+      }
+    },
+    "graph_seed_bootstrap": {
+      "independent_unit": "graph_seed",
+      "reason": "fewer than two graph seeds",
+      "status": "refused"
+    },
+    "graph_seed_count": 1,
+    "independent_observation_count": 4,
+    "observed_sizes": [
+      1000,
+      10000,
+      100000,
+      1000000
+    ],
+    "protocol": "preregistered",
+    "raw_trial_count": 12,
+    "series": "[\"er\",4,\"uniform_int\",\"uint64\",\"dijkstra-binary\",false,\"{}\"]",
+    "solver_cluster_medians": {
+      "1": {
+        "1000": {
+          "None": 99956.0
+        },
+        "10000": {
+          "None": 1428535.0
+        },
+        "100000": {
+          "None": 18948649.0
+        },
+        "1000000": {
+          "None": 577792846.0
+        }
+      }
+    },
+    "status": "ok"
+  },
+  "[\"er\",4.0,\"uniform_int\",\"uint64\",\"dijkstra-binary\",true,\"{}\"]": {
+    "observed_sizes": [
+      1000,
+      10000,
+      100000,
+      1000000
+    ],
+    "protocol": "preregistered",
+    "reason": "diagnostics timings not a Release performance sample",
+    "status": "refused"
+  },
+  "[\"er\",4.0,\"uniform_int\",\"uint64\",\"dijkstra-radix\",false,\"{}\"]": {
+    "alpha_by_graph_seed": {
+      "1": 1.3220022645779916
+    },
+    "alpha_mean": 1.3220022645779916,
+    "coefficient_by_graph_seed": {
+      "1": 5.988148022823808
+    },
+    "fit_observation_count": 4,
+    "graph_cluster_medians": {
+      "1": {
+        "1000": 66304.0,
+        "10000": 957887.0,
+        "100000": 20919786.0,
+        "1000000": 605061647.0
+      }
+    },
+    "graph_seed_bootstrap": {
+      "independent_unit": "graph_seed",
+      "reason": "fewer than two graph seeds",
+      "status": "refused"
+    },
+    "graph_seed_count": 1,
+    "independent_observation_count": 4,
+    "observed_sizes": [
+      1000,
+      10000,
+      100000,
+      1000000
+    ],
+    "protocol": "preregistered",
+    "raw_trial_count": 12,
+    "series": "[\"er\",4,\"uniform_int\",\"uint64\",\"dijkstra-radix\",false,\"{}\"]",
+    "solver_cluster_medians": {
+      "1": {
+        "1000": {
+          "None": 66304.0
+        },
+        "10000": {
+          "None": 957887.0
+        },
+        "100000": {
+          "None": 20919786.0
+        },
+        "1000000": {
+          "None": 605061647.0
+        }
+      }
+    },
+    "status": "ok"
+  },
+  "[\"er\",4.0,\"uniform_int\",\"uint64\",\"dijkstra-radix\",true,\"{}\"]": {
+    "observed_sizes": [
+      1000,
+      10000,
+      100000,
+      1000000
+    ],
+    "protocol": "preregistered",
+    "reason": "diagnostics timings not a Release performance sample",
+    "status": "refused"
+  },
+  "[\"er\",4.0,\"uniform_int\",\"uint64\",\"paper-experimental\",false,\"{\\\"setting\\\":\\\"q03-both-forced-b64-l4\\\"}\"]": {
+    "expected_sizes": [
+      1000,
+      10000,
+      100000,
+      1000000
+    ],
+    "observed_sizes": [
+      1000,
+      10000,
+      100000
+    ],
+    "protocol": "preregistered",
+    "reason": "protocol requires the complete size set",
+    "status": "refused"
+  },
+  "[\"er\",4.0,\"uniform_int\",\"uint64\",\"paper-experimental\",true,\"{\\\"setting\\\":\\\"q03-both-forced-b64-l4\\\"}\"]": {
+    "observed_sizes": [
+      1000,
+      10000,
+      100000
+    ],
+    "protocol": "preregistered",
+    "reason": "diagnostics timings not a Release performance sample",
+    "status": "refused"
+  },
+  "[\"er\",4.0,\"uniform_int\",\"uint64\",\"paper-faithful-d1\",false,\"{}\"]": {
+    "alpha_by_graph_seed": {
+      "1": 1.1923755914250078
+    },
+    "alpha_mean": 1.1923755914250078,
+    "coefficient_by_graph_seed": {
+      "1": 89.93448734163312
+    },
+    "fit_observation_count": 4,
+    "graph_cluster_medians": {
+      "1": {
+        "1000": 395428.0,
+        "10000": 4788352.0,
+        "100000": 63715662.0,
+        "1000000": 1573859691.0
+      }
+    },
+    "graph_seed_bootstrap": {
+      "independent_unit": "graph_seed",
+      "reason": "fewer than two graph seeds",
+      "status": "refused"
+    },
+    "graph_seed_count": 1,
+    "independent_observation_count": 4,
+    "observed_sizes": [
+      1000,
+      10000,
+      100000,
+      1000000
+    ],
+    "protocol": "preregistered",
+    "raw_trial_count": 12,
+    "series": "[\"er\",4,\"uniform_int\",\"uint64\",\"paper-faithful-d1\",false,\"{}\"]",
+    "solver_cluster_medians": {
+      "1": {
+        "1000": {
+          "None": 395428.0
+        },
+        "10000": {
+          "None": 4788352.0
+        },
+        "100000": {
+          "None": 63715662.0
+        },
+        "1000000": {
+          "None": 1573859691.0
+        }
+      }
+    },
+    "status": "ok"
+  },
+  "[\"er\",4.0,\"uniform_int\",\"uint64\",\"paper-faithful-d1\",true,\"{}\"]": {
+    "observed_sizes": [
+      1000,
+      10000,
+      100000,
+      1000000
+    ],
+    "protocol": "preregistered",
+    "reason": "diagnostics timings not a Release performance sample",
+    "status": "refused"
+  },
+  "[\"er\",4.0,\"uniform_int\",\"uint64\",\"practical-local\",false,\"{}\"]": {
+    "alpha_by_graph_seed": {
+      "1": 1.2372216328644194
+    },
+    "alpha_mean": 1.2372216328644194,
+    "coefficient_by_graph_seed": {
+      "1": 1571.4227185780321
+    },
+    "fit_observation_count": 4,
+    "graph_cluster_medians": {
+      "1": {
+        "1000": 8118595.0,
+        "10000": 132760346.0,
+        "100000": 2642741633.0,
+        "1000000": 39861858472.0
+      }
+    },
+    "graph_seed_bootstrap": {
+      "independent_unit": "graph_seed",
+      "reason": "fewer than two graph seeds",
+      "status": "refused"
+    },
+    "graph_seed_count": 1,
+    "independent_observation_count": 4,
+    "observed_sizes": [
+      1000,
+      10000,
+      100000,
+      1000000
+    ],
+    "protocol": "preregistered",
+    "raw_trial_count": 12,
+    "series": "[\"er\",4,\"uniform_int\",\"uint64\",\"practical-local\",false,\"{}\"]",
+    "solver_cluster_medians": {
+      "1": {
+        "1000": {
+          "None": 8118595.0
+        },
+        "10000": {
+          "None": 132760346.0
+        },
+        "100000": {
+          "None": 2642741633.0
+        },
+        "1000000": {
+          "None": 39861858472.0
+        }
+      }
+    },
+    "status": "ok"
+  },
+  "[\"er\",4.0,\"uniform_int\",\"uint64\",\"practical-local\",true,\"{}\"]": {
+    "observed_sizes": [
+      1000,
+      10000,
+      100000,
+      1000000
+    ],
+    "protocol": "preregistered",
+    "reason": "diagnostics timings not a Release performance sample",
+    "status": "refused"
+  }
+}

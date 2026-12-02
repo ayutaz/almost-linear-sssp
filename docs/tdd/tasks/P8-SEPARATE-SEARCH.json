@@ -1,0 +1,71 @@
+{
+  "id": "P8-SEPARATE-SEARCH",
+  "spec": "Separate-grid joins retain their exact classes while actual comparator counts are bounded by the local rv/Rv calendar window instead of the whole piece table",
+  "paper_ref": "Sec 8.2 paragraph before Lemma 8.4; D-31",
+  "files": {
+    "impl": [
+      "src/paper/outer/scales.cpp"
+    ],
+    "tests": [
+      "tests/unit/paper/outer/test_p8_separate_search.cpp"
+    ]
+  },
+  "phase": "DONE",
+  "events": [
+    {
+      "phase": "RED",
+      "tests": [
+        "unit:p8 separate bounded search matches full range - std::uint64_t",
+        "unit:p8 separate bounded search matches full range - double",
+        "unit:p8 separate long piece tail uses a local window",
+        "unit:p8 separate saturated sentinel remains a valid bounded endpoint"
+      ],
+      "command": "ctest --preset ci -R 'p8 separate' --no-tests=error --output-on-failure",
+      "exit_code": 8,
+      "reason": "The old full-piece search does not provide the required nonzero bounded-search diagnostics; class-equivalence and valid-fixture assertions must also be inspected.",
+      "timestamp": "2026-12-02T14:05:09+00:00",
+      "output_tail": "\n===============================================================================\ntest cases:   1 |   0 passed | 1 failed\nassertions: 958 | 955 passed | 3 failed\n\n\n\n0% tests passed, 4 tests failed out of 4\n\nLabel Time Summary:\nunit    =   0.04 sec*proc (4 tests)\n\nTotal Test time (real) =   0.03 sec\n\nThe following tests FAILED:\n\t662 - unit:p8 separate bounded search matches full range - std::uint64_t (Failed) unit\n\t663 - unit:p8 separate bounded search matches full range - double (Failed) unit\n\t664 - unit:p8 separate long piece tail uses a local window (Failed) unit\n\t665 - unit:p8 separate saturated sentinel remains a valid bounded endpoint (Failed) unit\nErrors while running CTest"
+    },
+    {
+      "phase": "RED",
+      "tests": [
+        "unit:p8 separate bounded search matches full range - std::uint64_t",
+        "unit:p8 separate bounded search matches full range - double",
+        "unit:p8 separate long piece tail uses a local window",
+        "unit:p8 separate saturated sentinel remains a valid bounded endpoint"
+      ],
+      "command": "ctest --preset ci -R 'p8 separate' --no-tests=error --output-on-failure",
+      "exit_code": 8,
+      "reason": "Recheck intended missing-counter RED after fixing the fixture: its final 2^55 edge was previously unused, so the claimed saturated endpoint witness did not hold. The corrected legal 16-vertex path must reach the unchanged saturation assertion and then the specified counter failures.",
+      "timestamp": "2026-12-02T14:37:34+00:00",
+      "output_tail": "\n===============================================================================\ntest cases:   1 |   0 passed | 1 failed\nassertions: 958 | 955 passed | 3 failed\n\n\n\n0% tests passed, 4 tests failed out of 4\n\nLabel Time Summary:\nunit    =   0.07 sec*proc (4 tests)\n\nTotal Test time (real) =   0.04 sec\n\nThe following tests FAILED:\n\t666 - unit:p8 separate bounded search matches full range - std::uint64_t (Failed) unit\n\t667 - unit:p8 separate bounded search matches full range - double (Failed) unit\n\t668 - unit:p8 separate long piece tail uses a local window (Failed) unit\n\t669 - unit:p8 separate saturated sentinel remains a valid bounded endpoint (Failed) unit\nErrors while running CTest"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "unit:p8 separate bounded search matches full range - std::uint64_t",
+        "unit:p8 separate bounded search matches full range - double",
+        "unit:p8 separate long piece tail uses a local window",
+        "unit:p8 separate saturated sentinel remains a valid bounded endpoint"
+      ],
+      "command": "ctest --preset ci -R 'p8 separate' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T15:15:03+00:00",
+      "output_tail": "Test project ./build/ci\n    Start 667: unit:p8 separate bounded search matches full range - std::uint64_t\n    Start 668: unit:p8 separate bounded search matches full range - double\n    Start 669: unit:p8 separate long piece tail uses a local window\n    Start 670: unit:p8 separate saturated sentinel remains a valid bounded endpoint\n1/4 Test #667: unit:p8 separate bounded search matches full range - std::uint64_t .....   Passed    0.01 sec\n2/4 Test #668: unit:p8 separate bounded search matches full range - double ............   Passed    0.01 sec\n3/4 Test #670: unit:p8 separate saturated sentinel remains a valid bounded endpoint ...   Passed    0.01 sec\n4/4 Test #669: unit:p8 separate long piece tail uses a local window ...................   Passed    0.02 sec\n\n100% tests passed out of 4\n\nLabel Time Summary:\nunit    =   0.06 sec*proc (4 tests)\n\nTotal Test time (real) =   0.04 sec"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "unit:p8 separate bounded search matches full range - std::uint64_t",
+        "unit:p8 separate bounded search matches full range - double",
+        "unit:p8 separate long piece tail uses a local window",
+        "unit:p8 separate saturated sentinel remains a valid bounded endpoint"
+      ],
+      "command": "ctest --preset ci -R 'p8 separate' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T15:15:03+00:00",
+      "output_tail": "Test project ./build/ci\n    Start 669: unit:p8 separate long piece tail uses a local window\n    Start 667: unit:p8 separate bounded search matches full range - std::uint64_t\n    Start 670: unit:p8 separate saturated sentinel remains a valid bounded endpoint\n    Start 668: unit:p8 separate bounded search matches full range - double\n1/4 Test #667: unit:p8 separate bounded search matches full range - std::uint64_t .....   Passed    0.01 sec\n2/4 Test #670: unit:p8 separate saturated sentinel remains a valid bounded endpoint ...   Passed    0.01 sec\n3/4 Test #668: unit:p8 separate bounded search matches full range - double ............   Passed    0.01 sec\n4/4 Test #669: unit:p8 separate long piece tail uses a local window ...................   Passed    0.02 sec\n\n100% tests passed out of 4\n\nLabel Time Summary:\nunit    =   0.06 sec*proc (4 tests)\n\nTotal Test time (real) =   0.04 sec"
+    }
+  ],
+  "commit": "84f29361d4a0ac9cb158412ce4f337f15ed9a0ae"
+}

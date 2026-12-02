@@ -1,0 +1,11 @@
+{
+  "task_id": "P8-ESTIMATE-BOUNDARIES",
+  "phases": [
+    "GREEN",
+    "REFACTOR"
+  ],
+  "test_regex": "p8 estimate",
+  "targets": [
+    "sssp_unit_tests"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "analysis_only": true,
+  "analysis_source": "1b6a6cfc64f262144e51f2d9fb35ea5e9653ce47",
+  "checked_binary_archive_sha256": "fcc324509b36650aede8c7a1ff83f5c9ab660909bbf4a5be6a83a93e26dda830",
+  "checked_binary_manifest_sha256": "ec7ac718a69c8635d50a0bda602b645935cc2e8642538ae2e8cce0b0b27681ab",
+  "curve_count": 6,
+  "measured_source": "364834b58876ebe9033d77dbc357ad01438fcaa5",
+  "measurements_restarted": false,
+  "phase": "main",
+  "protocol_ref": "1b6a6cfc64f262144e51f2d9fb35ea5e9653ce47",
+  "run_attempt": 1,
+  "status": "complete",
+  "version": 1,
+  "workflow_head_sha": "1b6a6cfc64f262144e51f2d9fb35ea5e9653ce47",
+  "workflow_ref": "refs/heads/wip/p8-main-20261203",
+  "workflow_run": 46928530795
+}

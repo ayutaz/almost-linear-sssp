@@ -2,6 +2,10 @@
 
 **English** | [日本語](README.ja.md) | [简体中文](README.zh-CN.md)
 
+## P8 follow-up (2026-12-03)
+
+P8 repairs and finite model/semantic checks are recorded in the [scoped results](reports/p8-results.md). The registered main study and final CI/sanitizer gates succeeded on GitHub Actions: all 480 main processes completed with zero failures or missing processes. The accepted pilot and its four failed million-vertex cases remain separate. General-real correctness, termination and the complete expected-work ledger remain unresolved. This does not establish full paper reproduction. The earlier 95.15% line-coverage result belongs to its original snapshot; P8 coverage was not remeasured.
+
 This page explains what lives under `docs/`, who each part is for, and the order to read it in.
 For the project overview, see the [top-level README](../README.md).
 

@@ -1,0 +1,22 @@
+{
+  "analysis_only": true,
+  "analysis_source": "f48c7f95b49d9cdf54d0df66cf0d775969ae7b12",
+  "curve_count": 1,
+  "curves": [
+    "er--d4--g1"
+  ],
+  "failure_records": 4,
+  "measured_source": "364834b58876ebe9033d77dbc357ad01438fcaa5",
+  "phase": "pilot",
+  "protocol_ref": "f48c7f95b49d9cdf54d0df66cf0d775969ae7b12",
+  "raw_record_count": 114,
+  "raw_records_preserved": true,
+  "run_attempt": 1,
+  "status": "complete",
+  "usable_record_count": 114,
+  "version": 1,
+  "vm_instance_nonces": {
+    "er--d4--g1": "19583583d3dd479b80bc199f7ceb0a5b"
+  },
+  "workflow_run": 46914954660
+}

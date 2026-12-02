@@ -1,0 +1,125 @@
+{
+  "analysis": {
+    "bytes": 84922689,
+    "gzip_bytes": 467614,
+    "parts": [
+      {
+        "bytes": 467614,
+        "path": "analysis.json.gz.part-0001",
+        "sha256": "804f37b0ab624593ec211ac17b7fbf610b25e19a4828f20e0c3edb98df7c4818"
+      }
+    ],
+    "sha256": "905c9598ca381f1954f61a269a9e388dc002845723f6db54a0c9b8659c299946"
+  },
+  "decompressed_analysis_privacy_findings": 0,
+  "fits_projection": "fits.json contains the exact analysis.fits object; JSON whitespace normalized",
+  "origin": "GitHub Actions computed analysis; copied without recomputing fits",
+  "original_metadata_members": [
+    {
+      "bytes": 780,
+      "path": "provenance.json",
+      "sha256": "997da50e2c3efe3f43396e88762fdc6b24c9bd3caf917e7cafd97e2a50f659f6"
+    },
+    {
+      "bytes": 585,
+      "path": "report.json",
+      "sha256": "1e21a935d243417bd962c67a6b3fcd618c498ba76b738106d54a3d30eace71df"
+    },
+    {
+      "bytes": 604,
+      "path": "success.json",
+      "sha256": "0ef0bb7e55f3ad20a88217275b8a8707e54171d9384b915c8efcda76cb40fbe7"
+    },
+    {
+      "bytes": 1355,
+      "path": "replay-receipt.json",
+      "sha256": "26438087850248aaeb44d31919f6488e658cd81516e428051d5346a41aa0c09b"
+    },
+    {
+      "bytes": 1401,
+      "path": "replay-success.json",
+      "sha256": "d830eca3850d568c83ea3a711c4d24722b2faf63689c405275c21cef092c7bec"
+    },
+    {
+      "bytes": 45473,
+      "path": "inventory/er--d4--g1.json",
+      "sha256": "aebb35733907711d72c5c85f1b34b537a2ac5747b78ccbff4d462b4ea376c1e7"
+    }
+  ],
+  "phase": "pilot",
+  "provider_receipt": {
+    "artifacts": [
+      {
+        "artifact_id": 15629244947,
+        "bytes": 2672608,
+        "members": [
+          {
+            "bytes": 120815780,
+            "name": "all-records.jsonl",
+            "sha256": "8ea079361b4e652fc31b96e703a9f22bf72b0afe730cd0b58b26dc5cbfb4b8d1"
+          },
+          {
+            "bytes": 84922689,
+            "name": "analysis.json",
+            "sha256": "905c9598ca381f1954f61a269a9e388dc002845723f6db54a0c9b8659c299946"
+          },
+          {
+            "bytes": 45473,
+            "name": "inventory/er--d4--g1.json",
+            "sha256": "aebb35733907711d72c5c85f1b34b537a2ac5747b78ccbff4d462b4ea376c1e7"
+          },
+          {
+            "bytes": 780,
+            "name": "provenance.json",
+            "sha256": "997da50e2c3efe3f43396e88762fdc6b24c9bd3caf917e7cafd97e2a50f659f6"
+          },
+          {
+            "bytes": 111865726,
+            "name": "raw/er--d4--g1.jsonl",
+            "sha256": "12af10d31342dd31352c76f67278635f69f2333955badf4f3d27eff044ce3cac"
+          },
+          {
+            "bytes": 47502,
+            "name": "receipts/er--d4--g1.jsonl",
+            "sha256": "98980a319004ab7da099c09165099679ebdb5b243a67483a800ca135a676af5a"
+          },
+          {
+            "bytes": 1355,
+            "name": "replay-receipt.json",
+            "sha256": "26438087850248aaeb44d31919f6488e658cd81516e428051d5346a41aa0c09b"
+          },
+          {
+            "bytes": 1401,
+            "name": "replay-success.json",
+            "sha256": "d830eca3850d568c83ea3a711c4d24722b2faf63689c405275c21cef092c7bec"
+          },
+          {
+            "bytes": 585,
+            "name": "report.json",
+            "sha256": "1e21a935d243417bd962c67a6b3fcd618c498ba76b738106d54a3d30eace71df"
+          },
+          {
+            "bytes": 604,
+            "name": "success.json",
+            "sha256": "0ef0bb7e55f3ad20a88217275b8a8707e54171d9384b915c8efcda76cb40fbe7"
+          },
+          {
+            "bytes": 120815780,
+            "name": "usable.jsonl",
+            "sha256": "8ea079361b4e652fc31b96e703a9f22bf72b0afe730cd0b58b26dc5cbfb4b8d1"
+          }
+        ],
+        "name": "p8-report-replay-46926710245-1",
+        "sha256": "b7adfddf2f58a0039da1bbedd94bcf5e84772829cfe2e8323cb4285da5f8a4ec"
+      }
+    ],
+    "attempt": 1,
+    "conclusion": "success",
+    "phase": "pilot",
+    "run": 46926710245,
+    "source": "364834b58876ebe9033d77dbc357ad01438fcaa5",
+    "workflow_head_sha": "f48c7f95b49d9cdf54d0df66cf0d775969ae7b12"
+  },
+  "raw_benchmark_records": "not committed; original provider artifacts remain separately identified",
+  "version": 1
+}

@@ -2,6 +2,10 @@
 
 **English** | [日本語](README.ja.md) | [简体中文](README.zh-CN.md)
 
+## P8 follow-up (2026-12-03)
+
+P8 repairs and finite model/semantic checks are recorded in the [scoped results](docs/reports/p8-results.md). The registered main study and final CI/sanitizer gates succeeded on GitHub Actions: all 480 main processes completed with zero failures or missing processes. The accepted pilot and its four failed million-vertex cases remain separate. General-real correctness, termination and the complete expected-work ledger remain unresolved. This does not establish full paper reproduction. The earlier 95.15% line-coverage result belongs to its original snapshot; P8 coverage was not remeasured.
+
 An independent reproduction, verification and benchmark project for the paper
 **"Linear Single-Source Shortest Path, Almost"** by Iman Gholami and MohammadTaghi Hajiaghayi
 ([arXiv:2611.34911v1](https://arxiv.org/abs/2611.34911)).

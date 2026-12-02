@@ -2,6 +2,10 @@
 
 [English](README.md) | **日本語** | [简体中文](README.zh-CN.md)
 
+## P8の追加調査（2026-12-03）
+
+P8の修正と有限範囲のモデル・入力契約の検証は[限定した結果報告](docs/reports/p8-results.ja.md)にまとめた。事前登録した本実験と最終CI/sanitizerはGitHub Actionsで成功し、本実験480プロセスは全件完了、失敗・欠落0件だった。受理済み予備実験と100万頂点の失敗4件は別に保持する。一般実数の正しさ、停止性、実装全体の期待計算量の義務は未解決で、論文の完全再現は確立していない。 既存の行カバレッジ95.15%は以前のスナップショットの値で、P8で再計測していない。
+
 Iman Gholami と MohammadTaghi Hajiaghayi の論文 **「Linear Single-Source Shortest Path, Almost」**
 ([arXiv:2611.34911v1](https://arxiv.org/abs/2611.34911))を、独立に再現・検証し、性能を測るプロジェクトです。
 

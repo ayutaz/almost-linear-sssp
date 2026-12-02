@@ -1,0 +1,34 @@
+{
+  "task_id": "P8-CORE-MUTATIONS",
+  "phases": [
+    "GREEN",
+    "REFACTOR"
+  ],
+  "test_regex": "p8 (exact|separate)",
+  "targets": [
+    "sssp_unit_tests"
+  ],
+  "mutations": [
+    {
+      "name": "exact-signed-positive-only",
+      "file": "src/paper/model/exact_ops.hpp",
+      "before": "return less(add(lhs.positive(), rhs.negative()), add(rhs.positive(), lhs.negative()));",
+      "after": "return less(add(lhs.positive(), lhs.negative()), add(rhs.positive(), lhs.negative()));",
+      "test_regex": "p8 exact signed order"
+    },
+    {
+      "name": "exact-infinity-becomes-zero",
+      "file": "src/paper/model/exact_ops.hpp",
+      "before": "if (lhs.is_infinite() || rhs.is_infinite()) return infinity();",
+      "after": "if (lhs.is_infinite() || rhs.is_infinite()) return zero();",
+      "test_regex": "p8 exact production core handles"
+    },
+    {
+      "name": "separate-widens-to-whole-piece",
+      "file": "src/paper/outer/scales.cpp",
+      "before": "std::upper_bound(first, last, w,",
+      "after": "std::upper_bound(first, table.end(), w,",
+      "test_regex": "p8 separate long piece tail"
+    }
+  ]
+}

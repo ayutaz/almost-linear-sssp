@@ -2,6 +2,10 @@
 
 [English](README.md) | [日本語](README.ja.md) | **简体中文**
 
+## P8后续调查（2026-12-03）
+
+P8修复及有限范围的模型与输入契约验证见[限定结果报告](docs/reports/p8-results.zh-CN.md)。预注册主实验及最终CI/sanitizer均已在GitHub Actions上成功：主实验480个进程全部完成，失败与缺失均为0。已接受的pilot及百万顶点失败4例单独保留。一般实数正确性、终止性及完整期望工作量账本仍未解决，尚未确立论文完整复现。 既有95.15%行覆盖率属于原快照，P8没有重新测量覆盖率。
+
 本项目独立复现、验证并评测论文
 **"Linear Single-Source Shortest Path, Almost"**(作者 Iman Gholami、MohammadTaghi Hajiaghayi,
 [arXiv:2611.34911v1](https://arxiv.org/abs/2611.34911))。

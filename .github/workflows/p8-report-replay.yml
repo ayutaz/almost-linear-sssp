@@ -1,0 +1,248 @@
+name: p8 report replay
+run-name: >-
+  p8 analysis-only replay measured-run ${{ inputs.measured_run || '46914954660' }}
+  analysis ${{ github.sha }}
+
+on:
+  push:
+    branches:
+      - "wip/p8-replay-*"
+  workflow_dispatch:
+    inputs:
+      measured_run:
+        description: "Immutable completed measurement workflow run"
+        required: false
+        type: string
+        default: "46914954660"
+      measured_attempt:
+        description: "Measurement workflow attempt"
+        required: false
+        type: string
+        default: "1"
+      measured_source:
+        description: "Exact source SHA used for measurement"
+        required: false
+        type: string
+        default: "364834b58876ebe9033d77dbc357ad01438fcaa5"
+      measured_head_sha:
+        description: "Optional expected measurement workflow head SHA"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: p8-report-replay-${{ github.workflow }}-${{ github.sha }}-${{ inputs.measured_run || '46914954660' }}-${{ inputs.measured_attempt || '1' }}-${{ inputs.measured_source || '364834b58876ebe9033d77dbc357ad01438fcaa5' }}
+  cancel-in-progress: false
+
+env:
+  PYTHONPATH: scripts
+  DEFAULT_MEASURED_RUN: "46914954660"
+  DEFAULT_MEASURED_ATTEMPT: "1"
+  DEFAULT_MEASURED_SOURCE: "364834b58876ebe9033d77dbc357ad01438fcaa5"
+
+jobs:
+  replay:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Resolve immutable replay inputs
+        id: inputs
+        env:
+          MEASURED_RUN_INPUT: ${{ inputs.measured_run || '' }}
+          MEASURED_ATTEMPT_INPUT: ${{ inputs.measured_attempt || '' }}
+          MEASURED_SOURCE_INPUT: ${{ inputs.measured_source || '' }}
+          MEASURED_HEAD_INPUT: ${{ inputs.measured_head_sha || '' }}
+          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          measured_run="${MEASURED_RUN_INPUT:-$DEFAULT_MEASURED_RUN}"
+          measured_attempt="${MEASURED_ATTEMPT_INPUT:-$DEFAULT_MEASURED_ATTEMPT}"
+          measured_source="${MEASURED_SOURCE_INPUT:-$DEFAULT_MEASURED_SOURCE}"
+          measured_head="${MEASURED_HEAD_INPUT:-}"
+          [[ "$measured_run" =~ ^[0-9]+$ && "$measured_run" -gt 0 ]]
+          [[ "$measured_attempt" =~ ^[0-9]+$ && "$measured_attempt" -gt 0 ]]
+          [[ "$measured_source" =~ ^[0-9a-f]{40}$ ]]
+          mkdir -p .cache/p8-replay-run
+          gh api "repos/$REPOSITORY/actions/runs/$measured_run" > .cache/p8-replay-run/run.json
+          gh api "repos/$REPOSITORY/actions/runs/$measured_run/attempts/$measured_attempt" > .cache/p8-replay-run/attempt.json
+          uv run python - .cache/p8-replay-run/run.json .cache/p8-replay-run/attempt.json \
+            "$measured_run" "$measured_attempt" "$measured_source" "$measured_head" <<'PY'
+          import json
+          import re
+          import sys
+          from pathlib import Path
+
+          run_path, attempt_path, run_id, attempt, source, expected_head = sys.argv[1:]
+          run = json.loads(Path(run_path).read_text(encoding="utf-8"))
+          run_attempt = json.loads(Path(attempt_path).read_text(encoding="utf-8"))
+          if run.get("id") != int(run_id) or run_attempt.get("id") != int(run_id):
+              raise SystemExit("measurement run metadata has the wrong id")
+          if run_attempt.get("run_attempt") != int(attempt):
+              raise SystemExit("measurement attempt metadata has the wrong attempt")
+          if run.get("status") != "completed" or run_attempt.get("status") != "completed":
+              raise SystemExit("measurement workflow attempt is not completed")
+          if run.get("path") != ".github/workflows/p8-multiseed.yml" or run_attempt.get("path") != run.get("path"):
+              raise SystemExit("measurement run is not the standard P8 workflow")
+          head = run.get("head_sha")
+          if not isinstance(head, str) or re.fullmatch(r"[0-9a-f]{40}", head) is None:
+              raise SystemExit("measurement workflow head SHA is not exact lowercase SHA-1")
+          if run_attempt.get("head_sha") != head:
+              raise SystemExit("measurement run and attempt heads differ")
+          if expected_head and expected_head != head:
+              raise SystemExit("measurement workflow head does not match the requested head")
+          Path(".cache/p8-replay-run/head.sha").write_text(head + "\n", encoding="utf-8")
+          with Path(__import__("os").environ["GITHUB_ENV"]).open("a", encoding="utf-8") as env:
+              env.write(f"MEASURED_RUN={int(run_id)}\n")
+              env.write(f"MEASURED_ATTEMPT={int(attempt)}\n")
+              env.write(f"MEASURED_SOURCE={source}\n")
+              env.write(f"PILOT_HEAD_SHA={head}\n")
+          PY
+
+      - name: Prepare the immutable analysis checkout and pilot plan
+        run: |
+          set -euo pipefail
+          ANALYSIS_SOURCE="$GITHUB_SHA"
+          [[ "$ANALYSIS_SOURCE" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags origin "$MEASURED_SOURCE"
+          test "$(git rev-parse FETCH_HEAD)" = "$MEASURED_SOURCE"
+          git diff --exit-code "$MEASURED_SOURCE" "$ANALYSIS_SOURCE" -- scripts/bench
+          uv sync --locked
+          mkdir -p .cache/p8-replay-plan
+          uv run python -m bench.p8_multiseed plan --phase pilot --out .cache/p8-replay-plan/plan.json
+
+      - name: Fetch and strictly replay the immutable pilot cohort
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          ANALYSIS_SOURCE: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          uv run python scripts/ci/p8_report.py \
+            --phase pilot \
+            --plan .cache/p8-replay-plan/plan.json \
+            --artifacts-root .cache/p8-replay-curves \
+            --output-root results/p8-report \
+            --measured-source "$MEASURED_SOURCE" \
+            --analysis-source "$ANALYSIS_SOURCE" \
+            --protocol-ref "$ANALYSIS_SOURCE" \
+            --workflow-run "$MEASURED_RUN" \
+            --attempt "$MEASURED_ATTEMPT" \
+            --workflow-ref "$GITHUB_WORKFLOW_REF" \
+            --workflow-head-sha "$PILOT_HEAD_SHA" \
+            --repository "$REPOSITORY" \
+            --download-artifacts
+
+      - name: Bind replay success to the verified provider cohort
+        run: |
+          set -euo pipefail
+          ANALYSIS_SOURCE="$GITHUB_SHA"
+          uv run python - .cache/p8-replay-curves/_provider-artifact-catalog.json \
+            .cache/p8-replay-plan/plan.json results/p8-report/provenance.json results/p8-report/report.json \
+            results/p8-report/success.json "$MEASURED_RUN" "$MEASURED_ATTEMPT" \
+            "$MEASURED_SOURCE" "$ANALYSIS_SOURCE" "$PILOT_HEAD_SHA" <<'PY'
+          import json
+          import os
+          import re
+          import sys
+          from pathlib import Path
+
+          catalog_path, plan_path, provenance_path, report_path, success_path, run_id, attempt, source, analysis, head = sys.argv[1:]
+          catalog = json.loads(Path(catalog_path).read_text(encoding="utf-8"))
+          plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
+          provenance = json.loads(Path(provenance_path).read_text(encoding="utf-8"))
+          report = json.loads(Path(report_path).read_text(encoding="utf-8"))
+          success = json.loads(Path(success_path).read_text(encoding="utf-8"))
+          if catalog.get("workflow_run") != int(run_id) or catalog.get("run_attempt") != int(attempt):
+              raise SystemExit("provider catalog is bound to a different measurement attempt")
+          if catalog.get("workflow_head_sha") != head:
+              raise SystemExit("provider catalog is bound to a different measurement head")
+          artifacts = catalog.get("artifacts")
+          curves = plan.get("curves")
+          if not isinstance(curves, list) or not curves or any(not isinstance(item, dict) or not isinstance(item.get("curve_id"), str) for item in curves):
+              raise SystemExit("canonical replay plan has no valid curve catalog")
+          expected_names = {f"p8-pilot-{item['curve_id']}-{source}" for item in curves}
+          expected_names.add(f"p8-pilot-checked-{source}")
+          if not isinstance(artifacts, list) or len(artifacts) != len(expected_names):
+              raise SystemExit("provider catalog does not contain the complete pilot cohort")
+          artifact_names = [item.get("artifact_name") for item in artifacts if isinstance(item, dict)]
+          if set(artifact_names) != expected_names or len(artifact_names) != len(set(artifact_names)):
+              raise SystemExit("provider catalog has missing, duplicate, or extra artifacts")
+          provider_artifacts = []
+          for item in artifacts:
+              if not isinstance(item, dict):
+                  raise SystemExit("provider catalog contains a malformed artifact")
+              artifact_id = item.get("artifact_id")
+              digest = item.get("github_digest")
+              name = item.get("artifact_name")
+              if not isinstance(artifact_id, int) or artifact_id <= 0 or not isinstance(name, str):
+                  raise SystemExit("provider artifact identity is malformed")
+              if not isinstance(digest, str) or re.fullmatch(r"sha256:[0-9a-f]{64}", digest) is None:
+                  raise SystemExit("provider artifact digest is malformed")
+              if name not in expected_names:
+                  raise SystemExit("provider catalog contains an unexpected artifact")
+              provider_digest = item.get("provider_digest")
+              provider_size = item.get("provider_size")
+              if provider_digest != digest or not isinstance(provider_size, int) or provider_size < 0:
+                  raise SystemExit("provider artifact checksum or size is not independently verified")
+              provider_artifacts.append({
+                  "artifact_id": artifact_id,
+                  "artifact_name": name,
+                  "github_digest": digest,
+                  "provider_digest": provider_digest,
+                  "provider_size": provider_size,
+              })
+          if provenance.get("status") != "complete" or provenance.get("analysis_only") is not True or provenance.get("measurements_restarted") is not False:
+              raise SystemExit("strict replay provenance is incomplete")
+          if report.get("status") != "complete" or success.get("success") is not True:
+              raise SystemExit("strict replay report has no successful marker")
+          if provenance.get("measured_source") != source or provenance.get("analysis_source") != analysis:
+              raise SystemExit("replay source provenance is inconsistent")
+          receipt = {
+              "version": 1,
+              "status": "complete",
+              "success": True,
+              "analysis_only": True,
+              "measurements_restarted": False,
+              "measured_source": source,
+              "analysis_source": analysis,
+              "original_workflow_run": int(run_id),
+              "original_run_attempt": int(attempt),
+              "original_workflow_head_sha": head,
+              "original_workflow_path": ".github/workflows/p8-multiseed.yml",
+              "replay_workflow_run": int(os.environ["GITHUB_RUN_ID"]),
+              "replay_run_attempt": int(os.environ["GITHUB_RUN_ATTEMPT"]),
+              "replay_workflow_head_sha": analysis,
+              "provider_artifacts": sorted(provider_artifacts, key=lambda value: value["artifact_name"]),
+          }
+          out = Path("results/p8-report/replay-receipt.json")
+          out.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          marker = dict(receipt)
+          marker["marker"] = "strict-analysis-replay-success"
+          Path("results/p8-report/replay-success.json").write_text(json.dumps(marker, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          PY
+
+      - name: Upload the strict replay report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p8-report-replay-${{ github.run_id }}-${{ github.run_attempt }}
+          path: results/p8-report/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 30

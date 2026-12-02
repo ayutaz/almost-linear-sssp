@@ -2,7 +2,11 @@
 
 **English** | [日本語](reproduction.ja.md) | [简体中文](reproduction.zh-CN.md)
 
-## Current assessment (2026-12-02, analysis complete)
+## P8 follow-up (2026-12-03)
+
+P8 repairs and finite model/semantic checks are recorded in the [scoped results](p8-results.md). The registered main study and final CI/sanitizer gates succeeded on GitHub Actions: all 480 main processes completed with zero failures or missing processes. The accepted pilot and its four failed million-vertex cases remain separate. General-real correctness, termination and the complete expected-work ledger remain unresolved. This does not establish full paper reproduction.
+
+## Previous standard-study assessment (2026-12-02, analysis complete)
 
 The planned origin/calendar, outward-rounded double-gap (D-35) and wide uint64 scaled-key
 (D-36) repairs are integrated locally. Measured correctness evidence and its limitations

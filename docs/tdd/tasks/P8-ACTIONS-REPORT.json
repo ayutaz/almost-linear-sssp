@@ -1,0 +1,263 @@
+{
+  "id": "P8-ACTIONS-REPORT",
+  "spec": "Strict analysis-only replay of the immutable pilot cohort with actual inventory provenance and separate analysis source.",
+  "paper_ref": "none",
+  "files": {
+    "impl": [
+      "scripts/ci/p8_report.py",
+      ".github/workflows/p8-multiseed.yml",
+      "scripts/ci/p8_entry.py",
+      ".github/workflows/p8-report-replay.yml"
+    ],
+    "tests": [
+      "tests/python/test_p8_report.py",
+      "tests/python/test_p8_entry.py"
+    ],
+    "covers": [
+      ".github/workflows/p8-multiseed.yml"
+    ]
+  },
+  "phase": "DONE",
+  "events": [
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_report.py -q",
+      "exit_code": 2,
+      "reason": "The new dedicated ci.p8_report API is absent before implementation; synthetic report contract tests cannot import it",
+      "timestamp": "2026-12-02T23:21:02+09:00",
+      "output_tail": "\n=================================== ERRORS ====================================\n_______________ ERROR collecting tests/python/test_p8_report.py _______________\nImportError while importing test module '.\\tests\\python\\test_p8_report.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n~/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\python\\test_p8_report.py:14: in <module>\n    from ci import p8_report as report\nE   ImportError: cannot import name 'p8_report' from 'ci' (unknown location)\n=========================== short test summary info ===========================\nERROR tests/python/test_p8_report.py\n!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_report.py tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-report-final-green-1441",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T23:41:16+09:00",
+      "output_tail": ".................................                                        [100%]"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_report.py tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-combined-final-1506",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:06:01+09:00",
+      "output_tail": "...................................                                      [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_multiseed.py tests/python/test_p8_report.py -q --basetemp .cache/pytest-p8-report-refactor-1508",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:07:39+09:00",
+      "output_tail": "...................................                                      [100%]"
+    },
+    {
+      "phase": "RED",
+      "tests": [
+        "tests/python/test_p8_report.py"
+      ],
+      "command": "uv run --offline pytest tests/python/test_p8_report.py -q",
+      "exit_code": 2,
+      "reason": "Report workflow must bootstrap the checked plan before strict artifact fetch and retain environment end evidence",
+      "timestamp": "2026-12-03T00:13:10+09:00",
+      "output_tail": "error: Failed to initialize cache at `~/cache`\n  cause: failed to open file `~/.git`: 繧｢繧ｯ繧ｻ繧ｹ縺梧拠蜷ｦ縺輔ｌ縺ｾ縺励◆縲� (os error 5)"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "tests/python/test_p8_report.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_report.py",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:17:45+09:00",
+      "output_tail": "............                                                             [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_report.py tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-refactor-1520",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:20:16+09:00",
+      "output_tail": ".....................................                                    [100%]"
+    },
+    {
+      "phase": "RED",
+      "tests": [
+        "tests/python/test_p8_report.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_report.py --basetemp .cache/pytest-p8-report-root-red",
+      "exit_code": 1,
+      "reason": "Checked artifact upload flattens the single .cache/p8 path; report bootstrap and provider validation must consume root plan and binary files",
+      "timestamp": "2026-12-03T00:24:43+09:00",
+      "output_tail": "                    \"--workflow-run\",\n                    str(WORKFLOW_RUN),\n                    \"--attempt\",\n                    str(ATTEMPT),\n                    \"--workflow-head-sha\",\n                    ANALYSIS_SOURCE,\n                ]\n            )\n            == 0\n        )\nE       AssertionError: assert 2 == 0\nE        +  where 2 = <function main at 0x000001F8246F31A0>(['--phase', 'main', '--plan', '.cache\\\\work-p8-repairs\\\\.tmp-p8-report-roundtrip\\\\plan.json', '--artifacts-root', '.cache\\\\work-p8-repairs\\\\.tmp-p8-report-roundtrip\\\\artifacts', ...])\nE        +    where <function main at 0x000001F8246F31A0> = report.main\n\ntests\\python\\test_p8_report.py:549: AssertionError\n---------------------------- Captured stdout call -----------------------------\ninvalid P8 report input: checked binary artifact is missing or duplicated\n=========================== short test summary info ===========================\nFAILED tests/python/test_p8_report.py::test_report_workflow_bootstraps_plan_before_strict_artifact_fetch_and_keeps_env_end_files\nFAILED tests/python/test_p8_report.py::test_assemble_cli_roundtrip_uses_provider_ids_and_preserves_raw_failure"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "tests/python/test_p8_report.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_report.py --basetemp .cache/pytest-p8-report-root-green-tdd",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:26:07+09:00",
+      "output_tail": "............                                                             [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "tests/python/test_p8_report.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_report.py --basetemp .cache/pytest-p8-report-root-refactor-tdd",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:26:18+09:00",
+      "output_tail": "............                                                             [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_report.py tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-final-1527",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:26:50+09:00",
+      "output_tail": ".....................................                                    [100%]"
+    },
+    {
+      "phase": "RED",
+      "tests": [
+        "tests/python/test_p8_entry.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_entry.py --basetemp .cache/pytest-p8-entry-red",
+      "exit_code": 2,
+      "reason": "P8 workflow entry must resolve pilot pushes, main protocol pushes, and explicit dispatch inputs without conflating workflow and measured source",
+      "timestamp": "2026-12-03T00:39:25+09:00",
+      "output_tail": "\n=================================== ERRORS ====================================\n_______________ ERROR collecting tests/python/test_p8_entry.py ________________\nImportError while importing test module '.\\tests\\python\\test_p8_entry.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n~/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\python\\test_p8_entry.py:9: in <module>\n    from ci import p8_entry\nE   ImportError: cannot import name 'p8_entry' from 'ci' (unknown location)\n=========================== short test summary info ===========================\nERROR tests/python/test_p8_entry.py\n!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "tests/python/test_p8_entry.py",
+        "tests/python/test_p8_report.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_entry.py tests/python/test_p8_report.py --basetemp .cache/pytest-p8-entry-green-tdd",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:43:53+09:00",
+      "output_tail": "........................                                                 [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "tests/python/test_p8_entry.py",
+        "tests/python/test_p8_report.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_entry.py tests/python/test_p8_report.py --basetemp .cache/pytest-p8-entry-refactor-tdd",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:44:04+09:00",
+      "output_tail": "........................                                                 [100%]"
+    },
+    {
+      "phase": "RED",
+      "tests": [
+        "tests/python/test_p8_entry.py",
+        "tests/python/test_p8_report.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_entry.py tests/python/test_p8_report.py --basetemp .cache/pytest-p8-entry-params-red",
+      "exit_code": 1,
+      "reason": "Dispatch inputs must be required and concurrency must separate workflow parameters sharing one head SHA",
+      "timestamp": "2026-12-03T00:45:25+09:00",
+      "output_tail": "............F............                                                [100%]\n================================== FAILURES ===================================\n_ test_dispatch_inputs_are_required_and_concurrency_keeps_entry_parameters_separate _\n\n    def test_dispatch_inputs_are_required_and_concurrency_keeps_entry_parameters_separate():\n        workflow = (Path(__file__).resolve().parents[2] / \".github/workflows/p8-multiseed.yml\").read_text(\n            encoding=\"utf-8\"\n        )\n        phase_block = workflow.split(\"      phase:\\n\", 1)[1].split(\"      source_sha:\\n\", 1)[0]\n        source_block = workflow.split(\"      source_sha:\\n\", 1)[1].split(\"      protocol_ref:\\n\", 1)[0]\n>       assert \"required: true\" in phase_block\nE       assert 'required: true' in '        description: \"Pilot first; main only after protocol registration\"\\n        required: false\\n        type: choice\\n        options: [pilot, main]\\n        default: pilot\\n'\n\ntests\\python\\test_p8_entry.py:138: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/python/test_p8_entry.py::test_dispatch_inputs_are_required_and_concurrency_keeps_entry_parameters_separate"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "tests/python/test_p8_entry.py",
+        "tests/python/test_p8_report.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_entry.py tests/python/test_p8_report.py --basetemp .cache/pytest-p8-entry-params-green-tdd",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:46:10+09:00",
+      "output_tail": ".........................                                                [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "tests/python/test_p8_entry.py",
+        "tests/python/test_p8_report.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_entry.py tests/python/test_p8_report.py --basetemp .cache/pytest-p8-entry-params-refactor-tdd",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:46:18+09:00",
+      "output_tail": ".........................                                                [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_entry.py tests/python/test_p8_report.py tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-entry-parent-1548",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:47:52+09:00",
+      "output_tail": "..................................................                       [100%]"
+    },
+    {
+      "phase": "RED",
+      "tests": [
+        "tests/python/test_p8_report.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_report.py::test_inventory_metadata_uses_outer_curve_and_does_not_require_curve_field --basetemp .cache/pytest-p8-report-inventory-red",
+      "exit_code": 1,
+      "reason": "Pilot report failure reproduced: real inventory JSON has no outer curve key; validation must bind source/run_id to the outer catalog curve without mutating inventory.",
+      "timestamp": "2026-12-03T01:26:46+09:00",
+      "output_tail": "            _digest(entry.get(\"github_digest\"), f\"{curve}.github_digest\")\n            if (\n                entry.get(\"source_sha\") != source\n                or entry.get(\"workflow_run\") != workflow_run\n                or entry.get(\"run_attempt\") != attempt\n            ):\n                raise ValueError(f\"artifact provenance mismatch for {curve}\")\n            name = entry.get(\"artifact_name\")\n            if not isinstance(name, str) or source not in name or curve not in name:\n                raise ValueError(f\"artifact name mismatch for {curve}\")\n            inventory = entry.get(\"inventory\")\n            if not isinstance(inventory, Mapping):\n                raise ValueError(f\"missing inventory metadata for {curve}\")\n            if inventory.get(\"curve\") != curve or inventory.get(\"source_sha\") != source:\n>               raise ValueError(f\"inventory provenance mismatch for {curve}\")\nE               ValueError: inventory provenance mismatch for er--d2--g1\n\nscripts\\ci\\p8_report.py:205: ValueError\n=========================== short test summary info ===========================\nFAILED tests/python/test_p8_report.py::test_inventory_metadata_uses_outer_curve_and_does_not_require_curve_field"
+    },
+    {
+      "phase": "RED",
+      "tests": [
+        "tests/python/test_p8_report.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_report.py::test_replay_workflow_is_analysis_only_and_binds_original_provider_cohort --basetemp .cache/pytest-p8-report-replay-red",
+      "exit_code": 1,
+      "reason": "Replay workflow RED: analysis-only workflow is required to bind pilot run 46914954660 and the separate analysis source.",
+      "timestamp": "2026-12-03T01:28:56+09:00",
+      "output_tail": "_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = WindowsPath('./.github/workflows/p8-report-replay.yml')\nmode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None\n\n    def open(self, mode='r', buffering=-1, encoding=None,\n             errors=None, newline=None):\n        \"\"\"\n        Open the file pointed to by this path and return a file object, as\n        the built-in open() function does.\n        \"\"\"\n        if \"b\" not in mode:\n            encoding = io.text_encoding(encoding)\n>       return io.open(self, mode, buffering, encoding, errors, newline)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       FileNotFoundError: [Errno 2] No such file or directory: '.\\\\.github\\\\workflows\\\\p8-report-replay.yml'\n\n~/pathlib.py:1013: FileNotFoundError\n=========================== short test summary info ===========================\nFAILED tests/python/test_p8_report.py::test_replay_workflow_is_analysis_only_and_binds_original_provider_cohort"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "tests/python/test_p8_report.py",
+        "tests/python/test_p8_entry.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_report.py tests/python/test_p8_entry.py --basetemp .cache/pytest-p8-replay-full2",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T01:32:16+09:00",
+      "output_tail": "...........................                                              [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "tests/python/test_p8_report.py",
+        "tests/python/test_p8_entry.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_report.py tests/python/test_p8_entry.py --basetemp .cache/pytest-p8-replay-ref",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T01:32:24+09:00",
+      "output_tail": "...........................                                              [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_report.py tests/python/test_p8_entry.py -q --basetemp .cache/pytest-p8-replay-parent-refactor-1635",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T01:33:31+09:00",
+      "output_tail": "...........................                                              [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "tests/python/test_p8_report.py",
+        "tests/python/test_p8_entry.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_report.py tests/python/test_p8_entry.py --basetemp .cache/pytest-p8-replay-ref2",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T01:33:47+09:00",
+      "output_tail": "...........................                                              [100%]"
+    }
+  ],
+  "commit": "84f29361d4a0ac9cb158412ce4f337f15ed9a0ae"
+}

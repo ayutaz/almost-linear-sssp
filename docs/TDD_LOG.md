@@ -159,6 +159,13 @@ Do not edit by hand; edit the evidence files and regenerate.
 | P6-BENCH-STANDARD | DONE | 1 | none; benchmark protocol and authorised stages 5-6 | d9bcbe4c5f1612580d6b088ef79e3cf3c7d6e77f | Run a bounded GitHub Actions standard suite with every algorithm/setting and all sizes of each input curve on one VM, exact checked-binary hashes, complete process receipts and explicit complete/failed/partial/missing/excluded inventory; never aggregate partial timing samples as successful measurements. |
 | P6-FALLBACK-SHARE-DENOM | DONE | 2 | Q-82; P4-REVIEW-outer item 16; CLAUDE fallback reporting policy | 10ef2c88b2f65c9390345b1d1ef3f97331b90b6b | Fallback tables distinguish original and contracted graph sizes and shares per reason, report full contracted fallback as one even after zero-edge contraction, and leave missing or zero denominators unknown rather than fabricating a share. |
 | P6-SCALING-TOOL | DONE | 1 | none | 3d36aba | scripts/scaling_fit.py fits c*m, c*(m + n logloglog n), c*(m + n log n), c*m log n and c*m^alpha to release timing medians and release-diag operation counts per algorithm/family/weight type, and refuses with a stated reason when there are fewer than 4 sizes, less than 2 orders of magnitude, or no recorded fallback share |
+| P8-ACTIONS-REPORT | DONE | 7 | none | 84f29361d4a0ac9cb158412ce4f337f15ed9a0ae | Strict analysis-only replay of the immutable pilot cohort with actual inventory provenance and separate analysis source. |
+| P8-CHECKED-REUSE | DONE | 6 | - | 84f29361d4a0ac9cb158412ce4f337f15ed9a0ae | Main P8 runs must strictly reuse the frozen successful pilot checked-binaries artifact when the registered protocol requests it, with complete provider and byte-level manifest verification. |
+| P8-CORE-MUTATIONS | DONE (test-only) | 0 | Sec 2 exact operations; Sec 8.2 separate search | 84f29361d4a0ac9cb158412ce4f337f15ed9a0ae | Exact signed cross addition infinity handling and bounded separate search tests detect real built defects with original source restored and retested |
+| P8-ESTIMATE-BOUNDARIES | DONE (test-only) | 0 | Sec 6.2 Algorithm 6; Q-43 | 84f29361d4a0ac9cb158412ce4f337f15ed9a0ae | Estimate preserves exact H and j radius decisions at the largest supported t and eta=256 and rejects malformed limbs |
+| P8-EXACT-OPS | DONE | 2 | Sec 2 operations on lengths and indices | 84f29361d4a0ac9cb158412ce4f337f15ed9a0ae | An isolated opaque-register prototype implements exact compare/add/copy/doubling and signed-pair algebra without scalar subtraction or production solver replacement |
+| P8-MULTISEED-TOOLS | DONE | 2 | none | 84f29361d4a0ac9cb158412ce4f337f15ed9a0ae | Separate deterministic P8 curve plans and process receipts preserve graph/solver seed axes, verified complete samples, all failure outcomes, and cluster-level summaries without changing the original cohort |
+| P8-SEPARATE-SEARCH | DONE | 1 | Sec 8.2 paragraph before Lemma 8.4; D-31 | 84f29361d4a0ac9cb158412ce4f337f15ed9a0ae | Separate-grid joins retain their exact classes while actual comparator counts are bounded by the local rv/Rv calendar window instead of the whole piece table |
 
 ## P0-BOOTSTRAP
 
@@ -1701,3 +1708,119 @@ Do not edit by hand; edit the evidence files and regenerate.
 - RED (exit 2, 2026-11-27T15:10:47+09:00): scripts/scaling_fit.py does not exist yet: import scaling_fit fails with ModuleNotFoundError at collection — `uv run pytest tests/python/test_scaling_fit.py`
 - GREEN (exit 0, 2026-11-27T15:18:14+09:00) — `uv run pytest`
 - REFACTOR (exit 0, 2026-11-27T15:19:33+09:00) — `uv run pytest tests/python`
+
+## P8-ACTIONS-REPORT
+
+- Spec: Strict analysis-only replay of the immutable pilot cohort with actual inventory provenance and separate analysis source.
+- Impl: `scripts/ci/p8_report.py`, `.github/workflows/p8-multiseed.yml`, `scripts/ci/p8_entry.py`, `.github/workflows/p8-report-replay.yml`
+- Tests: `tests/python/test_p8_report.py`, `tests/python/test_p8_entry.py`
+- Covers: `.github/workflows/p8-multiseed.yml`
+- RED (exit 2, 2026-12-02T23:21:02+09:00): The new dedicated ci.p8_report API is absent before implementation; synthetic report contract tests cannot import it — `uv run --offline pytest tests/python/test_p8_report.py -q`
+- GREEN (exit 0, 2026-12-02T23:41:16+09:00) — `uv run --offline pytest tests/python/test_p8_report.py tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-report-final-green-1441`
+- GREEN (exit 0, 2026-12-03T00:06:01+09:00) — `uv run --offline pytest tests/python/test_p8_report.py tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-combined-final-1506`
+- REFACTOR (exit 0, 2026-12-03T00:07:39+09:00) — `uv run --offline pytest tests/python/test_p8_multiseed.py tests/python/test_p8_report.py -q --basetemp .cache/pytest-p8-report-refactor-1508`
+- RED (exit 2, 2026-12-03T00:13:10+09:00): Report workflow must bootstrap the checked plan before strict artifact fetch and retain environment end evidence — `uv run --offline pytest tests/python/test_p8_report.py -q`
+- GREEN (exit 0, 2026-12-03T00:17:45+09:00) — `~/python.exe -m pytest -q tests/python/test_p8_report.py`
+- REFACTOR (exit 0, 2026-12-03T00:20:16+09:00) — `uv run --offline pytest tests/python/test_p8_report.py tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-refactor-1520`
+- RED (exit 1, 2026-12-03T00:24:43+09:00): Checked artifact upload flattens the single .cache/p8 path; report bootstrap and provider validation must consume root plan and binary files — `~/python.exe -m pytest -q tests/python/test_p8_report.py --basetemp .cache/pytest-p8-report-root-red`
+- GREEN (exit 0, 2026-12-03T00:26:07+09:00) — `~/python.exe -m pytest -q tests/python/test_p8_report.py --basetemp .cache/pytest-p8-report-root-green-tdd`
+- REFACTOR (exit 0, 2026-12-03T00:26:18+09:00) — `~/python.exe -m pytest -q tests/python/test_p8_report.py --basetemp .cache/pytest-p8-report-root-refactor-tdd`
+- REFACTOR (exit 0, 2026-12-03T00:26:50+09:00) — `uv run --offline pytest tests/python/test_p8_report.py tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-final-1527`
+- RED (exit 2, 2026-12-03T00:39:25+09:00): P8 workflow entry must resolve pilot pushes, main protocol pushes, and explicit dispatch inputs without conflating workflow and measured source — `~/python.exe -m pytest -q tests/python/test_p8_entry.py --basetemp .cache/pytest-p8-entry-red`
+- GREEN (exit 0, 2026-12-03T00:43:53+09:00) — `~/python.exe -m pytest -q tests/python/test_p8_entry.py tests/python/test_p8_report.py --basetemp .cache/pytest-p8-entry-green-tdd`
+- REFACTOR (exit 0, 2026-12-03T00:44:04+09:00) — `~/python.exe -m pytest -q tests/python/test_p8_entry.py tests/python/test_p8_report.py --basetemp .cache/pytest-p8-entry-refactor-tdd`
+- RED (exit 1, 2026-12-03T00:45:25+09:00): Dispatch inputs must be required and concurrency must separate workflow parameters sharing one head SHA — `~/python.exe -m pytest -q tests/python/test_p8_entry.py tests/python/test_p8_report.py --basetemp .cache/pytest-p8-entry-params-red`
+- GREEN (exit 0, 2026-12-03T00:46:10+09:00) — `~/python.exe -m pytest -q tests/python/test_p8_entry.py tests/python/test_p8_report.py --basetemp .cache/pytest-p8-entry-params-green-tdd`
+- REFACTOR (exit 0, 2026-12-03T00:46:18+09:00) — `~/python.exe -m pytest -q tests/python/test_p8_entry.py tests/python/test_p8_report.py --basetemp .cache/pytest-p8-entry-params-refactor-tdd`
+- REFACTOR (exit 0, 2026-12-03T00:47:52+09:00) — `uv run --offline pytest tests/python/test_p8_entry.py tests/python/test_p8_report.py tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-entry-parent-1548`
+- RED (exit 1, 2026-12-03T01:26:46+09:00): Pilot report failure reproduced: real inventory JSON has no outer curve key; validation must bind source/run_id to the outer catalog curve without mutating inventory. — `~/python.exe -m pytest -q tests/python/test_p8_report.py::test_inventory_metadata_uses_outer_curve_and_does_not_require_curve_field --basetemp .cache/pytest-p8-report-inventory-red`
+- RED (exit 1, 2026-12-03T01:28:56+09:00): Replay workflow RED: analysis-only workflow is required to bind pilot run 46914954660 and the separate analysis source. — `~/python.exe -m pytest -q tests/python/test_p8_report.py::test_replay_workflow_is_analysis_only_and_binds_original_provider_cohort --basetemp .cache/pytest-p8-report-replay-red`
+- GREEN (exit 0, 2026-12-03T01:32:16+09:00) — `~/python.exe -m pytest -q tests/python/test_p8_report.py tests/python/test_p8_entry.py --basetemp .cache/pytest-p8-replay-full2`
+- REFACTOR (exit 0, 2026-12-03T01:32:24+09:00) — `~/python.exe -m pytest -q tests/python/test_p8_report.py tests/python/test_p8_entry.py --basetemp .cache/pytest-p8-replay-ref`
+- REFACTOR (exit 0, 2026-12-03T01:33:31+09:00) — `uv run --offline pytest tests/python/test_p8_report.py tests/python/test_p8_entry.py -q --basetemp .cache/pytest-p8-replay-parent-refactor-1635`
+- REFACTOR (exit 0, 2026-12-03T01:33:47+09:00) — `~/python.exe -m pytest -q tests/python/test_p8_report.py tests/python/test_p8_entry.py --basetemp .cache/pytest-p8-replay-ref2`
+
+## P8-CHECKED-REUSE
+
+- Spec: Main P8 runs must strictly reuse the frozen successful pilot checked-binaries artifact when the registered protocol requests it, with complete provider and byte-level manifest verification.
+- Impl: `scripts/ci/p8_reuse.py`, `.github/workflows/p8-multiseed.yml`
+- Tests: `tests/python/test_p8_reuse.py`
+- Covers: `.github/workflows/p8-multiseed.yml`
+- RED (exit 2, 2026-12-03T00:54:58+09:00): Main checked-binary reuse must reject mismatched pilot provider identity, ZIP members, manifest six-file hashes, and source/protocol provenance — `~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-red`
+- GREEN (exit 0, 2026-12-03T00:59:59+09:00) — `~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-green-tdd`
+- REFACTOR (exit 0, 2026-12-03T01:00:06+09:00) — `~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-refactor`
+- GREEN (exit 0, 2026-12-03T01:01:48+09:00) — `~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-green-tdd2`
+- REFACTOR (exit 0, 2026-12-03T01:01:50+09:00) — `~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-refactor2`
+- RED (exit 1, 2026-12-03T01:03:59+09:00): Canonical P8Plan JSON has no source_sha; reuse must validate the pilot plan by deterministic P8Plan reconstruction. — `~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-plan-red`
+- RED (exit 1, 2026-12-03T01:04:40+09:00): Review RED: canonical pilot plan has no source_sha; provider nested workflow identity and sourceA/B helper dependency guard are not yet enforced. — `~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-review-red`
+- GREEN (exit 0, 2026-12-03T01:05:43+09:00) — `~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-green-review-tdd`
+- REFACTOR (exit 0, 2026-12-03T01:05:45+09:00) — `~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-refactor-review-tdd`
+- REFACTOR (exit 0, 2026-12-03T01:06:53+09:00) — `uv run --offline pytest tests/python/test_p8_reuse.py tests/python/test_p8_entry.py tests/python/test_p8_report.py tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-reuse-parent-1608`
+- RED (exit 1, 2026-12-03T01:08:32+09:00): Artifact provenance RED: provider created_at must be valid UTC and no earlier than verified pilot attempt run_started_at or created_at, preventing prior-attempt artifact mixing. — `~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-time-red`
+- GREEN (exit 0, 2026-12-03T01:09:12+09:00) — `~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-time-green-tdd`
+- REFACTOR (exit 0, 2026-12-03T01:09:14+09:00) — `~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-time-refactor-tdd`
+- REFACTOR (exit 0, 2026-12-03T01:09:37+09:00) — `uv run --offline pytest tests/python/test_p8_reuse.py tests/python/test_p8_entry.py tests/python/test_p8_report.py tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-reuse-freeze-1610`
+- GREEN (exit 0, 2026-12-03T01:33:00+09:00): A failed pilot is accepted only after GitHub jobs and an independent analysis-only replay artifact bind the checked binaries to the original source, attempt, and digests; ordinary successful pilot reuse remains unchanged. — `UV_CACHE_DIR=.cache/uv-windows UV_PROJECT_ENVIRONMENT=.cache/venv-windows uv run --offline pytest -q --basetemp .cache/pytest-p8-reuse-recovery-green tests/python/test_p8_reuse.py`
+- REFACTOR (exit 0, 2026-12-03T01:33:10+09:00) — `UV_CACHE_DIR=.cache/uv-windows UV_PROJECT_ENVIRONMENT=.cache/venv-windows uv run --offline ruff check scripts/ci/p8_reuse.py tests/python/test_p8_reuse.py`
+- GREEN (exit 0, 2026-12-03T01:42:00+09:00): Recovery evidence now matches the producer's replay-receipt.json and replay-success.json marker names and fields; the checked-binary provider entry and provenance archive/manifest hashes remain independently bound. — `UV_CACHE_DIR=.cache/uv-windows UV_PROJECT_ENVIRONMENT=.cache/venv-windows uv run --offline pytest -q --basetemp .cache/pytest-p8-reuse-actualshape4 tests/python/test_p8_reuse.py`
+- REFACTOR (exit 0, 2026-12-03T01:42:05+09:00) — `UV_CACHE_DIR=.cache/uv-windows UV_PROJECT_ENVIRONMENT=.cache/venv-windows uv run --offline ruff check scripts/ci/p8_reuse.py tests/python/test_p8_reuse.py`
+- REFACTOR (exit 0, 2026-12-03T01:43:07+09:00) — `uv run --offline pytest tests/python/test_p8_reuse.py tests/python/test_p8_report.py tests/python/test_p8_entry.py tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-final-freeze-1645`
+
+## P8-CORE-MUTATIONS
+
+- Spec: Exact signed cross addition infinity handling and bounded separate search tests detect real built defects with original source restored and retested
+- Test-only: The exact core and local-window repair receive independent built mutation checks after their ordinary intended RED/GREEN cycles
+- Impl: -
+- Tests: `tests/unit/paper/model/test_p8_exact_ops.cpp`, `tests/unit/paper/outer/test_p8_separate_search.cpp`, `tests/unit/paper/model/test_p8_exact_signed_boundaries.cpp`
+- Covers: `src/paper/model/exact_ops.hpp`, `src/paper/outer/scales.cpp`
+- GREEN (exit 0, 2026-12-02T15:15:09+00:00) — `ctest --preset ci -R 'p8 (exact\|separate)' --no-tests=error --output-on-failure`
+- REFACTOR (exit 0, 2026-12-02T15:15:50+00:00) — `ctest --preset ci -R 'p8 (exact\|separate)' --no-tests=error --output-on-failure`
+
+## P8-ESTIMATE-BOUNDARIES
+
+- Spec: Estimate preserves exact H and j radius decisions at the largest supported t and eta=256 and rejects malformed limbs
+- Test-only: Existing multiword Estimate arithmetic is implemented; add boundary verification rather than fabricate an ordinary RED
+- Impl: -
+- Tests: `tests/unit/paper/pivots/test_p8_estimate_boundaries.cpp`
+- Covers: `src/paper/pivots/estimate.cpp`
+- GREEN (exit 0, 2026-12-02T14:04:48+00:00) — `ctest --preset ci -R 'p8 estimate' --no-tests=error --output-on-failure`
+- REFACTOR (exit 0, 2026-12-02T14:05:06+00:00) — `ctest --preset ci -R 'p8 estimate' --no-tests=error --output-on-failure`
+- GREEN (exit 0, 2026-12-02T14:37:28+00:00) — `ctest --preset ci -R 'p8 estimate' --no-tests=error --output-on-failure`
+- REFACTOR (exit 0, 2026-12-02T14:37:28+00:00) — `ctest --preset ci -R 'p8 estimate' --no-tests=error --output-on-failure`
+- GREEN (exit 0, 2026-12-02T15:14:57+00:00) — `ctest --preset ci -R 'p8 estimate' --no-tests=error --output-on-failure`
+- REFACTOR (exit 0, 2026-12-02T15:14:57+00:00) — `ctest --preset ci -R 'p8 estimate' --no-tests=error --output-on-failure`
+
+## P8-EXACT-OPS
+
+- Spec: An isolated opaque-register prototype implements exact compare/add/copy/doubling and signed-pair algebra without scalar subtraction or production solver replacement
+- Impl: `src/paper/model/exact_ops.hpp`
+- Tests: `tests/support/exact_rational_length.hpp`, `tests/unit/paper/model/test_p8_exact_ops.cpp`
+- RED (exit 8, 2026-12-02T14:04:45+00:00): The isolated opaque exact-operation API is absent; the compiled capability assertion must fail, not skip. — `ctest --preset ci -R 'p8 exact' --no-tests=error --output-on-failure`
+- GREEN (exit 0, 2026-12-02T14:37:22+00:00) — `ctest --preset ci -R 'p8 exact' --no-tests=error --output-on-failure`
+- REFACTOR (exit 0, 2026-12-02T14:37:22+00:00) — `ctest --preset ci -R 'p8 exact' --no-tests=error --output-on-failure`
+- GREEN (exit 0, 2026-12-02T15:14:51+00:00) — `ctest --preset ci -R 'p8 exact' --no-tests=error --output-on-failure`
+- REFACTOR (exit 0, 2026-12-02T15:14:51+00:00) — `ctest --preset ci -R 'p8 exact' --no-tests=error --output-on-failure`
+
+## P8-MULTISEED-TOOLS
+
+- Spec: Separate deterministic P8 curve plans and process receipts preserve graph/solver seed axes, verified complete samples, all failure outcomes, and cluster-level summaries without changing the original cohort
+- Impl: `scripts/bench/p8_multiseed.py`
+- Tests: `tests/python/test_p8_multiseed.py`
+- RED (exit 2, 2026-12-02T22:56:01+09:00): The new isolated bench.p8_multiseed module is absent; synthetic orchestration tests cannot import its specified API — `uv run --offline pytest tests/python/test_p8_multiseed.py -q`
+- GREEN (exit 0, 2026-12-02T23:27:46+09:00) — `uv run --offline pytest tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-green-1428`
+- REFACTOR (exit 0, 2026-12-02T23:28:57+09:00) — `uv run --offline pytest tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-tools-refactor-1430`
+- RED (exit 1, 2026-12-02T23:31:36+09:00): same hardware profile with mixed vm_instance_nonce must be rejected — `'~/python.exe' -m pytest -q -p no:cacheprovider --basetemp '.cache\pytest-p8-vmnonce-red-tdd' 'tests\python\test_p8_multiseed.py'`
+- RED (exit 1, 2026-12-02T23:34:28+09:00): release trial noise and diagnostic timing must have separate summaries; diagnostics cannot become primary scaling samples — `'~/python.exe' -m pytest -q -p no:cacheprovider --basetemp '.cache\pytest-p8-summary-red-tdd' 'tests\python\test_p8_multiseed.py' -k 'summary_reports_release or diagnostic_timing'`
+- RED (exit 1, 2026-12-02T23:36:21+09:00): plan-backed analysis must retain an explicit refusal for every expected series with zero complete samples — `'~/python.exe' -m pytest -q -p no:cacheprovider --basetemp '.cache\pytest-p8-missingseries-red-tdd' 'tests\python\test_p8_multiseed.py' -k no_complete_samples`
+- GREEN (exit 0, 2026-12-02T23:38:13+09:00) — `uv run --offline pytest tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-tools-final-green-1439`
+- REFACTOR (exit 0, 2026-12-03T00:07:36+09:00) — `uv run --offline pytest tests/python/test_p8_multiseed.py tests/python/test_p8_report.py -q --basetemp .cache/pytest-p8-tools-refactor-1508`
+
+## P8-SEPARATE-SEARCH
+
+- Spec: Separate-grid joins retain their exact classes while actual comparator counts are bounded by the local rv/Rv calendar window instead of the whole piece table
+- Impl: `src/paper/outer/scales.cpp`
+- Tests: `tests/unit/paper/outer/test_p8_separate_search.cpp`
+- RED (exit 8, 2026-12-02T14:05:09+00:00): The old full-piece search does not provide the required nonzero bounded-search diagnostics; class-equivalence and valid-fixture assertions must also be inspected. — `ctest --preset ci -R 'p8 separate' --no-tests=error --output-on-failure`
+- RED (exit 8, 2026-12-02T14:37:34+00:00): Recheck intended missing-counter RED after fixing the fixture: its final 2^55 edge was previously unused, so the claimed saturated endpoint witness did not hold. The corrected legal 16-vertex path must reach the unchanged saturation assertion and then the specified counter failures. — `ctest --preset ci -R 'p8 separate' --no-tests=error --output-on-failure`
+- GREEN (exit 0, 2026-12-02T15:15:03+00:00) — `ctest --preset ci -R 'p8 separate' --no-tests=error --output-on-failure`
+- REFACTOR (exit 0, 2026-12-02T15:15:03+00:00) — `ctest --preset ci -R 'p8 separate' --no-tests=error --output-on-failure`

@@ -1,0 +1,382 @@
+name: p8 multiseed
+run-name: >-
+  p8 ${{ github.event_name == 'workflow_dispatch' && (inputs.phase || 'pilot') ||
+  (startsWith(github.ref_name, 'wip/p8-main-') && 'main-push' || 'pilot-push') }}
+  workflow ${{ github.sha }} protocol ${{ inputs.protocol_ref ||
+  (github.event_name == 'push' && startsWith(github.ref_name, 'wip/p8-main-') && github.sha) ||
+  'unregistered' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: "Pilot first; main only after protocol registration"
+        required: true
+        type: choice
+        options: [pilot, main]
+        default: pilot
+      source_sha:
+        description: "Exact clean source checkout to measure"
+        required: true
+        type: string
+      protocol_ref:
+        description: "Ref containing the tracked docs/design/p8-protocol.json (required for main)"
+        required: false
+        type: string
+  push:
+    branches:
+      - "wip/p8-pilot-*"
+      - "wip/p8-main-*"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: p8-workflow-${{ github.workflow }}-${{ github.sha }}-${{ inputs.phase || 'push' }}-${{ inputs.source_sha || github.ref_name }}-${{ inputs.protocol_ref || 'unregistered' }}
+  cancel-in-progress: false
+
+env:
+  LLVM_MAJOR: "22"
+  UV_PYTHON: "3.12"
+  PYTHONPATH: scripts
+  CTEST_OUTPUT_ON_FAILURE: "1"
+  CTEST_PARALLEL_LEVEL: "4"
+  CMAKE_BUILD_PARALLEL_LEVEL: "2"
+
+jobs:
+  prepare:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    outputs:
+      phase: ${{ steps.entry.outputs.phase }}
+      source_sha: ${{ steps.entry.outputs.source_sha }}
+      protocol_ref: ${{ steps.entry.outputs.protocol_ref }}
+      workflow_head_sha: ${{ steps.entry.outputs.workflow_head_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - id: entry
+        name: Resolve immutable P8 entry identity
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          GITHUB_SHA: ${{ github.sha }}
+          PHASE_INPUT: ${{ inputs.phase || '' }}
+          SOURCE_INPUT: ${{ inputs.source_sha || '' }}
+          PROTOCOL_INPUT: ${{ inputs.protocol_ref || '' }}
+        run: |
+          set -euo pipefail
+          args=(resolve --event "$EVENT_NAME" --ref-name "$REF_NAME" --github-sha "$GITHUB_SHA"
+            --phase-input "$PHASE_INPUT" --source-sha-input "$SOURCE_INPUT"
+            --protocol-ref-input "$PROTOCOL_INPUT")
+          if [[ "$EVENT_NAME" == push && "$REF_NAME" == wip/p8-main-* ]]; then
+            args+=(--protocol-file docs/design/p8-protocol.json)
+          fi
+          python scripts/ci/p8_entry.py "${args[@]}" --output "$GITHUB_OUTPUT"
+
+  checked-binaries:
+    needs: prepare
+    runs-on: ubuntu-26.04
+    timeout-minutes: 180
+    outputs:
+      curves: ${{ steps.catalog.outputs.curves }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.source_sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Require a registered protocol for main
+        if: ${{ needs.prepare.outputs.phase == 'main' }}
+        env:
+          PROTOCOL_REF: ${{ needs.prepare.outputs.protocol_ref }}
+          SOURCE: ${{ needs.prepare.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$PROTOCOL_REF" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags --depth=1 origin "$PROTOCOL_REF"
+          fetched="$(git rev-parse FETCH_HEAD)"
+          test "$fetched" = "$PROTOCOL_REF"
+          mkdir -p .cache
+          git show "$PROTOCOL_REF:docs/design/p8-protocol.json" > .cache/p8-protocol.json
+          test -s .cache/p8-protocol.json
+          uv run python - .cache/p8-protocol.json "$SOURCE" <<'PY'
+          import json, sys
+          from pathlib import Path
+          path, source = sys.argv[1:]
+          data = json.loads(Path(path).read_text(encoding="utf-8"))
+          if data.get("source_sha") != source:
+              raise SystemExit("protocol source is not the measured source")
+          PY
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/fetchcontent/p8
+          key: fetchcontent-p8-${{ runner.os }}-${{ runner.arch }}-clang22-${{ hashFiles('cmake/Dependencies.cmake') }}
+      - name: Toolchain and checked Release/diagnostic binaries
+        if: ${{ needs.prepare.outputs.phase != 'main' }}
+        run: |
+          set -euo pipefail
+          uv sync --locked
+          pkgs=()
+          command -v "clang++-${LLVM_MAJOR}" >/dev/null || pkgs+=("clang-${LLVM_MAJOR}")
+          command -v ninja >/dev/null || pkgs+=(ninja-build)
+          if [ "${#pkgs[@]}" -gt 0 ]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends "${pkgs[@]}"
+          fi
+          export CXX="clang++-${LLVM_MAJOR}"
+          echo "CXX=$CXX" >> "$GITHUB_ENV"
+          for preset in release release-diag; do
+            cmake --preset "$preset" -DSSSP_WERROR=ON \
+              -DFETCHCONTENT_BASE_DIR="$GITHUB_WORKSPACE/.cache/fetchcontent/p8"
+            cmake --build --preset "$preset"
+            ctest --test-dir "build/$preset" --output-on-failure --timeout 900 -j 4 --no-tests=error
+          done
+      - name: Check real runner CLI and schema interoperability
+        if: ${{ needs.prepare.outputs.phase != 'main' }}
+        env:
+          SSSP_BUILD_DIR: ${{ github.workspace }}/build/release
+        run: uv run pytest -ra tests/python/test_bench_runner_integration.py tests/python/test_cross_language.py
+      - name: Reuse the frozen pilot checked binaries for main
+        if: ${{ needs.prepare.outputs.phase == 'main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE: ${{ needs.prepare.outputs.source_sha }}
+          PROTOCOL_REF: ${{ needs.prepare.outputs.protocol_ref }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$PROTOCOL_REF" =~ ^[0-9a-f]{40}$ ]]
+          git diff --exit-code "$SOURCE" "$PROTOCOL_REF" -- scripts/bench
+          mkdir -p .cache/p8-helper/ci
+          git show "$PROTOCOL_REF:scripts/ci/p8_reuse.py" > .cache/p8-helper/ci/p8_reuse.py
+          git show "$PROTOCOL_REF:scripts/ci/p8_report.py" > .cache/p8-helper/ci/p8_report.py
+          test -s .cache/p8-helper/ci/p8_reuse.py
+          test -s .cache/p8-helper/ci/p8_report.py
+          PYTHONPATH=.cache/p8-helper:scripts uv run python .cache/p8-helper/ci/p8_reuse.py fetch \
+            --repository "$REPOSITORY" \
+            --protocol-file .cache/p8-protocol.json \
+            --source "$SOURCE" \
+            --protocol-ref "$PROTOCOL_REF" \
+            --destination .cache/p8-reused
+          mkdir -p .cache/p8
+          cp .cache/p8-reused/binary-manifest.json .cache/p8/binary-manifest.json
+          cp .cache/p8-reused/checked-binaries.tar.gz .cache/p8/checked-binaries.tar.gz
+          test -f .cache/p8/binary-manifest.json
+          test -f .cache/p8/checked-binaries.tar.gz
+      - name: Create the exact P8 plan and binary manifest
+        env:
+          SOURCE: ${{ needs.prepare.outputs.source_sha }}
+          PHASE: ${{ needs.prepare.outputs.phase }}
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/p8
+          if [ "$PHASE" = pilot ]; then
+            uv run python -m bench.p8_multiseed plan --phase pilot --out .cache/p8/plan.json
+          else
+            uv run python -m bench.p8_multiseed plan --phase main --config .cache/p8-protocol.json \
+              --out .cache/p8/plan.json
+          fi
+          uv run python - .cache/p8/plan.json <<'PY'
+          import json, sys
+          from pathlib import Path
+          plan = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          curves = plan.get("curves", [])
+          jobs = plan.get("jobs", [])
+          timeout = plan.get("config", {}).get("timeout_sec")
+          if not curves or not isinstance(timeout, int) or timeout < 1 or len(jobs) % len(curves):
+              raise SystemExit("P8 plan lacks a canonical curve/job budget")
+          curve_jobs = len(jobs) // len(curves)
+          grace_sec = 10
+          overhead_sec = 15 * 60
+          if curve_jobs * (timeout + grace_sec) + overhead_sec > 350 * 60:
+              raise SystemExit("P8 curve plan exceeds the 350 minute Actions budget")
+          PY
+          if [ "$PHASE" != main ]; then
+            uv run python scripts/ci/bench_binaries.py create --source "$SOURCE" --manifest .cache/p8/binary-manifest.json
+            tar -czf .cache/p8/checked-binaries.tar.gz .cache/p8/binary-manifest.json \
+              build/{release,release-diag}/{sssp_bench_runner,CMakeCache.txt,compile_commands.json}
+          else
+            test -f .cache/p8/binary-manifest.json
+            test -f .cache/p8/checked-binaries.tar.gz
+          fi
+      - id: catalog
+        name: Emit the exact curve catalog
+        run: |
+          set -euo pipefail
+          curves="$(uv run python - <<'PY'
+          import json
+          from pathlib import Path
+          plan = json.loads(Path('.cache/p8/plan.json').read_text(encoding='utf-8'))
+          print(json.dumps([curve['curve_id'] for curve in plan['curves']], separators=(',', ':')))
+          PY
+          )"
+          echo "curves=$curves" >> "$GITHUB_OUTPUT"
+      - name: Require correctness gates on the exact source
+        timeout-minutes: 60
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ needs.prepare.outputs.source_sha }}
+          SSSP_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE" =~ ^[0-9a-f]{40}$ ]]
+          since="$(git show -s --format=%cI "$SOURCE")"
+          uv run python scripts/ci/wait.py "$SOURCE" --since "$since" --timeout-min 60
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: p8-${{ needs.prepare.outputs.phase }}-checked-${{ needs.prepare.outputs.source_sha }}
+          path: .cache/p8/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+
+  measure:
+    needs: [prepare, checked-binaries]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        curve: ${{ fromJSON(needs.checked-binaries.outputs.curves) }}
+    env:
+      SOURCE: ${{ needs.prepare.outputs.source_sha }}
+      PHASE: ${{ needs.prepare.outputs.phase }}
+      CURVE: ${{ matrix.curve }}
+      RUN_ID: p8-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.curve }}
+      RESULTS: results
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.source_sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: p8-${{ needs.prepare.outputs.phase }}-checked-${{ needs.prepare.outputs.source_sha }}
+          path: .cache/p8
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Restore checked binaries and create one-curve plan
+        run: |
+          set -euo pipefail
+          uv sync --locked
+          tar -xzf .cache/p8/checked-binaries.tar.gz
+          uv run python scripts/ci/bench_binaries.py verify --source "$SOURCE" \
+            --manifest .cache/p8/binary-manifest.json
+          uv run python -m bench.p8_multiseed plan --phase "$PHASE" --config .cache/p8/plan.json \
+            --curve "$CURVE" --out .cache/p8/curve-plan.json
+          mkdir -p results
+          uv run python -m bench.envinfo --build-dir build/release --out .cache/p8/release-env.json
+          uv run python -m bench.envinfo --build-dir build/release-diag --out .cache/p8/release-diag-env.json
+          uv run python scripts/ci/bench_binaries.py stamp-env --source "$SOURCE" \
+            --manifest .cache/p8/binary-manifest.json --preset release \
+            --env .cache/p8/release-env.json
+          uv run python scripts/ci/bench_binaries.py stamp-env --source "$SOURCE" \
+            --manifest .cache/p8/binary-manifest.json --preset release-diag \
+            --env .cache/p8/release-diag-env.json
+      - name: Run exactly one complete curve on this VM
+        run: |
+          set -euo pipefail
+          uv run python -m bench.p8_multiseed run \
+            --plan .cache/p8/curve-plan.json --root "$GITHUB_WORKSPACE" \
+            --release-runner build/release/sssp_bench_runner \
+            --diag-runner build/release-diag/sssp_bench_runner \
+            --release-env .cache/p8/release-env.json \
+            --diag-env .cache/p8/release-diag-env.json \
+            --binary-manifest .cache/p8/binary-manifest.json \
+            --source-sha "$SOURCE" --run-id "$RUN_ID" --results-dir "$RESULTS"
+      - name: Re-audit this curve and retain failures
+        id: audit
+        if: ${{ !cancelled() }}
+        run: |
+          uv run python -m bench.p8_multiseed audit \
+            --plan .cache/p8/curve-plan.json \
+            --raw "$RESULTS/raw/$RUN_ID.jsonl" \
+            --receipts "$RESULTS/raw/$RUN_ID.jobs/receipts.jsonl" \
+            --logs "$RESULTS/raw/$RUN_ID.jobs" \
+            --out "$RESULTS/inventory/$RUN_ID.json" \
+            --usable-out "$RESULTS/audited/$RUN_ID.jsonl" \
+            --source-sha "$SOURCE" --run-id "$RUN_ID"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: p8-${{ needs.prepare.outputs.phase }}-${{ matrix.curve }}-${{ needs.prepare.outputs.source_sha }}
+          path: |
+            results/
+            .cache/p8/curve-plan.json
+            .cache/p8/*-env*.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+
+  report:
+    needs: [prepare, checked-binaries, measure]
+    if: ${{ always() && needs.checked-binaries.result == 'success' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    env:
+      SOURCE: ${{ needs.prepare.outputs.source_sha }}
+      PHASE: ${{ needs.prepare.outputs.phase }}
+      PROTOCOL_REF: ${{ needs.prepare.outputs.protocol_ref }}
+      GH_TOKEN: ${{ github.token }}
+      REPOSITORY: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Record the analysis checkout separately from workflow identity
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$SOURCE"
+          test "$(git rev-parse "$SOURCE")" = "$SOURCE"
+          analysis_source="$(git rev-parse HEAD)"
+          [[ "$analysis_source" =~ ^[0-9a-f]{40}$ ]]
+          git diff --exit-code "$SOURCE" "$analysis_source" -- scripts/bench
+          echo "ANALYSIS_SOURCE=$analysis_source" >> "$GITHUB_ENV"
+          echo "WORKFLOW_REF=$GITHUB_REF" >> "$GITHUB_ENV"
+          echo "WORKFLOW_HEAD_SHA=$GITHUB_SHA" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Bootstrap the checked plan from the provider artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: p8-${{ needs.prepare.outputs.phase }}-checked-${{ needs.prepare.outputs.source_sha }}
+          path: .cache/p8-bootstrap
+      - name: Strictly re-audit and analyze the complete P8 cohort
+        run: |
+          set -euo pipefail
+          uv sync --locked
+          mkdir -p results/p8-report
+          protocol_ref="${PROTOCOL_REF:-pilot-unregistered}"
+          uv run python scripts/ci/p8_report.py \
+            --phase "$PHASE" --plan .cache/p8-bootstrap/plan.json \
+            --artifacts-root .cache/p8-curves --output-root results/p8-report \
+            --measured-source "$SOURCE" --analysis-source "$ANALYSIS_SOURCE" \
+            --protocol-ref "$protocol_ref" --workflow-run "$GITHUB_RUN_ID" \
+            --attempt "$GITHUB_RUN_ATTEMPT" --workflow-ref "$WORKFLOW_REF" \
+            --workflow-head-sha "$WORKFLOW_HEAD_SHA" \
+            --repository "$REPOSITORY" --download-artifacts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: p8-report-${{ needs.prepare.outputs.phase }}-${{ needs.prepare.outputs.source_sha }}
+          path: results/p8-report/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30

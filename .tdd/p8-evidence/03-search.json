@@ -1,0 +1,11 @@
+{
+  "task_id": "P8-SEPARATE-SEARCH",
+  "phases": [
+    "GREEN",
+    "REFACTOR"
+  ],
+  "test_regex": "p8 separate",
+  "targets": [
+    "sssp_unit_tests"
+  ]
+}

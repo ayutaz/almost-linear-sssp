@@ -1,0 +1,32 @@
+{
+  "analysis_only": true,
+  "analysis_source": "1b6a6cfc64f262144e51f2d9fb35ea5e9653ce47",
+  "curve_count": 6,
+  "curves": [
+    "er--d2--g1",
+    "er--d2--g17",
+    "er--d2--g1000",
+    "er--d16--g1",
+    "er--d16--g17",
+    "er--d16--g1000"
+  ],
+  "failure_records": 0,
+  "measured_source": "364834b58876ebe9033d77dbc357ad01438fcaa5",
+  "phase": "main",
+  "protocol_ref": "1b6a6cfc64f262144e51f2d9fb35ea5e9653ce47",
+  "raw_record_count": 1200,
+  "raw_records_preserved": true,
+  "run_attempt": 1,
+  "status": "complete",
+  "usable_record_count": 1200,
+  "version": 1,
+  "vm_instance_nonces": {
+    "er--d16--g1": "dc3a018d49ed40299e3fd1f68156e6e6",
+    "er--d16--g1000": "de5f54557e144be5b9fa119b75d4167f",
+    "er--d16--g17": "d6a24d15160e4c88ad34fca2477c9d06",
+    "er--d2--g1": "6ded37874f384163b9dadbb3fca3be63",
+    "er--d2--g1000": "ad3abf57c7254e7aa7778cf8cd54c88e",
+    "er--d2--g17": "5a3fe58b48b2466899bfe571faa6145e"
+  },
+  "workflow_run": 46928530795
+}

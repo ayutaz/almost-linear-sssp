@@ -2,9 +2,82 @@
 
 Read this first when resuming work (then `docs/TASKS.md`, then `uv run python scripts/tdd.py status`).
 
-Last updated: 2026-12-03 (P8 scoped repairs under Actions; synthetic orchestration checked; actual multiseed pilot not yet started).
+Last updated: 2026-12-03 (final gates and registered main study accepted; scoped P8 investigation complete; full reproduction unresolved).
 
 ## Current execution state
+
+P8 measured/binary source is `364834b58876ebe9033d77dbc357ad01438fcaa5` (A). Its
+CI46914953514 and sanitizer46914961405 succeeded: Debug1684, Release1664 and sanitizer1676
+unique contiguous test IDs. That old-main workflow's Python976 passed/18 skipped is not
+full built-tool coverage. Orchestration checkpoint `62c75dc3fb889745cba922a4c4d605b0fb183b74`
+(C) subsequently passed corrected-definition CI46923403547 and sanitizer46923413930 with
+identical C++/build/benchmark inputs: Python1114 passed/2 skipped and real Release
+interoperability104 passed. The two skips are not passes.
+
+Pilot46914954660 measured48 planned/attempted/finished processes:44 complete,4 allocation
+failures,0 missing/partial/interrupted. All4 failures were Mode B at1,000,000 vertices,
+G1/S1 or17, both builds, under6000MiB virtual-address cap. The original report failed
+because it required an inventory field the producer does not emit. Original run remains
+failure. Strict analysis-only replay46926710245 on `f48c7f95b49d9cdf54d0df66cf0d775969ae7b12`
+succeeded without restarting measurement. Its provider ZIP15629244947 (2672608 bytes,
+11 regular members) and every member were verified; original inventory bytes match.
+There are114 raw/usable records including4 failure records. Mode B Release fit is refused
+for the missing million-vertex size; one-graph-seed bootstraps and diagnostic fits remain
+refused. Full lossless derived analysis and metadata are retained under
+`results/summary/p8/multiseed/pilot/`; no raw benchmark JSONL is committed.
+
+Final orchestration code is `84f29361d4a0ac9cb158412ce4f337f15ed9a0ae` (D). Its
+CI46928189148 and sanitizer46928191764 both succeeded. Actual Debug1684, Release1664 and
+sanitizer1676 unique contiguous test IDs passed. Python1127 passed/2 skipped and real
+Release interoperability104 passed; skips are not successes.84 combined synthetic/mock tests passed;
+161 official task records validated. Actual provider/API/ZIP pre-registration verification
+also passed, without executing local binaries or fitting real data. The earlier
+c531dbd runs46919186265/46919193661 were cancelled and are not successes. An additional
+analysis-only replay46928189095 was automatically triggered by D's WIP branch name;
+it is separate from the accepted replay frozen above and is not another measurement.
+
+Main workflow46928530795 uses registered workflow/protocol head
+`1b6a6cfc64f262144e51f2d9fb35ea5e9653ce47`, with unchanged measured source A.
+Prepare and checked-binaries jobs succeeded, including actual replay-bound reuse.
+All six curves and report succeeded.480 planned/attempted/finished/complete processes,
+0 failed/missing/partial/interrupted;1200 raw/usable records (720 timed Release,240 warmup
+Release,240 diagnostic).16 Release fits were accepted and16 diagnostic timing fits refused.
+All8 provider ZIPs/1299 regular members and18 original raw/receipt/inventory bridges were
+verified; the inner checked archive/manifest remain byte-identical to the pilot. Independent
+artifact review records scoped PASS, not mathematical or human certification. Lossless
+Actions-derived outputs and exact manifests are retained in results/summary/p8/multiseed/main/.
+
+The main plan is frozen in `docs/design/p8-protocol.json` and the three-language protocol:
+ER uniform_int uint64, densities2/16, G1/17/1000, S1/17/1000, n100/1000/10000/100000,
+7 deterministic algorithms plus q03-both-forced-b64-l4.6 curves/480 processes,0 exclusions,
+180sec whole-process timeout,6000MiB virtual-address cap. Observed record counts are
+Release960 (720 timed/240 warmup), diagnostics240. Each complete curve stays
+on one VM;3-graph-seed uncertainty is exploratory and confounded with VM variation.
+The original million-vertex failures and other3 Mode B settings remain explicit outside
+this main scope. Main reuses the exact pilot archive only after original checked/measure
+job success, bound strict replay and all provider/archive/manifest/six-file checks pass.
+Final code gates and actual main/report acceptance are complete; local integration is
+recorded in Git history. The remote main branch and release remain unchanged. Full-model
+correctness, termination and expected-work obligations remain unresolved; this is not a
+full reproduction claim. No actual local benchmark or real-data fit has been run.
+
+### Final scoped verdict and remaining work
+
+The [three-language final report](reports/p8-results.md) records all C1-C9 verdicts;
+[validation.json](../results/summary/p8/validation.json) records exact gate/log identities.
+Seven scoped implementation/tool tasks are officially DONE at tested executable source D.
+P8-SEMANTIC-VERIFY and P8-FINAL-AUDIT close their finite audit/reporting scope. The broader
+P8-BOUNDS-REPAIR remains IN_PROGRESS: caller-level saturation preservation, complete
+operation/storage/validation/restoration costs, production abstract-real correspondence,
+and independent-random-word termination/expectation arguments are still open. Original
+Mode A's native-size outer-construction feasibility boundary is unchanged. These are
+explicit remaining research obligations, not unrun routine CI jobs. C1/C3/C6/C7 and C9
+are unresolved; C2/C4/C5 have finite-domain evidence only, and C8 is conditional exploratory
+observation. P8 coverage, peak RSS, per-process elapsed/timestamps and independently timed
+construction were not measured. No full reproduction, release or remote-main publication
+is claimed. The frozen registration and historical snapshots retain their original states.
+
+### Previously accepted baseline
 
 The checkpoints below retain their original dates and pending states; use this section
 for the current state. All planned algorithm repairs, the Mode B differential matrix,
@@ -77,6 +150,18 @@ First replay source7b5e39d /46792118142 failed before audit with ModuleNotFoundE
 
 ## P8 execution (2026-12-02)
 
+Frozen source A is `364834b58876ebe9033d77dbc357ad01438fcaa5`. Linux full CI
+[46914953514](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46914953514), sanitizer
+[46914961405](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46914961405), and pilot
+[46914954660](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46914954660) were dispatched;
+all are pending at this checkpoint. Measurement waits for same-source correctness gates.
+The [independent source checkpoint](reviews/P8-SOURCE-CHECKPOINT.md) precedes performance
+results and keeps C1/C3/C6/C7 and C9 unresolved/unsupported in their stated senses.
+Report bootstrap/provider ZIP-root and end-environment retention fixes passed37 combined
+synthetic/mock tests. The earlier cache-initialization RED attempt is infrastructure failure,
+not behavioral evidence; the later genuine artifact-root RED and its GREEN/REFACTOR remain
+in the unchanged official event history. No actual local benchmark or real-data fit was run.
+
 The user authorized execution of the complete next plan. P8-CLAIM-CONTRACT is accepted in
 [the C1-C9 claim contract](reports/p8-claims.md). P8-BOUNDS-AUDIT, P8-NUMERIC-MODEL and
 P8-RANDOM-CONTRACT were completed in parallel under separate review-file ownership. The
@@ -116,6 +201,19 @@ plus10 report tests passed, and Ruff passed. No local actual benchmark or real-d
 A subsequent workflow-entry review found that the report attempted to read its plan before
 fetching the checked artifact, and that the upload glob omitted end-environment JSON; these
 operational gaps are being fixed before source freeze and any actual pilot.
+Pre-freeze test review also reconciled the new diagnostic assertions with ADR0006: timed
+Release builds compile counters out. The Debug comparison/candidate assertions are retained;
+Release now explicitly requires zero counters while still running every event/reference,
+local-width and saturated-sentinel assertion. This is a build-contract correction, not a
+counter-based classification bypass. Both build modes require the final same-source gate.
+Actions46911208866 on6cd4fac failed only the format step; the configured real task step
+succeeded. ExactOps8, Estimate3 and separate-search4 selected tests passed their phases;
+the separate-search fixture now actually passed its truncating-sentinel witness. The combined
+12-test core selection passed before and after3 real mutations. All3 mutants built, each
+failed by a test assertion (exit8), and each original file SHA was restored exactly. The
+full-piece-search mutant was detected by the long-tail work bound. All184 artifact members
+and provider ZIP digest/size were verified before unchanged task-JSON import. Seven generated
+formatter outputs were source-checked and applied as code; full same-source gates remain due.
 No new correctness, performance or full reproduction verdict is claimed yet. The planning text below records the
 accepted work order; its original planning-only introduction is a historical checkpoint.
 
