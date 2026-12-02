@@ -1,0 +1,197 @@
+{
+  "scope": "Observed Actions gate logs and retained artifact byte-integrity; no new benchmark or statistical analysis",
+  "measured_binary_source_sha": "364834b58876ebe9033d77dbc357ad01438fcaa5",
+  "final_executable_code_sha": "84f29361d4a0ac9cb158412ce4f337f15ed9a0ae",
+  "registered_workflow_protocol_analysis_sha": "1b6a6cfc64f262144e51f2d9fb35ea5e9653ce47",
+  "final_gates": {
+    "ci": {
+      "run": 46928189148,
+      "source": "84f29361d4a0ac9cb158412ce4f337f15ed9a0ae",
+      "attempt": 1,
+      "conclusion": "success",
+      "workflow_head_sha": "84f29361d4a0ac9cb158412ce4f337f15ed9a0ae",
+      "workflow_branch": "wip/p8-replay-gates-20261203",
+      "jobs": [
+        {
+          "id": 143628993091,
+          "name": "ci-release / ubuntu-26.04 / slow-1",
+          "conclusion": "success"
+        },
+        {
+          "id": 143628993391,
+          "name": "ci / ubuntu-26.04 / slow-2",
+          "conclusion": "success"
+        },
+        {
+          "id": 143628993512,
+          "name": "ci-release / ubuntu-26.04 / slow-2",
+          "conclusion": "success"
+        },
+        {
+          "id": 143628993532,
+          "name": "ci / ubuntu-26.04 / labels",
+          "conclusion": "success"
+        },
+        {
+          "id": 143628993586,
+          "name": "lint (clang-format, clang-tidy, ruff)",
+          "conclusion": "success"
+        },
+        {
+          "id": 143628993608,
+          "name": "ci / ubuntu-26.04 / slow-1",
+          "conclusion": "success"
+        },
+        {
+          "id": 143628993631,
+          "name": "ci-release / ubuntu-26.04 / labels",
+          "conclusion": "success"
+        },
+        {
+          "id": 143643799738,
+          "name": "ci result",
+          "conclusion": "success"
+        }
+      ],
+      "python_summaries": [
+        "1127 passed, 2 skipped",
+        "104 passed"
+      ],
+      "log_sha256": "c7ce65fe1cc1916bd3a44786ef254e6e2694c2b7e2ce7dbda270a51429099e6c",
+      "test_id_audit": {
+        "debug": {
+          "passed": 1684,
+          "unique": 1684,
+          "contiguous_from_one": true
+        },
+        "release": {
+          "passed": 1664,
+          "unique": 1664,
+          "contiguous_from_one": true
+        }
+      }
+    },
+    "sanitizer": {
+      "run": 46928191764,
+      "source": "84f29361d4a0ac9cb158412ce4f337f15ed9a0ae",
+      "attempt": 1,
+      "conclusion": "success",
+      "workflow_head_sha": "84f29361d4a0ac9cb158412ce4f337f15ed9a0ae",
+      "workflow_branch": "wip/p8-replay-gates-20261203",
+      "jobs": [
+        {
+          "id": 143629004959,
+          "name": "asan+ubsan / ubuntu-26.04 / slow-2",
+          "conclusion": "success"
+        },
+        {
+          "id": 143629005265,
+          "name": "asan+ubsan / ubuntu-26.04 / fast",
+          "conclusion": "success"
+        },
+        {
+          "id": 143629005313,
+          "name": "asan+ubsan / ubuntu-26.04 / slow-1",
+          "conclusion": "success"
+        },
+        {
+          "id": 143629005400,
+          "name": "asan+ubsan / ubuntu-26.04 / slow-3",
+          "conclusion": "success"
+        }
+      ],
+      "python_summaries": [],
+      "log_sha256": "8379878d0f2ae3f6ec26d07f95e9025b9f19db6a1965a9080598137933fdab7b",
+      "test_id_audit": {
+        "sanitizer": {
+          "passed": 1676,
+          "unique": 1676,
+          "contiguous_from_one": true
+        }
+      }
+    }
+  },
+  "python": {
+    "debug_passed": 1127,
+    "debug_skipped": 2,
+    "release_interoperability_passed": 104,
+    "skips_are_passes": false,
+    "skip_reasons_not_reestablished_from_this_log": true
+  },
+  "main_run": 46928530795,
+  "main_attempt": 1,
+  "main_conclusion": "success",
+  "main_execution_log_sha256": "23ac849dd8655f6813cc4647a2aa9fc5387f0e05e8bcc14743d2bf31e9b98c21",
+  "main_process_counts": {
+    "planned": 480,
+    "attempted": 480,
+    "finished": 480,
+    "complete": 480,
+    "failed": 0,
+    "missing": 0,
+    "partial": 0,
+    "interrupted": 0
+  },
+  "main_records": {
+    "raw": 1200,
+    "usable": 1200,
+    "failure_records": 0,
+    "release_timed": 720,
+    "release_warmup": 240,
+    "diagnostic": 240
+  },
+  "main_fits": {
+    "release_ok": 16,
+    "diagnostic_refused": 16,
+    "bootstrap_scope": "Exploratory mean of per-graph-seed exponents over three clusters; solver seeds nested within graph seed"
+  },
+  "provider_integrity": {
+    "artifacts_verified": 8,
+    "regular_members_verified": 1299,
+    "original_raw_receipt_inventory_hash_bridges": 18,
+    "receipt": "multiseed/main/cohort.json",
+    "manifest": "multiseed/main/data-manifest.json"
+  },
+  "pilot_original_conclusion": "failure",
+  "pilot_process_counts": {
+    "planned": 48,
+    "attempted": 48,
+    "finished": 48,
+    "complete": 44,
+    "failed": 4,
+    "missing": 0,
+    "partial": 0,
+    "interrupted": 0
+  },
+  "accepted_pilot_analysis_replay": 46926710245,
+  "pilot_checked_binary_tests": {
+    "release": 1664,
+    "release_diag": 1684,
+    "release_interoperability": 104,
+    "log_sha256": "924dd703485175e3bf18676be4db814fd66580d3db07d0725d8f36c5996271cd"
+  },
+  "independent_agent_review": {
+    "verdict": "scoped PASS",
+    "scope": "Provider ZIP/member identity, protocol/provenance, attempt counts, original member bridges, unchanged checked archive, and saved-fit consistency",
+    "not_established": [
+      "all-input correctness",
+      "general-real model correspondence",
+      "almost-sure termination",
+      "expected asymptotic work",
+      "human review",
+      "dedicated-machine performance certification"
+    ]
+  },
+  "unmeasured": [
+    "independent construction time",
+    "per-process elapsed/timestamps",
+    "peak RSS",
+    "P8 line coverage"
+  ],
+  "full_paper_reproduction_established": false,
+  "independent_document_review": {
+    "verdict": "no material blocker",
+    "scope": "Three-language saved fit tables, gate and process counts, source identities, artifact links and explicit unresolved claims",
+    "human_review": false
+  }
+}

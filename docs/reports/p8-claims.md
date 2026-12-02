@@ -2,7 +2,7 @@
 
 **English** | [日本語](p8-claims.ja.md) | [简体中文](p8-claims.zh-CN.md)
 
-Status: acceptance contract fixed, 2026-12-02; audit and execution are pending.
+Status: acceptance contract fixed on 2026-12-02; current scoped assessment and separate experiment status: [P8 results](p8-results.md).
 Baseline: `f045ecc2f5283f3a3625acb609fa111d70ddfa12`.
 Source specification: arXiv:2611.34911v1 only; the privately cached paper is not redistributed.
 

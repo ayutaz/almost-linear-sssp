@@ -16,18 +16,30 @@ P3-WIDE-SCALED-KEYS: 意図した RED は 302d808 / 46695929215。最終 d328081
 
 現在の照合 (2026-12-02): 統合 2c44d5d は ci 46726448088 / sanitizer 46726454516、実ビルド参照の修正 2cf8ceb は ci 46733989041 / sanitizer 46733996187 を通過し、C++ とビルドの入力は同一。カバレッジ68277c2/46743115824 は一意な論文部分の行 10268/10791 (95.15%) を受理した。以下の行は完了した修正を反映するが、より広い GREEN の範囲や過去のレビュー判定を有限検査で格上げしない。[現在の正しさの根拠](reports/correctness-review.ja.md)を参照。
 
-## P8 の限定した修正契約(2026-12-02、実装結果は未受理)
+## P8の限定した修正評価（2026-12-03）
 
-D-31は、calendarの `i_r-7` から `i_R-7+10` までを含む局所範囲の探索へ修正する。
-K=16なので10回の倍化で `4K^2 R_v` より大きい上端を得る。無限大の見張りだけで
-打ち切り、候補数は最大 `(i_R-i_r)+11 <= ceil(log2(2h))+11`。
-したがって探索比較数は O(1+log log(b+4))。既存の上端9倍化は維持する。
-旧全範囲探索との分類一致と実比較回数をテストする。これは全実装の計算量証明ではない。
+計測したC++・ビルド・benchmarkのsourceは `364834b58876ebe9033d77dbc357ad01438fcaa5`。
+CI46914953514（Debug1684/Release1664）とsanitizer46914961405（1676）が成功した。
+計測対象の入力が同一の `62c75dc3fb889745cba922a4c4d605b0fb183b74` は、修正済み定義の
+CI46923403547とsanitizer46923413930も通過した。Python1114成功・2skip、実Release連携104成功。
+最終実行制御 `84f29361d4a0ac9cb158412ce4f337f15ed9a0ae` のCI46928189148/sanitizer46928191764も成功。Debug1684、Release1664、sanitizer1676、Python1127成功・2skip、実Release連携104成功。
+登録済み本実験は別の証拠として[P8結果](reports/p8-results.ja.md)を参照。
 
-別にopaque register・無限大・倍化・signed pairの孤立したExactOps試作を追加する。
-有限有理数adapterは任意実数の実装でも既存SSSPの置換でもない。
-[数値モデル監査](reviews/P8-NUMERIC-MODEL.md)、[入力契約](reviews/P8-SEMANTIC-CONTRACTS.md)、
-[ADR0011](adr/0011-p8-model-and-input-contracts.ja.md)を参照。
+D-31は `i_r-7 .. i_R-7+10` を含む局所探索に修正し、無限大の番兵だけで打ち切る。
+既存の上端9倍化は維持する。有効なCalendarと呼出側の不変条件の下で、候補数は
+最大 `ceil(log2(2h))+11`、二分探索の比較数はO(1+log log(b+4))となる。
+旧全範囲参照との分類一致と実比較回数を検査した。この条件付きの探索上界は、前処理・保存・
+飽和・全呼出側の計算量を解決するものではない。
+
+孤立した `src/paper/model/exact_ops.hpp` はopaqueなcopy/add/compare、明示的無限大、倍化、
+signed pairを実装する。有限有理数adapterは任意実数backendでも既存SSSPの置換でもない。
+対象46911208866のtask stepではExactOps8、Estimate3、separate-search4、元/復元core12が成功し、
+実ビルドしたmutation3/3を検出した。workflow全体は別のformatエラーで失敗し、修正後に上記gateを通過した。
+以前の無効なfixtureと失敗履歴も残す。92行の状態は53 VERIFIED/38 GREEN/1 DEVIATESを維持し、
+SC-14は既存unaligned uint64入力300件の厳密Bellman-Ford距離・木検査を含む。
+[数値モデル](reviews/P8-NUMERIC-MODEL.md)、[入力契約](reviews/P8-SEMANTIC-CONTRACTS.md)、
+[source checkpoint](reviews/P8-SOURCE-CHECKPOINT.md)を参照。C1/C3/C6/C7全体とnative C9の義務は
+未解決で、より広い状態や論文の定理を格上げしない。
 
 ## 0. 命名の統一
 
@@ -170,7 +182,7 @@ K=16なので10回の倍化で `4K^2 R_v` より大きい上端を得る。無�
 | Sec 8.1, Lemma 8.1(l.2002) | 残った radial 辺は w ≤ 2(J_x+J_y)。振れ幅は 16 倍以内。全測地線を実現し、macro を除いた商は非巡回 | `outer_states.cpp` | `tests/property/paper/test_outer_states_property.cpp`(w > J_x + J_y + d_e の radial 辺がちょうど削除されることを、G' 上の独立の Dijkstra と照合。残った辺は w ≤ 2(J_x+J_y)。macro を除いたブロックの商は、特別な状態の有無どちらでも非巡回(Kahn))、`tests/differential/paper/test_outer_states_vs_dijkstra.cpp`(すべての始点から、通常のコピーの最小値が基準の Dijkstra と Bellman–Ford に一致。特別な状態の有無どちらでも。参照の木と、N ≤ 7 のすべての単純な最短路で、削除した辺を使う最短路は無く、各 radial の区間で swing ≤ 16)、`tests/regression/test_outer_delete_double.cpp`、`tests/property/paper/test_outer_delete_double_property.cpp`(l.1967 の削除の判定。double でも正確。P3-OUTER-DELETE-DOUBLE)、`tests/property/paper/test_lemma81_swing_property.cpp`(P4-PROPERTY-OUTER: N ≤ 5 のすべての連結グラフで、1..N+1 のすべての b と論文の b について、区間の主張と swing を確かめる。[slow] の項目は、列挙の番号 mod K で分けている) | A, B | VERIFIED | none。VERIFIED の理由: 差分テスト(`test_outer_states_vs_dijkstra.cpp`)と性質テスト(`test_outer_states_property.cpp`、`test_lemma81_swing_property.cpp`)の両方がある |
 | Sec 8.1, Lemma 8.2(l.2027) | B0 と θ は同時に有限で、r ≤ θ、B0 ≤ θ ≤ 4K²h·B0 | `outer_states.cpp` | `tests/property/paper/test_outer_states_property.cpp`(I0、O0、I*、O*、B0、θ を、定義から総当たりで求めた値と照合。B0 と θ は同時に有限。r ≤ θ。K = 16 で B0 ≤ θ ≤ 4K²h·B0)。実装の担当の報告: ⌈θ/B0⌉ の最大は h ≤ 6 で 40、h ≤ 65 で 35(テストはこの最大値を出力する。値は証跡には残っていない) | A, B | VERIFIED | none |
 | Sec 8.1, Lemma 8.3(l.2053) | 重み ≤ W の結合で、弧長 ≤ W の強連結な状態成分を正確に記述(< W 版も) | `outer_states.cpp` | `tests/property/paper/test_outer_states_property.cpp`(異なる弧と結合の重み W のすべて、W に 1 単位を足した値、乱数の W で、≤ W と < W を Tarjan と照合。3 ピボットの corridor では、v_in / v_out を除くと通常の状態の SCC が変わるので、照合が効いていることを確かめられる。Q-75)、`tests/unit/paper/outer/test_outer_states.cpp`(owner 木の状態が核をつなぐ)、`tests/property/paper/test_lemma83_exhaustive_property.cpp`(P4-PROPERTY-OUTER: N ≤ 5 のすべての連結グラフで、1..N+1 のすべての b と論文の b、すべての W > 0 について確かめる。SCC はテストの中に書いた Warshall の推移閉包で求める。[slow] の項目は、列挙の番号 mod K で分けている) | A, B | VERIFIED | none。VERIFIED の理由: テストの中に書いた独立のオラクルと比べる性質テストがある(`test_outer_states_property.cpp` の Tarjan、`test_lemma83_exhaustive_property.cpp` の Warshall の推移閉包と union-find) |
-| Sec 8.2(l.2076–2104) 数値尺度と原子の置換 | 名前を最小の macro 重みに置き換え、F = 2P(2h+1)(8K²h)² より大きい最小の 2 冪、支え [a, F³a]、aligned は F²s_U ≥ a_U、t_U の決定、階級ごとの同時併合、原子に Alg 4 を当てて置換 | `src/paper/outer/scales.{hpp,cpp}`: `outer_name_weights`、`paper_outer_scale_factor`、`outer_alignment_by_median_pruning`、`build_outer_scales`、`build_outer_merge_plan`、`build_outer_partition`、`check_outer_scales`。使う部品は `src/paper/outer/scales_numeric`、`src/paper/local/assembly_core`、`substitute_atoms` | `tests/unit/paper/outer/test_outer_scales.cpp`(ノート 04 §6.1 の手計算の例 SC-1〜SC-10 と SC-13。ノートが誤っていたところは、論文の規則から手で導いた期待を使う。Q-78)、`tests/property/paper/test_outer_scales_property.cpp`(SC-11、SC-12 と SC-14(Q-79、unaligned のuint64入力300件の厳密距離・木検査を含む): `check_outer_scales` と、テストに書いた主張。併合の計画を、状態の弧の Tarjan の SCC と照合)、`tests/unit/paper/outer/test_outer_scales_numeric.cpp`、`tests/property/paper/test_outer_scales_numeric_property.cpp`(数値の部分: alignment、支え、格子、cutoff、類、D-13 の飽和) | A | GREEN(有限のuint64 SC-14距離・木検査は完了。一般の実数・モデル・計算量の義務は残る。Q-79) | D-13(採用、Q-38: F の冪との積は無限大に飽和させる)、D-31(候補)。解釈: Q-35、Q-36、Q-65、Q-66、Q-67(別の格子は上に 9 オクターブ延ばす。`kSeparateGridExtraOctaves`)、Q-68、Q-71、Q-74 |
+| Sec 8.2(l.2076–2104) 数値尺度と原子の置換 | 名前を最小の macro 重みに置き換え、F = 2P(2h+1)(8K²h)² より大きい最小の 2 冪、支え [a, F³a]、aligned は F²s_U ≥ a_U、t_U の決定、階級ごとの同時併合、原子に Alg 4 を当てて置換 | `src/paper/outer/scales.{hpp,cpp}`: `outer_name_weights`、`paper_outer_scale_factor`、`outer_alignment_by_median_pruning`、`build_outer_scales`、`build_outer_merge_plan`、`build_outer_partition`、`check_outer_scales`。使う部品は `src/paper/outer/scales_numeric`、`src/paper/local/assembly_core`、`substitute_atoms` | `tests/unit/paper/outer/test_outer_scales.cpp`(ノート 04 §6.1 の手計算の例 SC-1〜SC-10 と SC-13。ノートが誤っていたところは、論文の規則から手で導いた期待を使う。Q-78)、`tests/property/paper/test_outer_scales_property.cpp`(SC-11、SC-12 と SC-14(Q-79、unaligned のuint64入力300件の厳密距離・木検査を含む): `check_outer_scales` と、テストに書いた主張。併合の計画を、状態の弧の Tarjan の SCC と照合)、`tests/unit/paper/outer/test_outer_scales_numeric.cpp`、`tests/property/paper/test_outer_scales_numeric_property.cpp`(数値の部分: alignment、支え、格子、cutoff、類、D-13 の飽和) | A | GREEN(有限のuint64 SC-14距離・木検査は完了。一般の実数・モデル・計算量の義務は残る。Q-79) | D-13(採用、Q-38: F の冪との積は無限大に飽和させる)、D-31(有効なCalendar・呼出側不変条件の下で局所探索を修正。全体の計算量は未解決)。解釈: Q-35、Q-36、Q-65、Q-66、Q-67(別の格子は上に 9 オクターブ延ばす。`kSeparateGridExtraOctaves`)、Q-68、Q-71、Q-74 |
 | Sec 8.2, Lemma 8.4(l.2105) | 意味のある局所事象と有限な結合を O(m + Nτ(N)) で分類できる。閾値未満の原子は < b 頂点 | Sec 8.2 の行と同じ | Sec 8.2 の行と同じ | A | GREEN(有限のuint64 SC-14距離・木検査は完了。一般の実数・モデル・計算量の義務は残る。Q-79) | Sec 8.2 の行と同じ |
 | Sec 8.3, Algorithm 8 l.2 零辺の縮約 | 零辺の成分を縮約し、ループを捨て、始点の成分だけを残し、元の辺の ID を保つ | `src/paper/outer/contract_restore.hpp: contract_zero_edges, ZeroContraction` | `tests/unit/paper/outer/test_contract_restore.cpp`, `tests/differential/paper/test_contract_restore_differential.cpp` | A, B | GREEN | none(解釈: 重複の除去は別の手順 Alg 8 l.5 なので、並行辺は残す。成分は union-find ではなくグラフ探索(BFS)で求める) |
 | Sec 8.3, Lemma 8.5(l.2145) | 縮約後の距離から、元の全距離と最短路木を O(m+n) で復元する。有限の tight な弧を始点からたどり、最初に発見した弧で木を作る | `contract_restore.hpp: restore_predecessor_tree` | `test_contract_restore.cpp`(木の辺が tight、到達頂点を張る、零閉路), `test_contract_restore_differential.cpp` | A, B | GREEN | none(解釈: Evaluate は距離だけを出すので、復元は距離だけを受け取り tight な弧をたどる。正確でない入力の距離(丸めた double など、Q-06)は黙って受け入れず `std::invalid_argument` を投げる。d(u)+w の整数の桁あふれは tight でないとみなす) |
@@ -238,7 +250,7 @@ K=16なので10回の倍化で `4K^2 R_v` より大きい上端を得る。無�
 | D-28 | 整数の重みでは、Sec 5.1 の根からの距離と、削除の判定 w + 2·rd(lca) ≤ rd(u) + rd(v) の両辺を 128 ビットで正確に作る(`OwnerDecomposition::root_distance` の型は `TreeLength<W>`) — 補助の量だけがあふれて `std::overflow_error` が出ていた(回帰のケース `20261127-owner-decomposition-overflow`) — 判定も結果も変わらない(6912 ケースで一致。実装の担当の報告で、証跡には無い)。計算量も変わらない | 候補 | Q-06 |
 | D-29 | R_v = D_T(v, p(v)) が W に収まらないときは `infinity()` に飽和させ、セルの中でその先にある頂点の R も同じにする(D-13 を Sec 5.1 に広げる。`src/paper/local/saturating.hpp` の飽和の和) — 局所の構成(Sec 5.2〜5.4)は r_v と σ だけを読み、R_v を使わないのに、Sec 5.1 が計算の途中で投げていた — 局所の構成には影響しない。Sec 7 は uint64 の R を T' から UInt128 で再構成する (D-36)。double の範囲検査は保つ | 候補 | Q-06, Q-38 |
 | D-30 | double で、削除の判定の右辺 rd(u) + rd(v) が +∞ のとき(両辺とも +∞ のときも)は、その辺を残す。左辺だけが +∞ のときは落とす(有限の木の路より重い) — 判定できない辺を落とすと、最短路の辺を失うおそれがある。辺を残すのは距離について常に安全 — 縮約グラフが論文のものより大きくなることがあり、その辺については Lemma 5.2 の上界を主張しない。起きるのは DBL_MAX の近くだけで、Q-06 の範囲の外 | 採用(リード、2026-11-27。P4-REVIEW-local で、文書どおりに PASS) | Q-06, Q-55 |
-| D-31 | 別の格子での block MST の辺の類を、t_U から上端までの延ばした piece の表で二分探索して引く(`build_outer_scales`、`std::upper_bound`)。論文の手順は、b に応じた幅の窓で O(1 + log log(b+4)) 回 — 実装を簡単にするため — 変わるのは時間だけで、分類の結果は同じ | 候補 | Q-67 |
+| D-31 | 過去の実装上の逸脱: `build_outer_scales` は以前、block MST の辺を t_U から上端までの拡張 piece 表全体に対する `std::upper_bound` で引いていた。source `364834b58876ebe9033d77dbc357ad01438fcaa5` で、`i_r - 7` から `i_R - 7 + 10` までの論文に沿った局所窓へ修正し、表が無限大の番兵で終わる場合だけ末尾で打ち切る。既存の上端9倍化は維持する。checkpoint `62c75dc3fb889745cba922a4c4d605b0fb183b74` は、過去の全範囲参照との tuple 一致と、実 comparator 呼出し数・探索幅を検査する(`tests/unit/paper/outer/test_p8_separate_search.cpp`)。探索の上界は有効なCalendarと呼出側の不変条件が前提となる。局所の全表探索という逸脱は修正済みだが、Sec. 8.2 全体の計算量に関する義務は未解決なので、コンポーネントの C7 昇格や論文全体の計算量上界は確立しない。 | 局所修正済み(P8範囲、最終D correctness gate成功、全体の義務は未解決) | Q-67 |
 | D-32 | Sec 8.1 の削除の判定(l.1967)で、右辺 J'_x + J'_y + 2^7 d_e が無限大なら、w = +inf のときも辺を残す(`outer_radial_deleted`) — このとき不等式は決められず、辺を残すのは距離について常に安全(D-30 と同じ扱い) — `build_outer_states` からは起きず、`outer_radial_deleted` を直接呼んだときだけ起きる。右辺が無限大で w が有限の場合は、正確な意味(w > ∞ は偽)のとおりで、逸脱ではない | 採用(リード、2026-11-30) | Q-06 |
 | D-33 | 【補完】`normalize` に、論文に無い入力の検査を加える。Def 4.1 と Def 4.2 の前提を確かめるため: 弧とリンクの長さが有限かつ非負、リンクの長さが c0·h(C) 以下(H5、l.656)。違反は `std::invalid_argument`(P4-REVIEW-hierarchy の F-2、F-3) — 正しい入力に対する結果は変わらない — 費用は、ノードごとに O(log c0) 回の加算(c0 の二進展開)と、リンクごとに 1 回の比較 | 採用(リード、2026-11-30) | Q-90, Q-91 |
 | D-34 | double では、c0·h を二進展開で作るので丸めが入る — c0 が 2^k か 3·2^k なら正確。そうでないとき、c0·h との差が数 ulp 以内のリンクについて、H5 の判定が厳密な規則と食い違うことがある — いまある呼び出し元はどれも c0 ≤ 2 なので、この食い違いは起きない | 採用(リード、2026-11-30) | Q-06, Q-55 |

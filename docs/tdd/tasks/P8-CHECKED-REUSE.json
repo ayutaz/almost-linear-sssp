@@ -14,7 +14,7 @@
       ".github/workflows/p8-multiseed.yml"
     ]
   },
-  "phase": "REFACTOR",
+  "phase": "DONE",
   "events": [
     {
       "phase": "RED",
@@ -207,5 +207,5 @@
       "output_tail": "........................................................................ [ 85%]\n............                                                             [100%]"
     }
   ],
-  "commit": null
+  "commit": "84f29361d4a0ac9cb158412ce4f337f15ed9a0ae"
 }

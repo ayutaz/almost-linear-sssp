@@ -16,7 +16,7 @@
       "src/paper/outer/scales.cpp"
     ]
   },
-  "phase": "REFACTOR",
+  "phase": "DONE",
   "events": [
     {
       "phase": "GREEN",
@@ -61,5 +61,5 @@
       "output_tail": "      Start 540: unit:p8 exact rational scalar adapter is bounded and independent\n 5/12 Test #542: unit:p8 exact production core handles finite infinity copy and addition ...   Passed    0.01 sec\n      Start 547: unit:p8 exact signed order differs from component order\n 6/12 Test #667: unit:p8 separate bounded search matches full range - std::uint64_t ........   Passed    0.01 sec\n      Start 546: unit:p8 exact production core rejects infinite signed components\n 7/12 Test #668: unit:p8 separate bounded search matches full range - double ...............   Passed    0.01 sec\n      Start 544: unit:p8 exact production core doubles and refuses bounded overflow\n 8/12 Test #540: unit:p8 exact rational scalar adapter is bounded and independent ..........   Passed    0.01 sec\n      Start 545: unit:p8 exact production core uses signed pair cross-add comparison\n 9/12 Test #547: unit:p8 exact signed order differs from component order ...................   Passed    0.01 sec\n10/12 Test #546: unit:p8 exact production core rejects infinite signed components ..........   Passed    0.01 sec\n11/12 Test #544: unit:p8 exact production core doubles and refuses bounded overflow ........   Passed    0.01 sec\n12/12 Test #545: unit:p8 exact production core uses signed pair cross-add comparison .......   Passed    0.01 sec\n\n100% tests passed out of 12\n\nLabel Time Summary:\nunit    =   0.17 sec*proc (12 tests)\n\nTotal Test time (real) =   5.62 sec"
     }
   ],
-  "commit": null
+  "commit": "84f29361d4a0ac9cb158412ce4f337f15ed9a0ae"
 }

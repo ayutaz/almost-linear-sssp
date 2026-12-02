@@ -2,6 +2,10 @@
 
 [English](scaling.md) | [日本語](scaling.ja.md) | **简体中文**
 
+## P8后续调查（2026-12-03）
+
+P8修复及有限范围的模型与输入契约验证见[限定结果报告](p8-results.zh-CN.md)。预注册主实验及最终CI/sanitizer均已在GitHub Actions上成功：主实验480个进程全部完成，失败与缺失均为0。已接受的pilot及百万顶点失败4例单独保留。一般实数正确性、终止性及完整期望工作量账本仍未解决，尚未确立论文完整复现。
+
 状态：2026-12-02，标准测量收集、严格重审与实际数据分析均已完成。
 测量源码 `2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c` / [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)、attempt 1，与分析源码 `de5ef23119964345ef75ea0ceb362b5e563aa913` / [run 46792837251](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46792837251)、attempt 1分别记录。成功的仅分析重放核对了原32个工件、清单及检查过的二进制，没有重测、替换执行或混合attempt。同一分析源码的完整CI 46792835194及sanitizer 46792839352也成功。原report的runner通信中断（原因未知）及首次重分析import失败仍保留。这些是以graph seed 1、solver seed 1为条件的共享VM探索观察，不是期望时间定理的检验。
 

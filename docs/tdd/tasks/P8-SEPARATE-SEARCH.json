@@ -10,7 +10,7 @@
       "tests/unit/paper/outer/test_p8_separate_search.cpp"
     ]
   },
-  "phase": "REFACTOR",
+  "phase": "DONE",
   "events": [
     {
       "phase": "RED",
@@ -67,5 +67,5 @@
       "output_tail": "Test project ./build/ci\n    Start 669: unit:p8 separate long piece tail uses a local window\n    Start 667: unit:p8 separate bounded search matches full range - std::uint64_t\n    Start 670: unit:p8 separate saturated sentinel remains a valid bounded endpoint\n    Start 668: unit:p8 separate bounded search matches full range - double\n1/4 Test #667: unit:p8 separate bounded search matches full range - std::uint64_t .....   Passed    0.01 sec\n2/4 Test #670: unit:p8 separate saturated sentinel remains a valid bounded endpoint ...   Passed    0.01 sec\n3/4 Test #668: unit:p8 separate bounded search matches full range - double ............   Passed    0.01 sec\n4/4 Test #669: unit:p8 separate long piece tail uses a local window ...................   Passed    0.02 sec\n\n100% tests passed out of 4\n\nLabel Time Summary:\nunit    =   0.06 sec*proc (4 tests)\n\nTotal Test time (real) =   0.04 sec"
     }
   ],
-  "commit": null
+  "commit": "84f29361d4a0ac9cb158412ce4f337f15ed9a0ae"
 }

@@ -13,7 +13,7 @@
       "src/paper/pivots/estimate.cpp"
     ]
   },
-  "phase": "REFACTOR",
+  "phase": "DONE",
   "events": [
     {
       "phase": "GREEN",
@@ -88,5 +88,5 @@
       "output_tail": "Test project ./build/ci\n    Start 759: unit:p8 estimate constants cover the largest legal t\n    Start 761: unit:p8 estimate radius rejects bits outside the declared j range\n    Start 760: unit:p8 estimate radius accepts the eta=256 highest limb exactly\n1/3 Test #761: unit:p8 estimate radius rejects bits outside the declared j range ...   Passed    0.01 sec\n2/3 Test #759: unit:p8 estimate constants cover the largest legal t ................   Passed    0.01 sec\n3/3 Test #760: unit:p8 estimate radius accepts the eta=256 highest limb exactly ....   Passed    0.01 sec\n\n100% tests passed out of 3\n\nLabel Time Summary:\nunit    =   0.03 sec*proc (3 tests)\n\nTotal Test time (real) =   0.03 sec"
     }
   ],
-  "commit": null
+  "commit": "84f29361d4a0ac9cb158412ce4f337f15ed9a0ae"
 }

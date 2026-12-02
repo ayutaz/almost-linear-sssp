@@ -4,6 +4,10 @@ Date: 2026-12-03
 Frozen source: `364834b58876ebe9033d77dbc357ad01438fcaa5`  
 Review kind: independent-agent checkpoint; not human review, theorem certification, or performance certification.
 
+Post-checkpoint update: final measured results and accepted gates are recorded in
+[the scoped P8 result](../reports/p8-results.md). The checkpoint body below is historical
+and retains its original pending states.
+
 ## Evidence status
 
 - The existing GREEN evidence remains **38 rows** within its recorded finite source/domain scope.

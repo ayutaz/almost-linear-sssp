@@ -2,7 +2,7 @@
 
 Read this first when resuming work (then `docs/TASKS.md`, then `uv run python scripts/tdd.py status`).
 
-Last updated: 2026-12-03 (accepted pilot replay; main protocol frozen; final orchestration gates pending).
+Last updated: 2026-12-03 (final gates and registered main study accepted; scoped P8 investigation complete; full reproduction unresolved).
 
 ## Current execution state
 
@@ -27,25 +27,55 @@ refused. Full lossless derived analysis and metadata are retained under
 `results/summary/p8/multiseed/pilot/`; no raw benchmark JSONL is committed.
 
 Final orchestration code is `84f29361d4a0ac9cb158412ce4f337f15ed9a0ae` (D). Its
-CI46928189148 and sanitizer46928191764 are pending.84 combined synthetic/mock tests passed;
+CI46928189148 and sanitizer46928191764 both succeeded. Actual Debug1684, Release1664 and
+sanitizer1676 unique contiguous test IDs passed. Python1127 passed/2 skipped and real
+Release interoperability104 passed; skips are not successes.84 combined synthetic/mock tests passed;
 161 official task records validated. Actual provider/API/ZIP pre-registration verification
 also passed, without executing local binaries or fitting real data. The earlier
 c531dbd runs46919186265/46919193661 were cancelled and are not successes. An additional
 analysis-only replay46928189095 was automatically triggered by D's WIP branch name;
 it is separate from the accepted replay frozen above and is not another measurement.
 
+Main workflow46928530795 uses registered workflow/protocol head
+`1b6a6cfc64f262144e51f2d9fb35ea5e9653ce47`, with unchanged measured source A.
+Prepare and checked-binaries jobs succeeded, including actual replay-bound reuse.
+All six curves and report succeeded.480 planned/attempted/finished/complete processes,
+0 failed/missing/partial/interrupted;1200 raw/usable records (720 timed Release,240 warmup
+Release,240 diagnostic).16 Release fits were accepted and16 diagnostic timing fits refused.
+All8 provider ZIPs/1299 regular members and18 original raw/receipt/inventory bridges were
+verified; the inner checked archive/manifest remain byte-identical to the pilot. Independent
+artifact review records scoped PASS, not mathematical or human certification. Lossless
+Actions-derived outputs and exact manifests are retained in results/summary/p8/multiseed/main/.
+
 The main plan is frozen in `docs/design/p8-protocol.json` and the three-language protocol:
 ER uniform_int uint64, densities2/16, G1/17/1000, S1/17/1000, n100/1000/10000/100000,
 7 deterministic algorithms plus q03-both-forced-b64-l4.6 curves/480 processes,0 exclusions,
-180sec whole-process timeout,6000MiB virtual-address cap. All-success record counts are
-planned only: Release960 (720 timed/240 warmup), diagnostics240. Each complete curve stays
+180sec whole-process timeout,6000MiB virtual-address cap. Observed record counts are
+Release960 (720 timed/240 warmup), diagnostics240. Each complete curve stays
 on one VM;3-graph-seed uncertainty is exploratory and confounded with VM variation.
 The original million-vertex failures and other3 Mode B settings remain explicit outside
 this main scope. Main reuses the exact pilot archive only after original checked/measure
 job success, bound strict replay and all provider/archive/manifest/six-file checks pass.
-Integration waits for final code gates and actual main/report acceptance. Full-model
+Final code gates and actual main/report acceptance are complete; local integration is
+recorded in Git history. The remote main branch and release remain unchanged. Full-model
 correctness, termination and expected-work obligations remain unresolved; this is not a
 full reproduction claim. No actual local benchmark or real-data fit has been run.
+
+### Final scoped verdict and remaining work
+
+The [three-language final report](reports/p8-results.md) records all C1-C9 verdicts;
+[validation.json](../results/summary/p8/validation.json) records exact gate/log identities.
+Seven scoped implementation/tool tasks are officially DONE at tested executable source D.
+P8-SEMANTIC-VERIFY and P8-FINAL-AUDIT close their finite audit/reporting scope. The broader
+P8-BOUNDS-REPAIR remains IN_PROGRESS: caller-level saturation preservation, complete
+operation/storage/validation/restoration costs, production abstract-real correspondence,
+and independent-random-word termination/expectation arguments are still open. Original
+Mode A's native-size outer-construction feasibility boundary is unchanged. These are
+explicit remaining research obligations, not unrun routine CI jobs. C1/C3/C6/C7 and C9
+are unresolved; C2/C4/C5 have finite-domain evidence only, and C8 is conditional exploratory
+observation. P8 coverage, peak RSS, per-process elapsed/timestamps and independently timed
+construction were not measured. No full reproduction, release or remote-main publication
+is claimed. The frozen registration and historical snapshots retain their original states.
 
 ### Previously accepted baseline
 

@@ -2,6 +2,10 @@
 
 **English** | [日本語](scaling.ja.md) | [简体中文](scaling.zh-CN.md)
 
+## P8 follow-up (2026-12-03)
+
+P8 repairs and finite model/semantic checks are recorded in the [scoped results](p8-results.md). The registered main study and final CI/sanitizer gates succeeded on GitHub Actions: all 480 main processes completed with zero failures or missing processes. The accepted pilot and its four failed million-vertex cases remain separate. General-real correctness, termination and the complete expected-work ledger remain unresolved. This does not establish full paper reproduction.
+
 Status: measurement collection, strict re-audit and actual analysis complete, 2026-12-02.
 Measured source `2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c` / [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109), attempt 1; analysis source `de5ef23119964345ef75ea0ceb362b5e563aa913` / [run 46792837251](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46792837251), attempt 1. The successful analysis-only replay verified all 32 original artifacts, inventories and checked binaries; no measurement or attempt was replaced or pooled. Full CI 46792835194 and sanitizer 46792839352 also passed. The original report failed after runner communication loss (cause unknown), and the first replay failed at import; both failures remain recorded. These are exploratory shared-VM observations conditional on graph seed 1 and solver seed 1, not a test of the expected-time theorem.
 

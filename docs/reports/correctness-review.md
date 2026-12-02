@@ -2,6 +2,10 @@
 
 **English** | [日本語](correctness-review.ja.md) | [简体中文](correctness-review.zh-CN.md)
 
+## P8 follow-up (2026-12-03)
+
+P8 repairs and finite model/semantic checks are recorded in the [scoped results](p8-results.md). The registered main study and final CI/sanitizer gates succeeded on GitHub Actions: all 480 main processes completed with zero failures or missing processes. The accepted pilot and its four failed million-vertex cases remain separate. General-real correctness, termination and the complete expected-work ledger remain unresolved. This does not establish full paper reproduction. The earlier 95.15% line-coverage result belongs to its original snapshot; P8 coverage was not remeasured.
+
 Status: scoped independent-agent PASS, 2026-12-02. This reconciles the historical independent
 reviews with later regression tests, independent reference algorithms and a lead source audit.
 Historical review verdicts remain attached to their original source snapshots.

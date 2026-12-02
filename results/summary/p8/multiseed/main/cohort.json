@@ -1,0 +1,166 @@
+{
+  "checked_build_files": {
+    "build/release-diag/CMakeCache.txt": "1482fac0fe9a3475c2708bc01f7c2f88fb3a24656eb62f1abfb1cabfc301c265",
+    "build/release-diag/compile_commands.json": "891e3471dc6892736517cf7d5e4532857c76ed10d585da1a9e5a17012468849b",
+    "build/release-diag/sssp_bench_runner": "d2795cf11c0088068ba4fd3730609c83e8ce40bf55fb5e7da001aeee226099ea",
+    "build/release/CMakeCache.txt": "0aa1b7605d9a122dea433cd60cb8ea530e32ac7d1863a4217bd9c212171d756a",
+    "build/release/compile_commands.json": "0925d6cc391705e7cae191b990bb799ac763f96b9f66ccbf2fd549ca4367d284",
+    "build/release/sssp_bench_runner": "a3a8f971d486c757ef91380ebc9e070f5b430ce937221d3645447087c471a2a2"
+  },
+  "curves": [
+    {
+      "all_attempts_accounted": true,
+      "all_solver_success": true,
+      "artifact_id": 15633231966,
+      "counts": {
+        "attempted": 80,
+        "complete": 80,
+        "failed": 0,
+        "finished": 80,
+        "interrupted": 0,
+        "missing": 0,
+        "partial": 0,
+        "planned": 80
+      },
+      "curve": "er--d16--g1",
+      "provider_zip_sha256": "3521c38678018ead67a1113283357a4c8950dc4d57da191854fb895dd118a810",
+      "run_id": "p8-46928530795-1-er--d16--g1",
+      "unchanged_original_member_hashes": {
+        "inventory": "0e25c74573eadc1bf1a0a6bb15586f816c964e2c6001b51e8ec89542f22aa7ec",
+        "raw": "2b2584a00630bc6a03818daf290a7be6626f09680283a33c88e0ccbda67191ee",
+        "receipts": "dd6a5af35f58e59d9b6bdef3ef4eb2d6f00cea3d898f0fbf2b9fbdb900139be3"
+      }
+    },
+    {
+      "all_attempts_accounted": true,
+      "all_solver_success": true,
+      "artifact_id": 15632342600,
+      "counts": {
+        "attempted": 80,
+        "complete": 80,
+        "failed": 0,
+        "finished": 80,
+        "interrupted": 0,
+        "missing": 0,
+        "partial": 0,
+        "planned": 80
+      },
+      "curve": "er--d16--g1000",
+      "provider_zip_sha256": "9bc01925b7c9a6558a502b47f766d864acfe7b79664aa53c4a71ebc5a4f92ae3",
+      "run_id": "p8-46928530795-1-er--d16--g1000",
+      "unchanged_original_member_hashes": {
+        "inventory": "f96fbf5c2a28c807abfe77663f8abb41023781fc7b94af309d75d697733db9a3",
+        "raw": "ad50dbe512ed416a6c03eec9bb7cec5ee162ff07af79a9c28874e9b72ad6317f",
+        "receipts": "25c898a1d81010ffe27e876dba71e94e2a8e346e5e816f58b1173ad55fa3d9b8"
+      }
+    },
+    {
+      "all_attempts_accounted": true,
+      "all_solver_success": true,
+      "artifact_id": 15633162449,
+      "counts": {
+        "attempted": 80,
+        "complete": 80,
+        "failed": 0,
+        "finished": 80,
+        "interrupted": 0,
+        "missing": 0,
+        "partial": 0,
+        "planned": 80
+      },
+      "curve": "er--d16--g17",
+      "provider_zip_sha256": "db05dea402a3c0834ad058e3ad8d292d1a59b965923f32b9ee722f6436c864f3",
+      "run_id": "p8-46928530795-1-er--d16--g17",
+      "unchanged_original_member_hashes": {
+        "inventory": "419bfe55899cd859d8ea9b97245aaaa13add43b2a740c1daa5a2531bf933aa0f",
+        "raw": "34287b4e34d98fa7d1ac7f2466dafa16481b43fe5a41e672d40c94febc44ac1d",
+        "receipts": "4653aab062b55520a719dba10d0f74892770b85a86340bea6c477f97da2019be"
+      }
+    },
+    {
+      "all_attempts_accounted": true,
+      "all_solver_success": true,
+      "artifact_id": 15633676060,
+      "counts": {
+        "attempted": 80,
+        "complete": 80,
+        "failed": 0,
+        "finished": 80,
+        "interrupted": 0,
+        "missing": 0,
+        "partial": 0,
+        "planned": 80
+      },
+      "curve": "er--d2--g1",
+      "provider_zip_sha256": "5777b2e9cc7eb3cb401b4a055f0c483c9a547b240ab4b0807b613bc0879bcf60",
+      "run_id": "p8-46928530795-1-er--d2--g1",
+      "unchanged_original_member_hashes": {
+        "inventory": "63463c524db88f5393dcd9901a49cab76718c9f078a1dcbce6bc990c57efc0c5",
+        "raw": "cef973c796b9d2d639728194c4d6d33d7108b90e14792fc319792dff41a917a8",
+        "receipts": "16dd8e6bc1aae4237e94add35ad02d20ef70608417c09f629f9d0416b8f6198e"
+      }
+    },
+    {
+      "all_attempts_accounted": true,
+      "all_solver_success": true,
+      "artifact_id": 15632269425,
+      "counts": {
+        "attempted": 80,
+        "complete": 80,
+        "failed": 0,
+        "finished": 80,
+        "interrupted": 0,
+        "missing": 0,
+        "partial": 0,
+        "planned": 80
+      },
+      "curve": "er--d2--g1000",
+      "provider_zip_sha256": "45a579cb94d233a5955a55e052ace836b30d0631a081411740afe60a1c2de6de",
+      "run_id": "p8-46928530795-1-er--d2--g1000",
+      "unchanged_original_member_hashes": {
+        "inventory": "4750a192c641f5505a68cbe673983c17eae20b2a9151963b49b2cf6b27ee54e1",
+        "raw": "28260fcbf08c0c9eee8aff7937b8054c98062bf04de4830a6e6a3b6d4e429f85",
+        "receipts": "d7869ce9f892854963783bf5db4a3bbcc0a63202ccbf6ade4f4e8246cb32ce4e"
+      }
+    },
+    {
+      "all_attempts_accounted": true,
+      "all_solver_success": true,
+      "artifact_id": 15633730901,
+      "counts": {
+        "attempted": 80,
+        "complete": 80,
+        "failed": 0,
+        "finished": 80,
+        "interrupted": 0,
+        "missing": 0,
+        "partial": 0,
+        "planned": 80
+      },
+      "curve": "er--d2--g17",
+      "provider_zip_sha256": "42c3a119e74b8b5b3518ce4eef9590707b31813072409a1ded8d4653f9d2c8df",
+      "run_id": "p8-46928530795-1-er--d2--g17",
+      "unchanged_original_member_hashes": {
+        "inventory": "22bb031276c05b56ab998e3041564b5b3b7d5dd94b452bf1a0f30f184c853018",
+        "raw": "e41c810bd24fbdcf9ec4acf1280f2e465dafe2699def9a6207c196b57d051f80",
+        "receipts": "edae628a108dd766b15a260a2a7ac5ff715d977b19db5a52fedfd24bf23926ac"
+      }
+    }
+  ],
+  "kind": "post-download byte-integrity audit of saved Actions output, not new statistical analysis",
+  "measured_source": "364834b58876ebe9033d77dbc357ad01438fcaa5",
+  "pilot_archive_and_manifest_unchanged": true,
+  "planned_processes": 480,
+  "report_artifact": {
+    "artifact_id": 15632428130,
+    "bytes": 21449990,
+    "name": "p8-report-main-364834b58876ebe9033d77dbc357ad01438fcaa5",
+    "sha256": "abbece06e2487bd549c0f9346d42ab9bee33f86b94cfd06aa46a9a3a8270aa4b"
+  },
+  "run_attempt": 1,
+  "verified_provider_artifact_count": 8,
+  "verified_regular_member_count": 1299,
+  "version": 1,
+  "workflow_protocol_analysis_sha": "1b6a6cfc64f262144e51f2d9fb35ea5e9653ce47",
+  "workflow_run": 46928530795
+}
