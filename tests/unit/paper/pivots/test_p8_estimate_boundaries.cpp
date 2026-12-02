@@ -1,7 +1,6 @@
 // P8 estimate boundary contracts: multiword H/j and the declared t domain.
 // These tests intentionally use only the public Estimate constants/radius APIs; no graph is built.
 #include <catch2/catch_test_macros.hpp>
-
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -53,6 +52,6 @@ TEST_CASE("p8 estimate radius rejects bits outside the declared j range",
 
   // eta = 255 permits only bits 0..254 in its fourth word; bit 255 is invalid.
   const std::vector<std::uint64_t> high_invalid{~std::uint64_t{0}, ~std::uint64_t{0},
-                                                 ~std::uint64_t{0}, std::uint64_t{1} << 63};
+                                                ~std::uint64_t{0}, std::uint64_t{1} << 63};
   CHECK_THROWS_AS(within_radius<W>(1, 1, 0, 255, high_invalid), std::invalid_argument);
 }

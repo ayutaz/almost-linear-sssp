@@ -1,7 +1,6 @@
 // P8 exact operation contract. Expected fractions are independently
 // hand-reduced values; they are never produced by the implementation under test.
 #include <catch2/catch_test_macros.hpp>
-
 #include <cstdint>
 #include <limits>
 #include <stdexcept>

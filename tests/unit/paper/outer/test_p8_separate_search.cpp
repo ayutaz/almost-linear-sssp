@@ -4,9 +4,9 @@
 
 #include <algorithm>
 #include <bit>
-#include <cmath>
 #include <catch2/catch_template_test_macros.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
@@ -19,8 +19,8 @@
 #include "sssp/result.hpp"
 #include "unit/paper/outer/outer_scales_test_support.hpp"
 
-using sssp::Edge;
 using sssp::Diagnostics;
+using sssp::Edge;
 using sssp::Vertex;
 using sssp::WeightTraits;
 using sssp::paper::outer::OuterEventGrid;
@@ -50,13 +50,10 @@ std::uint64_t ceil_log2_plus_one(std::uint64_t points) {
 }
 
 template <class W>
-std::vector<ReferenceEvent> check_events_and_reference(const to::ScalesCase<W>& r,
-                                                       std::size_t* separate_events,
-                                                       std::uint64_t* candidate_sum,
-                                                       std::uint64_t* candidate_bound_sum,
-                                                       std::uint64_t* comparison_bound_sum,
-                                                       bool require_long_tail,
-                                                       bool require_saturated_tail) {
+std::vector<ReferenceEvent> check_events_and_reference(
+    const to::ScalesCase<W>& r, std::size_t* separate_events, std::uint64_t* candidate_sum,
+    std::uint64_t* candidate_bound_sum, std::uint64_t* comparison_bound_sum, bool require_long_tail,
+    bool require_saturated_tail) {
   const auto& st = r.os.states;
   const auto& joins = r.os.joins.joins;
   const auto& cal = r.c.jr.calendars;
@@ -138,10 +135,9 @@ void require_bounded_search_contract(const to::ScalesCase<W>& r, bool require_lo
   std::uint64_t candidate_sum = 0;
   std::uint64_t candidate_bound = 0;
   std::uint64_t comparison_bound = 0;
-  const auto refs = check_events_and_reference(r, &separate_events, &candidate_sum,
-                                               &candidate_bound,
-                                               &comparison_bound, require_long_tail,
-                                               require_saturated_tail);
+  const auto refs =
+      check_events_and_reference(r, &separate_events, &candidate_sum, &candidate_bound,
+                                 &comparison_bound, require_long_tail, require_saturated_tail);
   REQUIRE(separate_events > 0);
   REQUIRE(refs.size() == separate_events);
 
@@ -185,16 +181,16 @@ std::vector<Edge<std::uint64_t>> saturated_piece_tail_edges() {
 TEMPLATE_TEST_CASE("p8 separate bounded search matches full range", "[paper][outer][p8 separate]",
                    std::uint64_t, double) {
   using W = TestType;
-  auto r = to::run_scales(to::make_outer_case<W>(6, to::level4_edges<W>(), 3,
-                                                  to::Names::kExactP1, 9));
+  auto r =
+      to::run_scales(to::make_outer_case<W>(6, to::level4_edges<W>(), 3, to::Names::kExactP1, 9));
   require_bounded_search_contract(r);
 }
 
 TEST_CASE("p8 separate long piece tail uses a local window", "[paper][outer][p8 separate]") {
   // Validity is established by make_outer_case/build_calendars/owner_distances;
   // this test does not manufacture a Calendars object by hand.
-  auto r = to::run_scales(to::make_outer_case<double>(27, long_piece_tail_edges(), 64,
-                                                      to::Names::kExactP1, 1));
+  auto r = to::run_scales(
+      to::make_outer_case<double>(27, long_piece_tail_edges(), 64, to::Names::kExactP1, 1));
   require_bounded_search_contract(r, true, false);
 }
 
@@ -203,6 +199,6 @@ TEST_CASE("p8 separate saturated sentinel remains a valid bounded endpoint",
   // The final owner distance is near 2^55.  Calendar scaling reaches the
   // finite upper marker, while the 2^9 max-R grid target saturates to infinity.
   auto r = to::run_scales(to::make_outer_case<std::uint64_t>(15, saturated_piece_tail_edges(), 64,
-                                                              to::Names::kExactP1, 1));
+                                                             to::Names::kExactP1, 1));
   require_bounded_search_contract(r, false, true);
 }
