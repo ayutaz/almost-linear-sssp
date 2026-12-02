@@ -120,6 +120,23 @@ def test_report_catalog_requires_one_source_run_attempt_and_curve_artifact_diges
             )
 
 
+def test_inventory_metadata_uses_outer_curve_and_does_not_require_curve_field():
+    entries = [_curve_entry(curve) for curve in CURVES]
+    for entry in entries:
+        entry["inventory"].pop("curve")
+    assert (
+        report.validate_artifact_metadata(
+            entries,
+            expected_curves=CURVES,
+            measured_source=MEASURED_SOURCE,
+            workflow_run=WORKFLOW_RUN,
+            attempt=ATTEMPT,
+            provider_entries=copy.deepcopy(entries),
+        )
+        is None
+    )
+
+
 def test_artifact_digest_is_checked_against_independent_provider_catalog():
     entries = [_curve_entry(curve) for curve in CURVES]
     provider = copy.deepcopy(entries)
@@ -177,6 +194,28 @@ def test_report_workflow_bootstraps_plan_before_strict_artifact_fetch_and_keeps_
     assert "--artifacts-root .cache/p8-curves" in report_workflow
     assert "--download-artifacts" in report_workflow
     assert "*-env*.json" in workflow
+
+
+def test_replay_workflow_is_analysis_only_and_binds_original_provider_cohort():
+    workflow_path = Path(__file__).resolve().parents[2] / ".github/workflows/p8-report-replay.yml"
+    workflow = workflow_path.read_text(encoding="utf-8")
+    assert "wip/p8-replay-*" in workflow
+    assert "46914954660" in workflow
+    assert "364834b58876ebe9033d77dbc357ad01438fcaa5" in workflow
+    assert "bench.p8_multiseed plan --phase pilot" in workflow
+    assert "scripts/ci/p8_report.py" in workflow
+    assert "--download-artifacts" in workflow
+    assert '--measured-source "$MEASURED_SOURCE"' in workflow
+    assert '--analysis-source "$ANALYSIS_SOURCE"' in workflow
+    assert "replay-receipt.json" in workflow
+    assert "replay-success.json" in workflow
+    assert 'status") != "completed"' in workflow
+    assert "expected_names" in workflow
+    assert "len(artifacts) != 33" not in workflow
+    assert 'ANALYSIS_SOURCE="$GITHUB_SHA"' in workflow
+    assert "actions/upload-artifact" in workflow
+    assert "bench.p8_multiseed run" not in workflow
+    assert "scripts/run_benchmarks.sh" not in workflow
 
 
 def test_verified_checked_plan_must_equal_bootstrap_plan():

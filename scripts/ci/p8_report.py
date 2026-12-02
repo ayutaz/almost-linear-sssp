@@ -201,7 +201,8 @@ def validate_artifact_metadata(
         inventory = entry.get("inventory")
         if not isinstance(inventory, Mapping):
             raise ValueError(f"missing inventory metadata for {curve}")
-        if inventory.get("curve") != curve or inventory.get("source_sha") != source:
+        expected_run = f"p8-{workflow_run}-{attempt}-{curve}"
+        if inventory.get("source_sha") != source or inventory.get("run_id") != expected_run:
             raise ValueError(f"inventory provenance mismatch for {curve}")
         if provider_entries is not None:
             provider = provider_by_curve[curve]
