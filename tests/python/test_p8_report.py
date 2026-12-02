@@ -163,6 +163,30 @@ def test_verified_zip_rejects_unsafe_members_and_hashes_all_members():
     shutil.rmtree(tmp_path, ignore_errors=True)
 
 
+def test_report_workflow_bootstraps_plan_before_strict_artifact_fetch_and_keeps_env_end_files():
+    workflow_path = Path(__file__).resolve().parents[2] / ".github/workflows/p8-multiseed.yml"
+    workflow = workflow_path.read_text(encoding="utf-8")
+    report_start = workflow.index("\n  report:")
+    report_workflow = workflow[report_start:]
+    assert (
+        "name: p8-${{ inputs.phase || 'pilot' }}-checked-${{ inputs.source_sha || github.sha }}"
+        in report_workflow
+    )
+    assert "path: .cache/p8-bootstrap" in report_workflow
+    assert "--plan .cache/p8-bootstrap/plan.json" in report_workflow
+    assert "--artifacts-root .cache/p8-curves" in report_workflow
+    assert "--download-artifacts" in report_workflow
+    assert "*-env*.json" in workflow
+
+
+def test_verified_checked_plan_must_equal_bootstrap_plan():
+    bootstrap = {"version": 1, "config": {"source": "bootstrap"}}
+    provider = {"version": 1, "config": {"source": "provider"}}
+    with pytest.raises(ValueError):
+        report.validate_checked_plan(bootstrap, provider)
+    assert report.validate_checked_plan(bootstrap, copy.deepcopy(bootstrap)) is None
+
+
 def test_verified_zip_checks_declared_size_before_read(monkeypatch):
     tmp_path = Path(".cache/work-p8-repairs/.tmp-p8-report-declared-size")
     shutil.rmtree(tmp_path, ignore_errors=True)
@@ -340,6 +364,7 @@ def test_curve_vm_identity_must_be_stable_within_a_curve():
 def test_assemble_cli_roundtrip_uses_provider_ids_and_preserves_raw_failure():
     tmp_path = Path(".cache/work-p8-repairs/.tmp-p8-report-roundtrip")
     shutil.rmtree(tmp_path, ignore_errors=True)
+
     tmp_path.mkdir(parents=True)
     source = "0" * 40
     curve = "er--d2--g1"
@@ -441,11 +466,11 @@ def test_assemble_cli_roundtrip_uses_provider_ids_and_preserves_raw_failure():
 
     checked_name = f"p8-main-checked-{source}"
     checked = artifacts / checked_name
-    (checked / ".cache/p8").mkdir(parents=True)
-    (checked / ".cache/p8/plan.json").write_text(
+    checked.mkdir(parents=True)
+    (checked / "plan.json").write_text(
         json.dumps(plan.to_json(), indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
-    (checked / ".cache/p8/binary-manifest.json").write_text(
+    (checked / "binary-manifest.json").write_text(
         json.dumps(
             {
                 "source_sha": source,
@@ -469,7 +494,7 @@ def test_assemble_cli_roundtrip_uses_provider_ids_and_preserves_raw_failure():
         + "\n",
         encoding="utf-8",
     )
-    (checked / ".cache/p8/checked-binaries.tar.gz").write_bytes(b"synthetic-binary-archive")
+    (checked / "checked-binaries.tar.gz").write_bytes(b"synthetic-binary-archive")
 
     def zip_digest(path: Path) -> tuple[str, int]:
         payload = io.BytesIO()

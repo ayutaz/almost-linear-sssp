@@ -559,6 +559,13 @@ def validate_environment_evidence(
         raise ValueError("receipt VM identities do not match VM sidecar")
 
 
+def validate_checked_plan(
+    bootstrap_plan: Mapping[str, Any], provider_plan: Mapping[str, Any]
+) -> None:
+    if dict(bootstrap_plan) != dict(provider_plan):
+        raise ValueError("checked artifact plan does not match the bootstrap plan")
+
+
 def assemble_report(
     *,
     phase: str,
@@ -626,14 +633,17 @@ def assemble_report(
         "workflow_run_id",
     ):
         _same_provider_field(checked_metadata, checked_provider, field, checked_name)
-    manifest_paths = (
-        list(checked.glob(".cache/p8/binary-manifest.json")) if checked.is_dir() else []
-    )
-    archive_paths = (
-        list(checked.glob(".cache/p8/checked-binaries.tar.gz")) if checked.is_dir() else []
-    )
+    manifest_paths = list(checked.glob("binary-manifest.json")) if checked.is_dir() else []
+    archive_paths = list(checked.glob("checked-binaries.tar.gz")) if checked.is_dir() else []
     if len(manifest_paths) != 1 or len(archive_paths) != 1:
         raise ValueError("checked binary artifact is missing or duplicated")
+    checked_plan_paths = list(checked.glob("plan.json")) if checked.is_dir() else []
+    if len(checked_plan_paths) != 1:
+        raise ValueError("checked artifact plan is missing or duplicated")
+    checked_plan = json.loads(checked_plan_paths[0].read_text(encoding="utf-8"))
+    if not isinstance(checked_plan, Mapping):
+        raise ValueError("checked artifact plan is malformed")
+    validate_checked_plan(plan.to_json(), checked_plan)
     binary_manifest = json.loads(manifest_paths[0].read_text(encoding="utf-8"))
     if binary_manifest.get("source_sha") != source:
         raise ValueError("checked binary manifest source mismatch")

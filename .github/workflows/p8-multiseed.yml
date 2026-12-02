@@ -15,7 +15,7 @@ on:
         required: false
         type: string
       protocol_ref:
-        description: "Ref containing the registered .cache/p8-protocol.json (required for main)"
+        description: "Ref containing the tracked docs/design/p8-protocol.json (required for main)"
         required: false
         type: string
   push:
@@ -241,7 +241,7 @@ jobs:
           path: |
             results/
             .cache/p8/curve-plan.json
-            .cache/p8/*-env.json
+            .cache/p8/*-env*.json
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
@@ -274,15 +274,19 @@ jobs:
         with:
           enable-cache: true
           cache-dependency-glob: uv.lock
+      - name: Bootstrap the checked plan from the provider artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: p8-${{ inputs.phase || 'pilot' }}-checked-${{ inputs.source_sha || github.sha }}
+          path: .cache/p8-bootstrap
       - name: Strictly re-audit and analyze the complete P8 cohort
         run: |
           set -euo pipefail
           uv sync --locked
           mkdir -p results/p8-report
           protocol_ref="${PROTOCOL_REF:-pilot-unregistered}"
-          checked_root=".cache/p8-curves/p8-${PHASE}-checked-${SOURCE}"
           uv run python scripts/ci/p8_report.py \
-            --phase "$PHASE" --plan "$checked_root/.cache/p8/plan.json" \
+            --phase "$PHASE" --plan .cache/p8-bootstrap/plan.json \
             --artifacts-root .cache/p8-curves --output-root results/p8-report \
             --measured-source "$SOURCE" --analysis-source "$ANALYSIS_SOURCE" \
             --protocol-ref "$protocol_ref" --workflow-run "$GITHUB_RUN_ID" \
