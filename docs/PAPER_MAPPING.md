@@ -14,7 +14,7 @@ P3-WIDE-SCALED-KEYS: intended RED 302d808 / 46695929215; final d328081 passed bo
 
 Current reconciliation (2026-12-02): combined 2c44d5d passed ci 46726448088 / sanitizer 46726454516; real-tool repair 2cf8ceb passed ci 46733989041 / sanitizer 46733996187 with identical C++/build inputs. Coverage68277c2/46743115824 accepted 10268/10791 unique paper lines (95.15%). The rows below now name the completed repairs; broader GREEN scopes and historical reviewer verdicts are not promoted by these finite checks. See [current correctness evidence](reports/correctness-review.md).
 
-## P8 scoped repair contract (2026-12-02; implementation pending)
+## P8 scoped repair contract (2026-12-03; scoped checks accepted, full gates pending)
 
 D-31 is being repaired by searching the inclusive local window from `i_r - 7` through
 `i_R - 7 + 10`, truncating only at an infinity sentinel. Here K=16, so ten doublings
@@ -25,11 +25,18 @@ are retained. Tests compare exact event classes to the previous full-range searc
 measure actual comparator calls; no wider search is an allowed recovery path.
 This is a scoped analytical repair contract, not a proof of total implementation cost.
 
-An isolated `src/paper/model/exact_ops.hpp` prototype is separately planned for opaque
+An isolated `src/paper/model/exact_ops.hpp` prototype now implements opaque
 finite registers, explicit infinity, doubling and signed-pair algebra. Its bounded exact
 rational test adapter is not an arbitrary-real implementation or a replacement for the
 current SSSP pipeline. See [P8 numeric scope](reviews/P8-NUMERIC-MODEL.md),
 [semantic contracts](reviews/P8-SEMANTIC-CONTRACTS.md), and ADR0011.
+
+P8 scoped execution: source6cd4fac / Actions46911208866 passed ExactOps8, Estimate3 and
+separate-search4 selections; the12-test combined core passed original/restored phases and
+detected3/3 built mutations, including widening the local search back to the whole piece.
+The valid saturated-endpoint witness passed. Formatting failed separately and was corrected
+from verified CI output. Full combined-source CI/sanitizer acceptance is still pending, so
+no broader mapping-row or global C1/C3/C7 promotion is made here.
 
 ## 0. Naming unification
 

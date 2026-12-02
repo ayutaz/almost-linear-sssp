@@ -25,8 +25,7 @@ constexpr W kInf = WeightTraits<W>::infinity();
 
 // K = 16 in Sec. 8.2, so ceil(log2(4 K^2)) = 10.  The table itself has nine
 // extra doublings because its endpoint is inclusive of the original top index.
-inline constexpr std::size_t kSeparateSearchExtraOctaves =
-    kSeparateGridExtraOctaves + 1;
+inline constexpr std::size_t kSeparateSearchExtraOctaves = kSeparateGridExtraOctaves + 1;
 
 [[noreturn]] void broken(const std::string& what) {
   throw std::logic_error("build_outer_scales: " + what);
@@ -500,8 +499,7 @@ OuterScales<W> build_outer_scales(const CsrGraph<W>& g, const OwnerDecomposition
         if (pos + 1 >= table.size()) {
           broken("a separate-grid class has no upper marker");
         }
-        SSSP_COUNT(separate_search_candidates +=
-                   static_cast<std::uint64_t>(high - j_r + 1));
+        SSSP_COUNT(separate_search_candidates += static_cast<std::uint64_t>(high - j_r + 1));
         ev = {OuterEventGrid::kSeparate, pos - bs.table_index, table[pos], table[pos + 1]};
         if (separate_top[u] < ev.lower) separate_top[u] = ev.lower;
         has_separate[u] = 1;

@@ -94,8 +94,8 @@ std::vector<ReferenceEvent> check_events_and_reference(
 
     const std::size_t jhi = jR + kK16SentinelDoublings;
     const bool saturated = jhi >= table.size();
-    INFO("s_vertex " << block.s_vertex << " aux_x " << x << " ir " << ir << " iR " << iR
-                     << " Rv " << r.c.aux.owner_distance[x] << " table_size " << table.size()
+    INFO("s_vertex " << block.s_vertex << " aux_x " << x << " ir " << ir << " iR " << iR << " Rv "
+                     << r.c.aux.owner_distance[x] << " table_size " << table.size()
                      << " table_back " << table.back() << " jhi " << jhi);
     if (saturated) {
       REQUIRE(table.back() == WeightTraits<W>::infinity());
@@ -153,11 +153,18 @@ void require_bounded_search_contract(const to::ScalesCase<W>& r, bool require_lo
   INFO("candidate sum " << candidate_sum);
   INFO("candidate bound " << candidate_bound);
   INFO("comparison bound " << comparison_bound);
+#if SSSP_DIAGNOSTICS
   CHECK(got_candidates > 0);
   CHECK(got_comparisons > 0);
   CHECK(got_candidates == candidate_sum);
   CHECK(got_candidates <= candidate_bound);
   CHECK(got_comparisons <= comparison_bound);
+#else
+  // ADR 0006: timed Release builds compile these counters out. Event semantics
+  // and the independently derived window/sentinel assertions above still run.
+  CHECK(got_candidates == 0);
+  CHECK(got_comparisons == 0);
+#endif
 }
 
 std::vector<Edge<double>> long_piece_tail_edges() {

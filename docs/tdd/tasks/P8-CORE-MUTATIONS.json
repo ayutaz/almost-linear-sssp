@@ -16,7 +16,50 @@
       "src/paper/outer/scales.cpp"
     ]
   },
-  "phase": "GREEN",
-  "events": [],
+  "phase": "REFACTOR",
+  "events": [
+    {
+      "phase": "GREEN",
+      "tests": [
+        "unit:p8 exact rational scalar adapter is bounded and independent",
+        "unit:p8 exact production core boundary is present and non-empty",
+        "unit:p8 exact production core handles finite infinity copy and addition",
+        "unit:p8 exact production core compares finite values and infinity",
+        "unit:p8 exact production core doubles and refuses bounded overflow",
+        "unit:p8 exact production core uses signed pair cross-add comparison",
+        "unit:p8 exact production core rejects infinite signed components",
+        "unit:p8 exact signed order differs from component order",
+        "unit:p8 separate bounded search matches full range - std::uint64_t",
+        "unit:p8 separate bounded search matches full range - double",
+        "unit:p8 separate long piece tail uses a local window",
+        "unit:p8 separate saturated sentinel remains a valid bounded endpoint"
+      ],
+      "command": "ctest --preset ci -R 'p8 (exact|separate)' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T15:15:09+00:00",
+      "output_tail": "      Start 540: unit:p8 exact rational scalar adapter is bounded and independent\n 5/12 Test #670: unit:p8 separate saturated sentinel remains a valid bounded endpoint ......   Passed    0.02 sec\n      Start 547: unit:p8 exact signed order differs from component order\n 6/12 Test #667: unit:p8 separate bounded search matches full range - std::uint64_t ........   Passed    0.01 sec\n      Start 546: unit:p8 exact production core rejects infinite signed components\n 7/12 Test #668: unit:p8 separate bounded search matches full range - double ...............   Passed    0.01 sec\n      Start 544: unit:p8 exact production core doubles and refuses bounded overflow\n 8/12 Test #540: unit:p8 exact rational scalar adapter is bounded and independent ..........   Passed    0.01 sec\n      Start 545: unit:p8 exact production core uses signed pair cross-add comparison\n 9/12 Test #547: unit:p8 exact signed order differs from component order ...................   Passed    0.01 sec\n10/12 Test #546: unit:p8 exact production core rejects infinite signed components ..........   Passed    0.01 sec\n11/12 Test #544: unit:p8 exact production core doubles and refuses bounded overflow ........   Passed    0.01 sec\n12/12 Test #545: unit:p8 exact production core uses signed pair cross-add comparison .......   Passed    0.01 sec\n\n100% tests passed out of 12\n\nLabel Time Summary:\nunit    =   0.16 sec*proc (12 tests)\n\nTotal Test time (real) =   0.07 sec"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "unit:p8 exact rational scalar adapter is bounded and independent",
+        "unit:p8 exact production core boundary is present and non-empty",
+        "unit:p8 exact production core handles finite infinity copy and addition",
+        "unit:p8 exact production core compares finite values and infinity",
+        "unit:p8 exact production core doubles and refuses bounded overflow",
+        "unit:p8 exact production core uses signed pair cross-add comparison",
+        "unit:p8 exact production core rejects infinite signed components",
+        "unit:p8 exact signed order differs from component order",
+        "unit:p8 separate bounded search matches full range - std::uint64_t",
+        "unit:p8 separate bounded search matches full range - double",
+        "unit:p8 separate long piece tail uses a local window",
+        "unit:p8 separate saturated sentinel remains a valid bounded endpoint"
+      ],
+      "command": "ctest --preset ci -R 'p8 (exact|separate)' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T15:15:50+00:00",
+      "output_tail": "      Start 540: unit:p8 exact rational scalar adapter is bounded and independent\n 5/12 Test #542: unit:p8 exact production core handles finite infinity copy and addition ...   Passed    0.01 sec\n      Start 547: unit:p8 exact signed order differs from component order\n 6/12 Test #667: unit:p8 separate bounded search matches full range - std::uint64_t ........   Passed    0.01 sec\n      Start 546: unit:p8 exact production core rejects infinite signed components\n 7/12 Test #668: unit:p8 separate bounded search matches full range - double ...............   Passed    0.01 sec\n      Start 544: unit:p8 exact production core doubles and refuses bounded overflow\n 8/12 Test #540: unit:p8 exact rational scalar adapter is bounded and independent ..........   Passed    0.01 sec\n      Start 545: unit:p8 exact production core uses signed pair cross-add comparison\n 9/12 Test #547: unit:p8 exact signed order differs from component order ...................   Passed    0.01 sec\n10/12 Test #546: unit:p8 exact production core rejects infinite signed components ..........   Passed    0.01 sec\n11/12 Test #544: unit:p8 exact production core doubles and refuses bounded overflow ........   Passed    0.01 sec\n12/12 Test #545: unit:p8 exact production core uses signed pair cross-add comparison .......   Passed    0.01 sec\n\n100% tests passed out of 12\n\nLabel Time Summary:\nunit    =   0.17 sec*proc (12 tests)\n\nTotal Test time (real) =   5.62 sec"
+    }
+  ],
   "commit": null
 }

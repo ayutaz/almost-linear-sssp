@@ -57,6 +57,40 @@
       "exit_code": 0,
       "timestamp": "2026-12-02T14:37:22+00:00",
       "output_tail": "    Start 540: unit:p8 exact rational scalar adapter is bounded and independent\n    Start 543: unit:p8 exact production core compares finite values and infinity\n    Start 544: unit:p8 exact production core doubles and refuses bounded overflow\n1/7 Test #542: unit:p8 exact production core handles finite infinity copy and addition ...   Passed    0.01 sec\n    Start 546: unit:p8 exact production core rejects infinite signed components\n2/7 Test #540: unit:p8 exact rational scalar adapter is bounded and independent ..........   Passed    0.01 sec\n3/7 Test #543: unit:p8 exact production core compares finite values and infinity .........   Passed    0.01 sec\n    Start 541: unit:p8 exact production core boundary is present and non-empty\n    Start 545: unit:p8 exact production core uses signed pair cross-add comparison\n4/7 Test #544: unit:p8 exact production core doubles and refuses bounded overflow ........   Passed    0.02 sec\n5/7 Test #546: unit:p8 exact production core rejects infinite signed components ..........   Passed    0.01 sec\n6/7 Test #541: unit:p8 exact production core boundary is present and non-empty ...........   Passed    0.01 sec\n7/7 Test #545: unit:p8 exact production core uses signed pair cross-add comparison .......   Passed    0.01 sec\n\n100% tests passed out of 7\n\nLabel Time Summary:\nunit    =   0.10 sec*proc (7 tests)\n\nTotal Test time (real) =   0.06 sec"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "unit:p8 exact rational scalar adapter is bounded and independent",
+        "unit:p8 exact production core boundary is present and non-empty",
+        "unit:p8 exact production core handles finite infinity copy and addition",
+        "unit:p8 exact production core compares finite values and infinity",
+        "unit:p8 exact production core doubles and refuses bounded overflow",
+        "unit:p8 exact production core uses signed pair cross-add comparison",
+        "unit:p8 exact production core rejects infinite signed components",
+        "unit:p8 exact signed order differs from component order"
+      ],
+      "command": "ctest --preset ci -R 'p8 exact' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T15:14:51+00:00",
+      "output_tail": "    Start 543: unit:p8 exact production core compares finite values and infinity\n1/8 Test #540: unit:p8 exact rational scalar adapter is bounded and independent ..........   Passed    0.01 sec\n    Start 544: unit:p8 exact production core doubles and refuses bounded overflow\n2/8 Test #541: unit:p8 exact production core boundary is present and non-empty ...........   Passed    0.02 sec\n    Start 545: unit:p8 exact production core uses signed pair cross-add comparison\n3/8 Test #542: unit:p8 exact production core handles finite infinity copy and addition ...   Passed    0.02 sec\n4/8 Test #543: unit:p8 exact production core compares finite values and infinity .........   Passed    0.02 sec\n    Start 546: unit:p8 exact production core rejects infinite signed components\n    Start 547: unit:p8 exact signed order differs from component order\n5/8 Test #544: unit:p8 exact production core doubles and refuses bounded overflow ........   Passed    0.01 sec\n6/8 Test #545: unit:p8 exact production core uses signed pair cross-add comparison .......   Passed    0.01 sec\n7/8 Test #546: unit:p8 exact production core rejects infinite signed components ..........   Passed    0.01 sec\n8/8 Test #547: unit:p8 exact signed order differs from component order ...................   Passed    0.01 sec\n\n100% tests passed out of 8\n\nLabel Time Summary:\nunit    =   0.12 sec*proc (8 tests)\n\nTotal Test time (real) =   0.06 sec"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "unit:p8 exact rational scalar adapter is bounded and independent",
+        "unit:p8 exact production core boundary is present and non-empty",
+        "unit:p8 exact production core handles finite infinity copy and addition",
+        "unit:p8 exact production core compares finite values and infinity",
+        "unit:p8 exact production core doubles and refuses bounded overflow",
+        "unit:p8 exact production core uses signed pair cross-add comparison",
+        "unit:p8 exact production core rejects infinite signed components",
+        "unit:p8 exact signed order differs from component order"
+      ],
+      "command": "ctest --preset ci -R 'p8 exact' --no-tests=error --output-on-failure",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T15:14:51+00:00",
+      "output_tail": "    Start 540: unit:p8 exact rational scalar adapter is bounded and independent\n1/8 Test #542: unit:p8 exact production core handles finite infinity copy and addition ...   Passed    0.01 sec\n    Start 547: unit:p8 exact signed order differs from component order\n2/8 Test #541: unit:p8 exact production core boundary is present and non-empty ...........   Passed    0.01 sec\n    Start 544: unit:p8 exact production core doubles and refuses bounded overflow\n3/8 Test #543: unit:p8 exact production core compares finite values and infinity .........   Passed    0.01 sec\n    Start 545: unit:p8 exact production core uses signed pair cross-add comparison\n4/8 Test #540: unit:p8 exact rational scalar adapter is bounded and independent ..........   Passed    0.01 sec\n    Start 546: unit:p8 exact production core rejects infinite signed components\n5/8 Test #547: unit:p8 exact signed order differs from component order ...................   Passed    0.01 sec\n6/8 Test #544: unit:p8 exact production core doubles and refuses bounded overflow ........   Passed    0.01 sec\n7/8 Test #545: unit:p8 exact production core uses signed pair cross-add comparison .......   Passed    0.01 sec\n8/8 Test #546: unit:p8 exact production core rejects infinite signed components ..........   Passed    0.01 sec\n\n100% tests passed out of 8\n\nLabel Time Summary:\nunit    =   0.10 sec*proc (8 tests)\n\nTotal Test time (real) =   0.05 sec"
     }
   ],
   "commit": null

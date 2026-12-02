@@ -116,6 +116,19 @@ plus10 report tests passed, and Ruff passed. No local actual benchmark or real-d
 A subsequent workflow-entry review found that the report attempted to read its plan before
 fetching the checked artifact, and that the upload glob omitted end-environment JSON; these
 operational gaps are being fixed before source freeze and any actual pilot.
+Pre-freeze test review also reconciled the new diagnostic assertions with ADR0006: timed
+Release builds compile counters out. The Debug comparison/candidate assertions are retained;
+Release now explicitly requires zero counters while still running every event/reference,
+local-width and saturated-sentinel assertion. This is a build-contract correction, not a
+counter-based classification bypass. Both build modes require the final same-source gate.
+Actions46911208866 on6cd4fac failed only the format step; the configured real task step
+succeeded. ExactOps8, Estimate3 and separate-search4 selected tests passed their phases;
+the separate-search fixture now actually passed its truncating-sentinel witness. The combined
+12-test core selection passed before and after3 real mutations. All3 mutants built, each
+failed by a test assertion (exit8), and each original file SHA was restored exactly. The
+full-piece-search mutant was detected by the long-tail work bound. All184 artifact members
+and provider ZIP digest/size were verified before unchanged task-JSON import. Seven generated
+formatter outputs were source-checked and applied as code; full same-source gates remain due.
 No new correctness, performance or full reproduction verdict is claimed yet. The planning text below records the
 accepted work order; its original planning-only introduction is a historical checkpoint.
 
