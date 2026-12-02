@@ -10,11 +10,11 @@
 并将接受的运行与 Dijkstra 基线比较。本项目与论文作者
 没有任何关系。
 
-> **状态:计划中的正确性修复已整合,标准测量与评审正在进行。**
+> **状态:正确性修复与有限范围评审已完成,标准测量正在汇总。**
 > 第 2–8 节及外层构造已实现。修复后的源码通过 Linux CI 和 sanitizer;
 > `src/paper` 的唯一可执行行覆盖率为 10268/10791(95.15%)。
 > 标准测量32个条件均已结束,Actions正在汇总,完整时间与规模分析结果仍待完成。
-> 修复后的外层构造与模式 B 的独立智能体评审正在等待完整CI/sanitizer门禁。
+> 修复后的外层构造与模式 B 的独立智能体评审记录有限范围PASS,完整CI/sanitizer均成功。
 
 ## 目录
 
@@ -46,10 +46,10 @@
 | 差分测试框架、基准测试运行器(`sssp_bench_runner`、`sssp_bench`)和规模拟合(scaling-fit)工具 | 已完成 |
 | 模式 A(paper-faithful),第 2–8 节,包括外层构造(Algorithm 8 l.8–17) | 已实现 |
 | 模式 A 各组件的验证 | 计划中的 origin/calendar、double-gap 与 wide-key 修复已整合;验证范围与剩余限制见 [correctness-review](docs/reports/correctness-review.zh-CN.md) |
-| 模式 A 各组件的独立正确性评审 | [docs/reviews/](docs/reviews/) 中有四份历史报告;修复后已核对各项发现。P4-REVIEW-OUTER-B为完整外层构造与模式 B 的独立智能体评审,等待最终门禁 |
+| 模式 A 各组件的独立正确性评审 | [docs/reviews/](docs/reviews/)中有四份历史报告;修复后已核对发现。[修复后的独立智能体评审](docs/reviews/P4-REVIEW-outer-mode-b-20261202.md)在`eb0ae58`上对外层/模式 B及D-35/D-36记录有限范围PASS,完整CI/sanitizer均成功 |
 | 模式 B(paper-experimental):可配置的阈值 | 四个具名 Q-03 设置已注册;差分矩阵覆盖全部十个生成器系列、至少 20 个 solver seed;SC-14 检查包含 300 个实际存在未对齐块的输入 |
 | 模式 C(practical-optimized) | 第一个版本:`practical-local`(见[算法](#算法)) |
-| CI(GitHub Actions 的 `ci` 和 `sanitizer`,分片运行) | 测量源码 `2cf8ceb` 与覆盖率修复 `68277c2` 均通过两项检查;C++ 与构建输入相同 |
+| CI(GitHub Actions 的 `ci` 和 `sanitizer`,分片运行) | 测量源码`2cf8ceb`、覆盖率修复`68277c2`与评审源码`eb0ae58`均通过两项门禁;算法/build输入一致 |
 | 论文部分的可执行行覆盖率 | 10268/10791(95.15%),保留全部 523 个未命中行;[汇总与来源](results/summary/paper_line_coverage_provenance.json) |
 | 基准测试结果 | 标准 [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109) 正在运行;整体时间与规模分析结果待定 |
 

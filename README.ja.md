@@ -7,11 +7,11 @@ Iman Gholami と MohammadTaghi Hajiaghayi の論文 **「Linear Single-Source Sh
 
 論文のアルゴリズムを C++20 で実装し、結果を独立した参照実装で確かめ、受理した実行を Dijkstra 法と比較します。著者とは関係のない、独立したプロジェクトです。
 
-> **状態: 計画した正しさの修正を統合済み。標準計測とレビューは進行中です。**
+> **状態: 正しさの修正と範囲を限定したレビューは完了。標準計測の集計中です。**
 > 外側の構成を含む Sec 2〜8 を実装済みです。修正後のソースは Linux CI と sanitizer を通過し、
 > `src/paper` の一意な実行可能行のカバレッジは 10268/10791(95.15%)です。
 > 標準計測は32条件すべて終了し、Actionsで集計中です。全体の時間・スケーリング結果は未確定です。
-> 修正後の外側の構成・モード B の独立エージェントレビューは、全体CI/sanitizerの完了待ちです。
+> 修正後の外側の構成・モード B の独立エージェントレビューは、範囲を限定したPASSを記録し、全体CI/sanitizerも成功しました。
 
 ## 目次
 
@@ -43,10 +43,10 @@ Iman Gholami と MohammadTaghi Hajiaghayi の論文 **「Linear Single-Source Sh
 | 差分テストの仕組み、ベンチマークのランナー(`sssp_bench_runner`、`sssp_bench`)、スケーリングの当てはめの道具 | 完了 |
 | モード A(論文に忠実)、Sec 2〜8。外側の構成(Algorithm 8 l.8–17)を含む | 実装済み |
 | モード A の構成要素の検証 | origin/calendar、double-gap、wide-key の計画した修正を統合済み。検証範囲と残る制約は [correctness-review](docs/reports/correctness-review.ja.md) を参照 |
-| モード A の構成要素の、独立した正しさのレビュー | [docs/reviews/](docs/reviews/) に過去の 4 本の報告。修正後の指摘状況を照合済み。P4-REVIEW-OUTER-B は外側の構成全体とモード B の独立エージェントレビュー。最終ゲートは未確定 |
+| モード A の構成要素の、独立した正しさのレビュー | [docs/reviews/](docs/reviews/)に過去の4本の報告。修正後の指摘状況を照合済み。[修正後の独立エージェントレビュー](docs/reviews/P4-REVIEW-outer-mode-b-20261202.md)は`eb0ae58`の外側・モード B・D-35/D-36に範囲を限定したPASS。全体CI/sanitizerも成功 |
 | モード B(論文の実験版): 閾値を設定で変えられる | 名前付き Q-03 設定 4 組を登録済み。差分テストは生成器 10 系列すべて、solver seed 20 個以上を含む。SC-14 では実際に未整列ブロックを含む入力 300 個を確認 |
 | モード C(実用最適化) | 最初の版: `practical-local`([アルゴリズム](#アルゴリズム)を参照) |
-| CI(GitHub Actions の `ci` と `sanitizer`。shard に分けて実行) | 計測ソース `2cf8ceb` とカバレッジ修正 `68277c2` で両方成功。C++ とビルドの入力は同一 |
+| CI(GitHub Actions の `ci` と `sanitizer`。shard に分けて実行) | 計測ソース`2cf8ceb`・カバレッジ修正`68277c2`・レビューソース`eb0ae58`で両方成功。アルゴリズム・build入力は同一 |
 | 論文部分の実行可能行カバレッジ | 10268/10791(95.15%)。未実行 523 行も分母に保持。[集計と来歴](results/summary/paper_line_coverage_provenance.json) |
 | ベンチマークの結果 | 標準 [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109) を実行中。全体の時間・スケーリング結果は未確定 |
 

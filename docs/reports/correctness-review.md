@@ -2,24 +2,25 @@
 
 **English** | [日本語](correctness-review.ja.md) | [简体中文](correctness-review.zh-CN.md)
 
-Status: in progress, 2026-12-02. This reconciles the historical independent reviews with
-later regression tests, independent reference algorithms and a lead source audit. The later
-repairs are now under a separate independent review; its verdict is pending. Historical review
-verdicts remain attached to their original source snapshots.
+Status: scoped independent-agent PASS, 2026-12-02. This reconciles the historical independent
+reviews with later regression tests, independent reference algorithms and a lead source audit.
+Historical review verdicts remain attached to their original source snapshots.
 
-P4-REVIEW-OUTER-B reviews full Sec 8.2/8.3, all four Q-03 Mode B settings and D-35/D-36.
+P4-REVIEW-OUTER-B is a scoped PASS for Sec 8.2/8.3 full Algorithm 8 paths, all four Q-03
+Mode B settings crossed with `uint64_t` and `double`, and the finite D-35/D-36 fixtures.
 Its final independent-agent tests are frozen at `eb0ae581dd6dc2228fa3c6c03cdbb53f39f4a9e0`:
 [task/mutation checks](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46779867270),
 [ci](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46779866161) and
-[sanitizer](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46779870205) identify this attempt.
-The task succeeded: original-source GREEN and restored REFACTOR each passed all 11 items.
-All four mutations built, failed real Catch2 assertions and restored their original hashes:
-discarded distances, missing parent edges, D-35 ordinary subtraction and D-36 inverted
-deletion. The corrected D-35 certificate-only F-star has no state arcs and independently
-requires its finite sibling gap to bound the exact walk 2^53+1. Earlier attempts remain
-failed mutation checks: e050c94 detected 2/4, bbaed7d and b71d5df detected 3/4. The last
-survivor was D-35. Full ci/sanitizer remain running; no final review PASS is claimed yet.
-This is an independent agent review, not a human review or an all-input proof.
+[sanitizer](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46779870205) use the same full
+test head. The task succeeded: original-source GREEN and restored REFACTOR each passed all 11
+items, and all four mutations built, failed genuine Catch2 assertions and restored their original
+hashes: discarded distances, missing parent edges, D-35 ordinary subtraction and D-36 inverted
+deletion. The full ci gate passed all 8 jobs and the sanitizer gate passed all 4 jobs. The
+corrected D-35 certificate-only F-star has no state arcs and independently requires its finite
+sibling gap to bound the exact walk 2^53+1. Earlier attempts remain failed mutation checks:
+e050c94 detected 2/4, bbaed7d and b71d5df detected 3/4. The last survivor was D-35.
+See the [scoped review report](../reviews/P4-REVIEW-outer-mode-b-20261202.md). This is an
+independent AGENT review, not a human review or an all-input proof.
 The first task run passed eight items; two scaled-setting fixtures failed the applicability
 precondition before invoking the solver. Their corrected size is 1020, where L_N=10 and
 1020>10^3. The strict branch assertion is retained; this is not a solver counterexample.
@@ -153,9 +154,11 @@ The live mapping and API comments are synchronized in the closure documentation.
 
 ## Remaining closure and limits
 
-Combined-source gates and the final >=90% line-coverage requirement have passed.
-A fresh independent-person review of later repairs/full construction is running as
-P4-REVIEW-OUTER-B, with no verdict yet. D-35's outward-rounded gaps may increase evaluator work. D-36 is a
+Combined-source gates, the final >=90% line-coverage requirement, and the exact-source full
+ci/sanitizer gates for P4-REVIEW-OUTER-B have passed for the scoped review above. The independent
+AGENT verdict covers the Sec 8.2/8.3 full Algorithm 8 path, the four Q-03 Mode B settings with
+`uint64_t`/`double`, and the finite D-35/D-36 fixtures; it does not establish all-input correctness.
+See the [scoped review report](../reviews/P4-REVIEW-outer-mode-b-20261202.md). D-35's outward-rounded gaps may increase evaluator work. D-36 is a
 numeric-representation deviation; its valid-AuxGraph boundary does not establish every
 upstream projected-routing representation limit. Existing double rejection conditions and
 open questions remain explicit caveats. Finite differential samples and operation counters

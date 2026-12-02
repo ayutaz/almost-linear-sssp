@@ -75,15 +75,17 @@ Coverage 68277c2 / 46743115824 passed all 1650 CTest items and accepted 10268/10
 unique src/paper executable lines (95.15%), retaining 523 unhit lines. The mapping-only
 universe retained the full denominator; no additional paper line was absent from the
 measured profile. The 214 global hash warnings remain visible. See the
-[coverage gaps and provenance](correctness-review.md#accepted-unique-line-coverage). Current caveats are in the
-[question register](../research/open-questions.md), including general double rejection
-conditions, numeric/model deviations and the outer t=1 setting. A separate independent-agent
-review of full Sec 8.2/8.3, all four Q-03 settings and D-35/D-36 is running against frozen
-source `eb0ae581dd6dc2228fa3c6c03cdbb53f39f4a9e0`. Task evidence `46779867270` passed
-11/11 original and restored checks, with all 4/4 mutations detected and restored. Exact-source
-ci `46779866161` and sanitizer `46779870205` are still running, so no final PASS is claimed;
-earlier 2/4 and 3/4 attempts remain preserved in the dedicated review report. Historical
-review verdicts are not silently upgraded to this pending independent-agent review.
+[coverage gaps and provenance](correctness-review.md#accepted-unique-line-coverage).
+Current caveats are in the [question register](../research/open-questions.md), including
+non-dyadic double rejection, numeric/model deviations and outer t=1. The separate
+[independent-agent review](../reviews/P4-REVIEW-outer-mode-b-20261202.md) records a scoped
+PASS for full Sec 8.2/8.3, all four Q-03 settings and D-35/D-36 at frozen source
+`eb0ae581dd6dc2228fa3c6c03cdbb53f39f4a9e0`. Task 46779867270 passed 11/11 original and
+11/11 restored checks and detected 4/4 built mutations, with all original hashes restored.
+Exact-source ci 46779866161 (eight jobs) and sanitizer 46779870205 (four jobs) both succeeded;
+the tested source is integrated in f1bd2b0. Earlier 2/4 and 3/4 attempts remain failed mutation
+checks in the dedicated report. This is agent review, not human review or an all-input proof.
+Historical review verdicts remain attached to their original snapshots.
 
 ### First completed curve (partial suite)
 

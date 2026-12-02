@@ -58,17 +58,21 @@ The protocol and scaling report now state Q-69's fallback-size units explicitly:
 recorded region sizes are not deduplicated unique-input coverage and can exceed the
 normalizing denominator. Occurrence rates remain distinct; reported size ratios are not clipped.
 
-The user authorized parallel agent work on 2026-12-02. A separate independent agent
-reviewed the full Sec 8.2/8.3 pipeline, all four Q-03 Mode B settings and D-35/D-36.
-Final test source eb0ae581dd6dc2228fa3c6c03cdbb53f39f4a9e0 passed targeted task run
-46779867270: 11/11 original GREEN and 11/11 restored REFACTOR items. All four mutations
-built, failed real Catch2 assertions and restored their original hashes. Artifact15555762854
-matches SHA256 3b897946f79dcb94a339c90b12940b2085688d7ad1a8f9dda9256579bbaa5d6b,
-ZIP CRC, source, scope and unchanged six-event prefix. Its two new passing events await
-import after exact-source full ci46779866161 and sanitizer46779870205 succeed.
-No final verdict or review task closure is claimed yet. This is independent-agent review,
-not a human review or an all-input proof. Benchmark analysis and document work continue
-in parallel, with the original standard run and every curve artifact preserved.
+The user authorized parallel agent work on 2026-12-02. The separate independent-agent
+review of full Sec 8.2/8.3, all four Q-03 Mode B settings and D-35/D-36 is now complete.
+Frozen source eb0ae581dd6dc2228fa3c6c03cdbb53f39f4a9e0 passed full ci46779866161
+(all8 jobs) and sanitizer46779870205 (all4 jobs). Targeted task46779867270 passed11/11
+original GREEN and11/11 restored REFACTOR checks, detecting4/4 built mutations through
+real Catch2 assertions and restoring every original hash. Artifact15555762854 matches
+SHA2563b897946f79dcb94a339c90b12940b2085688d7ad1a8f9dda9256579bbaa5d6b and ZIP CRC.
+The exact tested source is merged in f1bd2b0. Its unchanged eight passing evidence events
+were imported after source/scope/six-event-prefix checks, then the official helper recorded
+DONE and regenerated TDD_LOG. P4-REVIEW-OUTER-B and P4-REVIEW are DONE with a scoped
+PASS and explicit numeric/input limits. This is independent-agent review, not human review
+or an all-input proof. Historical review verdicts and failed mutation attempts remain intact.
+README, correctness evidence and the current reproduction prefixes are synchronized in
+three languages. The three archived reproduction bodies retain their exact saved LF hashes.
+Standard Actions aggregation continues separately; no timing fit is claimed before receipt.
 
 Earlier attempts remain failures in their own scopes. Initial ci46774125597 and
 sanitizer46774130901 failed checkout because the lead supplied a short ref; no C++ test

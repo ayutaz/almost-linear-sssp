@@ -10,12 +10,12 @@ We implement the paper in C++20, check results against independent oracles, and 
 accepted runs with Dijkstra baselines. This project is not affiliated with the
 authors.
 
-> **Status: planned correctness repairs integrated; standard measurement and review in progress.**
+> **Status: correctness repairs and scoped review complete; standard aggregation in progress.**
 > Sections 2–8, including the outer construction, are implemented. The repaired source passes
 > Linux CI and sanitizers; unique executable-line coverage of `src/paper` is 10268/10791
 > (95.15%). All 32 standard measurement plans have finished; Actions aggregation is running.
-> Complete timing/scaling results remain pending. A separate independent-agent review of the
-> post-repair outer/Mode B scope awaits its full CI/sanitizer gates.
+> Complete timing/scaling results remain pending. The separate independent-agent review of
+> the post-repair outer/Mode B scope records a scoped PASS with full CI/sanitizers successful.
 
 ## Contents
 
@@ -47,10 +47,10 @@ they do not imply that the remote `main` already contains every local change.
 | Differential test harness, benchmark runner (`sssp_bench_runner`, `sssp_bench`) and scaling-fit tool | done |
 | Mode A (paper-faithful), Sections 2–8, including the outer construction (Algorithm 8 l.8–17) | implemented |
 | Verification of the Mode A components | planned origin/calendar, double-gap and wide-key repairs integrated; scoped evidence and remaining caveats in [correctness-review](docs/reports/correctness-review.md) |
-| Independent correctness reviews of the Mode A components | four historical reports in [docs/reviews/](docs/reviews/); findings reconciled after repair. P4-REVIEW-OUTER-B is an independent-agent review of the full outer/Mode B scope; final gates pending |
+| Independent correctness reviews of the Mode A components | four historical reports in [docs/reviews/](docs/reviews/); findings reconciled after repair. The [post-repair independent-agent review](docs/reviews/P4-REVIEW-outer-mode-b-20261202.md) records a scoped PASS for outer/Mode B and D-35/D-36 at `eb0ae58`; full CI/sanitizers passed |
 | Mode B (paper-experimental): configurable thresholds | four named Q-03 settings registered; differential matrix covers all ten generator families and at least 20 solver seeds; SC-14 checks include 300 actual unaligned inputs |
 | Mode C (practical-optimized) | first version: `practical-local` (see [Algorithms](#algorithms)) |
-| CI (GitHub Actions `ci` and `sanitizer`, run in shards) | both passed on measurement source `2cf8ceb` and coverage repair `68277c2`; C++/build inputs match |
+| CI (GitHub Actions `ci` and `sanitizer`, run in shards) | both passed on measurement source `2cf8ceb`, coverage repair `68277c2` and review source `eb0ae58`; algorithm/build inputs match |
 | Paper executable-line coverage | 10268/10791 (95.15%), 523 unhit lines retained; [summary and provenance](results/summary/paper_line_coverage_provenance.json) |
 | Benchmark results | standard [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109) in progress; aggregate timing/scaling results pending |
 
