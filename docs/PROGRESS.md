@@ -2,7 +2,7 @@
 
 Read this first when resuming work (then `docs/TASKS.md`, then `uv run python scripts/tdd.py status`).
 
-Last updated: 2026-12-02 (execution of the authorised six-stage continuation plan).
+Last updated: 2026-12-02 (P8 execution authorized; claim contract fixed; three audits running).
 
 ## Current execution state
 
@@ -74,6 +74,120 @@ three languages. The three archived reproduction bodies retain their exact saved
 Standard Actions aggregation originally failed after runner communication loss; its cause remains unknown. Analysis-only recovery46792837251 succeeded on exact source de5ef23119964345ef75ea0ceb362b5e563aa913. It reused all32 original measurement artifacts/run46740690109attempt1/source2cf8ceb without remeasurement or attempt pooling. Fresh inventories match the originals and all checked-binary hashes match. Full ci46792835194 and sanitizer46792839352 succeeded; exact source is integrated in a94ae6573ea6698654bf45184d3cd0adca7148b0. P6-ANALYSIS-MEMORY and P6-BENCH-STANDARD are officially DONE. Eight analysis-task events (including the unchanged original six-event prefix) and six standard-task events retain actual gate/replay observations.
 
 First replay source7b5e39d /46792118142 failed before audit with ModuleNotFoundError for bench. A regression RED preceded the explicit PYTHONPATH fix. Superseded ci46792116124 and sanitizer46792120062 were cancelled, not passed. No failed run is relabelled successful. The original audited input totals22307616123bytes; retaining lossless per-reason counts/volumes bounds the retained fallback representation, but does not prove the cause of the original runner failure. Independent-agent analysis/replay review records scoped PASS, not human, theorem or scientific-performance certification.
+
+## P8 execution (2026-12-02)
+
+The user authorized execution of the complete next plan. P8-CLAIM-CONTRACT is accepted in
+[the C1-C9 claim contract](reports/p8-claims.md). P8-BOUNDS-AUDIT, P8-NUMERIC-MODEL and
+P8-RANDOM-CONTRACT are running in parallel under separate review-file ownership. The
+lead owns shared documents, Git integration and workflow dispatch. No new execution
+outcome or full reproduction verdict is claimed yet. The planning text below records the
+accepted work order; its original planning-only introduction is a historical checkpoint.
+
+## Next reproduction plan (2026-12-02; planning only)
+
+The completed six-stage work is an implementation, finite verification and experimental
+reporting milestone. It is not acceptance of the paper's full correctness, almost-sure
+termination or expected-time claims. The next baseline is local main
+`f045ecc2f5283f3a3625acb609fa111d70ddfa12`. All P8 tasks below are TODO; recording this
+plan starts no implementation, workflow, benchmark, publication or release.
+
+### Acceptance and order
+
+1. **P8-CLAIM-CONTRACT: define the claim before extending the code.** Separate faithful
+   abstract-model correspondence, bounded integer implementation, IEEE-754 implementation,
+   changed-threshold Mode B and measured performance. Define correctness, termination and
+   complexity obligations separately. Keep Mode A's original thresholds: the native-size
+   outer branch is infeasible, so component execution and Mode B cannot be called a faithful
+   Mode A end-to-end construction run. This feasibility boundary is a reportable outcome,
+   not something that more Actions machines can remove.
+2. **Audit three independent areas in parallel after the contract is fixed.**
+   P8-BOUNDS-AUDIT checks all 92 mapping rows and the deviation ledger against live callers,
+   paper assumptions and source, including preprocessing, repeated validation, sorting,
+   data structures, word widths and amortization. It distinguishes inactive/test-only
+   candidates from effective deviations. D-31's binary search in `outer/scales.cpp` is a
+   concrete complexity audit target. P8-NUMERIC-MODEL examines signed-pair operations,
+   saturation and scalar gaps (including D-13/D-15/D-19/D-21 through D-30/D-35/D-36),
+   exact comparisons and distance restoration. P8-RANDOM-CONTRACT checks the paper's
+   independent random-word abstraction, actual multi-word H/j comparison, Q-45 retry policy,
+   D-10/D-17 and Q-88's outer `name_routes_params(1)` propagation. Q-43 is a reconciliation
+   target, not a claim that multi-word support is absent: implementation already exists in
+   `pivots/estimate.cpp`. Each audit produces paper location, live symbol, obligation,
+   evidence, unresolved issue and proposed repair; tests alone do not discharge a proof.
+3. **P8-BOUNDS-REPAIR: close effective model and bound gaps found by the audits.** Repair
+   a gap through its own RED/GREEN task when a paper-conforming algorithm is established;
+   D-31 must have either the specified search and bound, or an explicit remaining complexity
+   gap. Give every saturation/rounding replacement a decision-preservation and work argument.
+   Prototype an exact length-operations boundary, using independent exact rational inputs
+   to test comparisons/additions and signed pairs. Rational bit complexity is accounted
+   separately from abstract unit-cost operations; a rational backend does not implement
+   every arbitrary real or prove the theorem. Choose the backend design after feasibility
+   review; retain the existing integer/double APIs and classify their limitations. Do not
+   silently change Mode A constants, weaken tolerances or replace failures with an oracle.
+4. **P8-SEMANTIC-VERIFY: verify the resulting contracts, not just more source lines.**
+   Prioritize protected-state obligations, normalized hierarchy height/c0 (Q-50), valid
+   versus hand-built evaluator inputs (Q-90/Q-91), exact and rejected numeric cases (Q-87),
+   parameter propagation and retry behavior, and real local/radial branch execution (Q-92).
+   Check Q-86 exception classification and whether Q-89 needs a reusable checker without
+   uncharged production overhead. Large-c0 behavior must be justified against the paper's
+   fixed-constant assumption before adding a rejection limit. Use independent Bellman-Ford
+   and rational references, shortest-path-tree certificates, minimized regressions and built
+   mutations. Arbitrary random streams, almost-sure termination and all inputs require
+   analytical arguments; finite fuzzing cannot prove them. Reconcile all 38 GREEN rows
+   individually and retain any unresolved classification. Do not target 100% line coverage
+   as a substitute for these obligations.
+5. **P8-MULTISEED-PROTOCOL, then P8-MULTISEED-RUN: measure only after the model/branch
+   contract and source are fixed.** A bounded Actions pilot establishes resource feasibility;
+   before the main experiment, freeze graph and solver seed sets, configurations, sizes,
+   repetitions, resource limits and failure accounting. Vary graph seeds and solver seeds
+   separately; repeated trials of one graph/seed are not independent graph samples. Design
+   multiple density regimes to separate m from n-dependent terms, collect actual structural
+   operation counts, construction/fallback shares and retry tails. Require at least four
+   completed sizes spanning 100x for a fit, otherwise retain refusal. Compare all applicable
+   variants and baselines of a curve on the same VM and binaries. Use Release for timing,
+   separate diagnostics, and uncertainty at the graph/seed level. Preserve timeouts,
+   allocation failures, rejections and censored tails. No fit can certify an asymptotic
+   expected-time theorem. Commit the pilot-derived budget and protocol before this run;
+   do not pre-promise a feasible maximum n or a favorable result.
+6. **P8-FINAL-AUDIT: decide the claim from the evidence in two checkpoints.** Issue the
+   model/correctness/termination/work verdict after P8-SEMANTIC-VERIFY without waiting for
+   performance measurements; the experimental verdict follows P8-MULTISEED-RUN. Independently review the
+   dependency chain, effective deviations, exact-model correspondence, termination/work
+   arguments and same-source CI/artifacts. Give separate supported, failed or unresolved
+   verdicts for each claim, with the remaining blockers. A scoped agent review is not human
+   peer review. If a core obligation remains open, publish a conditional/partial result,
+   not a full reproduction claim. Synchronize EN/JA/ZH current reports and navigation;
+   preserve the existing frozen measurements and historical report bodies. Main push,
+   privacy-history remediation and release tagging remain separate work.
+
+### Actions execution and parallel ownership
+
+Linux compilation, C++ tests, sanitizer, mutation execution, exact-backend execution and all
+actual timings/fits run on GitHub Actions. Local work is limited to inspection, editing and
+lightweight document/evidence integrity checks. Use separate task branches/worktrees and
+non-overlapping file ownership; the lead alone edits TASKS, PROGRESS and shared contracts.
+The three audits can proceed concurrently; implementation that touches shared length/model
+interfaces waits for the accepted design. Verification shards can run concurrently with
+independent review after the exact implementation SHA is frozen.
+
+Run targeted failing/passing tests first, reuse compatible dependency/build caches, and
+build each preset once per exact SHA where safe before distributing test shards. A changed
+source, compiler or build option invalidates incompatible binaries. Keep Debug/Release and
+sanitizer binaries distinct. Full CI and sanitizer must both pass on the integrated task
+head before an algorithmic merge; targeted checks do not replace these gates. Share one
+run-status poller, cap concurrency and predeclare timeouts so extra parallel work does not
+turn into runner queueing or uncontrolled CI spend.
+
+Reuse the accepted 32-curve/7-CSV evidence as its original baseline. Do not rerun its roughly
+52-minute aggregation, the entire standard suite, SC-14 or coverage without a changed-source
+or unresolved-evidence reason. New code gets its own exact-SHA tests; old coverage numbers
+do not automatically transfer. Changed-algorithm measurements form a new cohort and are
+never pooled with the old source. Record actual source/run/attempt/artifact hashes and
+TDD events; do not create prospective PASS evidence or close tasks during planning.
+
+The immediate milestone is P8-CLAIM-CONTRACT followed by the three audit findings and a
+bounded repair list. Estimate implementation/CI duration after those findings and the
+pilot; the current plan makes no unsupported completion-time promise.
 
 ## Latest accepted measurements (2026-12-02)
 
