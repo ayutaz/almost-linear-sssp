@@ -418,6 +418,7 @@ def test_analysis_workflow_is_pinned_and_never_uploads_reaudited_raw_jsonl():
     assert "runs-on: ubuntu-26.04" in workflow
     assert "timeout-minutes: 120" in workflow
     assert 'UV_PYTHON: "3.12"' in workflow
+    assert "PYTHONPATH: scripts" in workflow
     assert "contents: read" in workflow and "actions: read" in workflow
     approved = next(
         line.split("setup-uv@", 1)[1].split()[0]

@@ -23,6 +23,7 @@ permissions:
 
 env:
   UV_PYTHON: "3.12"
+  PYTHONPATH: scripts
 
 jobs:
   replay:

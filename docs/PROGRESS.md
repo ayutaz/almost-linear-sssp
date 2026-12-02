@@ -73,6 +73,8 @@ README, correctness evidence and the current reproduction prefixes are synchroni
 three languages. The three archived reproduction bodies retain their exact saved LF hashes.
 Standard Actions aggregation failed after runner communication loss; no timing fit is claimed. P6-ANALYSIS-MEMORY is in progress in a separate worktree: tests-first lossless per-reason fallback compaction and ordered-subset caching, plus strict analysis-only replay from the exact 32 original artifacts and checked binaries. Original audited input totals 22307616123 bytes; source inspection proves unbounded record retention, but does not establish the cause of the runner failure. Independent test/replay/implementation work is parallel; all Git/shared-file changes remain lead-owned. Linux execution and real fits remain on Actions.
 
+The first analysis-only replay, source7b5e39d / run46792118142, failed immediately before artifact audit with ModuleNotFoundError for bench: the new workflow lacked PYTHONPATH=scripts. Pytest conftest had supplied that path during portable tests. A workflow regression assertion reproduced the missing configuration in an official RED; the workflow now supplies the path explicitly. Old ci46792116124 and sanitizer46792120062 were cancelled as superseded, not counted as passes. No original measurement was restarted or modified. Replacement exact-source gates and analysis remain pending.
+
 Earlier attempts remain failures in their own scopes. Initial ci46774125597 and
 sanitizer46774130901 failed checkout because the lead supplied a short ref; no C++ test
 ran. Target46774126822 passed eight items, while two scaled fixtures failed applicability

@@ -47,6 +47,31 @@
       "exit_code": 0,
       "timestamp": "2026-12-02T10:58:58+09:00",
       "output_tail": "........................................................................ [ 42%]\n........................................................................ [ 84%]\n..........................                                               [100%]"
+    },
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline python -m pytest -q -p no:cacheprovider --basetemp .cache/pytest-analysis-env-red tests/python/test_standard_analysis_replay.py -k analysis_workflow",
+      "exit_code": 1,
+      "reason": "Actual Actions46792118142 failed before audit with ModuleNotFoundError bench; direct scripts/ci entrypoint requires scripts on PYTHONPATH, which pytest conftest masked.",
+      "timestamp": "2026-12-02T11:05:48+09:00",
+      "output_tail": "F                                                                        [100%]\n================================== FAILURES ===================================\n___ test_analysis_workflow_is_pinned_and_never_uploads_reaudited_raw_jsonl ____\n\n    def test_analysis_workflow_is_pinned_and_never_uploads_reaudited_raw_jsonl():\n        workflow = (ROOT / \".github\" / \"workflows\" / \"analysis-standard.yml\").read_text(\n            encoding=\"utf-8\"\n        )\n        assert \"runs-on: ubuntu-26.04\" in workflow\n        assert \"timeout-minutes: 120\" in workflow\n        assert 'UV_PYTHON: \"3.12\"' in workflow\n>       assert \"PYTHONPATH: scripts\" in workflow\nE       AssertionError: assert 'PYTHONPATH: scripts' in 'name: analysis-standard\\n\\non:\\n  workflow_dispatch:\\n    inputs:\\n      ref:\\n        description: Full commit SHA o...esource.txt\\n          include-hidden-files: true\\n          if-no-files-found: ignore\\n          retention-days: 30\\n'\n\ntests\\python\\test_standard_analysis_replay.py:421: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/python/test_standard_analysis_replay.py::test_analysis_workflow_is_pinned_and_never_uploads_reaudited_raw_jsonl"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline python -m pytest -q -p no:cacheprovider --basetemp .cache/pytest-analysis-env-green tests/python/test_analysis_memory.py tests/python/test_analysis_memory_contract.py tests/python/test_standard_analysis_replay.py tests/python/test_bench_schema.py tests/python/test_bench_analyze.py tests/python/test_scaling_fit.py tests/python/test_bench_mode_b.py",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T11:06:58+09:00",
+      "output_tail": "........................................................................ [ 42%]\n........................................................................ [ 84%]\n..........................                                               [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline python -m pytest -q -p no:cacheprovider --basetemp .cache/pytest-analysis-env-refactor tests/python/test_analysis_memory.py tests/python/test_analysis_memory_contract.py tests/python/test_standard_analysis_replay.py tests/python/test_bench_schema.py tests/python/test_bench_analyze.py tests/python/test_scaling_fit.py tests/python/test_bench_mode_b.py",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T11:07:52+09:00",
+      "output_tail": "........................................................................ [ 42%]\n........................................................................ [ 84%]\n..........................                                               [100%]"
     }
   ],
   "commit": null
