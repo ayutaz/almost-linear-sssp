@@ -1,11 +1,11 @@
 {
   "task_id": "P8-SEPARATE-SEARCH",
   "phases": [
-    "RED"
+    "GREEN",
+    "REFACTOR"
   ],
   "test_regex": "p8 separate",
   "targets": [
     "sssp_unit_tests"
-  ],
-  "reason": "Recheck intended missing-counter RED after fixing the fixture: its final 2^55 edge was previously unused, so the claimed saturated endpoint witness did not hold. The corrected legal 16-vertex path must reach the unchanged saturation assertion and then the specified counter failures."
+  ]
 }

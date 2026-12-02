@@ -94,6 +94,9 @@ std::vector<ReferenceEvent> check_events_and_reference(
 
     const std::size_t jhi = jR + kK16SentinelDoublings;
     const bool saturated = jhi >= table.size();
+    INFO("s_vertex " << block.s_vertex << " aux_x " << x << " ir " << ir << " iR " << iR
+                     << " Rv " << r.c.aux.owner_distance[x] << " table_size " << table.size()
+                     << " table_back " << table.back() << " jhi " << jhi);
     if (saturated) {
       REQUIRE(table.back() == WeightTraits<W>::infinity());
     }
@@ -168,14 +171,16 @@ std::vector<Edge<double>> long_piece_tail_edges() {
 }
 
 std::vector<Edge<std::uint64_t>> saturated_piece_tail_edges() {
-  constexpr int exponents[] = {0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 55};
   std::vector<Edge<std::uint64_t>> edges;
-  // Include every listed weight, including the final 2^55 edge.  Its root
-  // distance remains below 2^56, so 2^7 R and U+ are finite, while the
-  // calendar target 2^9 max-R reaches the uint64 infinity sentinel.
-  for (Vertex v = 0; v < std::size(exponents); ++v) {
-    edges.push_back({v, v + 1, std::uint64_t{1} << exponents[v]});
-  }
+  // Make the first two owner-spoke edges large.  The first touches the root,
+  // while the second joins two nonpivot states and is therefore a significant
+  // block-MST candidate at t_U.  Every nonroot auxiliary vertex has radius
+  // 2^55, so the block's minimum-radius representative is itself at the
+  // high-R endpoint.  The total root distance is 2^56 + 13, hence 2^7 R and
+  // U+ are finite, while the 2^9 max-R grid target reaches the uint64 sentinel.
+  edges.push_back({0, 1, std::uint64_t{1} << 55});
+  edges.push_back({1, 2, std::uint64_t{1} << 55});
+  for (Vertex v = 2; v < 15; ++v) edges.push_back({v, v + 1, std::uint64_t{1}});
   return edges;
 }
 
@@ -199,8 +204,9 @@ TEST_CASE("p8 separate long piece tail uses a local window", "[paper][outer][p8 
 
 TEST_CASE("p8 separate saturated sentinel remains a valid bounded endpoint",
           "[paper][outer][p8 separate]") {
-  // The final owner distance is near 2^55.  Calendar scaling reaches the
-  // finite upper marker, while the 2^9 max-R grid target saturates to infinity.
+  // The first owner distance is 2^55 and the final one is only slightly
+  // larger.  Calendar scaling reaches the finite upper marker, while the
+  // 2^9 max-R grid target saturates to infinity.
   auto r = to::run_scales(to::make_outer_case<std::uint64_t>(16, saturated_piece_tail_edges(), 64,
                                                              to::Names::kExactP1, 1));
   require_bounded_search_contract(r, false, true);

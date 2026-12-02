@@ -3,6 +3,7 @@
 #include "paper/outer/scales.hpp"
 
 #include <algorithm>
+#include <limits>
 #include <optional>
 #include <stdexcept>
 #include <utility>
@@ -21,6 +22,11 @@ namespace {
 
 template <class W>
 constexpr W kInf = WeightTraits<W>::infinity();
+
+// K = 16 in Sec. 8.2, so ceil(log2(4 K^2)) = 10.  The table itself has nine
+// extra doublings because its endpoint is inclusive of the original top index.
+inline constexpr std::size_t kSeparateSearchExtraOctaves =
+    kSeparateGridExtraOctaves + 1;
 
 [[noreturn]] void broken(const std::string& what) {
   throw std::logic_error("build_outer_scales: " + what);
@@ -435,6 +441,8 @@ OuterScales<W> build_outer_scales(const CsrGraph<W>& g, const OwnerDecomposition
   for (const std::uint32_t j : light) is_light[j] = 1;
   std::vector<W> separate_top(nb, W{0});  // lower end of the top separate class of a block
   std::vector<std::uint8_t> has_separate(nb, 0);
+  [[maybe_unused]] std::uint64_t separate_search_comparisons = 0;
+  [[maybe_unused]] std::uint64_t separate_search_candidates = 0;
   for (std::uint32_t j = 0; j < jr.size(); ++j) {
     if (is_light[j] != 0) continue;
     const W w = jr[j].weight;
@@ -449,11 +457,51 @@ OuterScales<W> build_outer_scales(const CsrGraph<W>& g, const OwnerDecomposition
           break;
         }
         // Separate grid: the floor of w among the table points from t_U up (l.2100-2104).
+        // Lemma 8.2 bounds this search by the radius/upper-distance window: j_r through
+        // j_R + ceil(log2(4 K^2)) = j_R + 10 for K = 16.  The table may end at its
+        // infinity sentinel before that endpoint, but a finite short table is malformed.
         const auto& table = out.piece_table[bs.piece];
-        const auto first = table.begin() + static_cast<std::ptrdiff_t>(bs.table_index);
-        const auto it = std::upper_bound(first, table.end(), w);
-        if (it == table.end()) broken("a block MST edge above the extended piece table");
+        if (table.empty() || !(w < kInf<W>) || bs.table_index >= table.size()) {
+          broken("a separate-grid search has an invalid finite lower endpoint");
+        }
+        const Vertex x = aux.aux_vertex[bs.s_vertex];
+        if (x >= cal.radius_index.size() || x >= cal.upper_index.size() ||
+            cal.radius_index[x] < owner::kGridOctavesBelow ||
+            cal.upper_index[x] < owner::kGridOctavesBelow) {
+          broken("a separate-grid search has an invalid calendar index");
+        }
+        const std::size_t j_r = bs.table_index;
+        const std::size_t j_R = cal.upper_index[x] - owner::kGridOctavesBelow;
+        if (cal.radius_index[x] - owner::kGridOctavesBelow != j_r) {
+          broken("a separate-grid search lower index disagrees with its calendar");
+        }
+        if (j_R >= table.size() ||
+            j_R > std::numeric_limits<std::size_t>::max() - kSeparateSearchExtraOctaves) {
+          broken("a separate-grid search has an upper index outside its table");
+        }
+        const std::size_t j_hi = j_R + kSeparateSearchExtraOctaves;
+        const bool saturated = j_hi >= table.size();
+        if (saturated && table.back() != kInf<W>) {
+          broken("a separate-grid search ends before its bounded endpoint");
+        }
+        const std::size_t high = saturated ? table.size() - 1 : j_hi;
+        if (high < j_r || high >= table.size()) {
+          broken("a separate-grid search has an invalid bounded range");
+        }
+        const auto first = table.begin() + static_cast<std::ptrdiff_t>(j_r);
+        const auto last = table.begin() + static_cast<std::ptrdiff_t>(high + 1);
+        const auto it = std::upper_bound(first, last, w, [&](const W value, const W point) {
+          SSSP_COUNT(++separate_search_comparisons);
+          return value < point;
+        });
+        if (it == first) broken("a block MST edge is below its separate-grid lower endpoint");
+        if (it == last) broken("a block MST edge is above its bounded separate-grid endpoint");
         const auto pos = static_cast<std::size_t>(it - table.begin()) - 1;
+        if (pos + 1 >= table.size()) {
+          broken("a separate-grid class has no upper marker");
+        }
+        SSSP_COUNT(separate_search_candidates +=
+                   static_cast<std::uint64_t>(high - j_r + 1));
         ev = {OuterEventGrid::kSeparate, pos - bs.table_index, table[pos], table[pos + 1]};
         if (separate_top[u] < ev.lower) separate_top[u] = ev.lower;
         has_separate[u] = 1;
@@ -515,6 +563,10 @@ OuterScales<W> build_outer_scales(const CsrGraph<W>& g, const OwnerDecomposition
     SSSP_COUNT(diag->counters["outer_scales.events_atom"] += grids[0]);
     SSSP_COUNT(diag->counters["outer_scales.events_separate"] += grids[1]);
     SSSP_COUNT(diag->counters["outer_scales.events_global"] += grids[2]);
+    SSSP_COUNT(diag->counters["outer_scales.separate_search_comparisons"] +=
+               separate_search_comparisons);
+    SSSP_COUNT(diag->counters["outer_scales.separate_search_candidates"] +=
+               separate_search_candidates);
     static_cast<void>(kinds);
     static_cast<void>(grids);
     static_cast<void>(atom_states);
