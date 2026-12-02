@@ -2,7 +2,7 @@
 
 Read this first when resuming work (then `docs/TASKS.md`, then `uv run python scripts/tdd.py status`).
 
-Last updated: 2026-12-02 (P8 execution authorized; static audits complete; targeted RED and mutation evidence accepted).
+Last updated: 2026-12-03 (P8 scoped repairs under Actions; synthetic orchestration checked; actual multiseed pilot not yet started).
 
 ## Current execution state
 
@@ -96,6 +96,26 @@ failed its own witness precondition (the final intended exponent was unused); th
 must be corrected and rechecked before accepting the complete test scope. Workflow success
 at this RED stage is not implementation success. CI-generated task JSON was imported
 unchanged after source/spec/files/event-prefix checks.
+Actions46902080223 on84a5782 stopped at clang-format before tests. Verified formatter output
+was applied. Actions46902756109 on8b488a2 retained a formatting failure and attempted actual
+compilation; a doubling parameter shadowed the ledger counter member, so setup failed before
+any new TDD phase. This is not an intended RED or GREEN. Source4bf93a4 corrects that compiler
+error and applies the verified clang-format output. Actions46903783523 succeeded: ExactOps
+passed7 selected tests in both phases and Estimate passed3. The second saturation fixture still
+failed its own witness condition, separately from the valid L4/long-tail counter RED; no D31
+GREEN was accepted. The source-versioned CI task JSON was copied unchanged after checks.
+A pending concept compile assertion was explicitly kept outside that accepted snapshot.
+Synthetic P8 tools passed20 tests in official GREEN/REFACTOR, then new provenance safeguards
+were requested before source freeze. Report assembly's first25-test combined run found a
+metadata validation gap; no report output or actual measurement has been accepted.
+Current P8 snapshot6cd4fac includes the D31 local-window implementation (f60a896), a third
+saturation fixture with two high nonpivot/root path edges, exact signed-order mutation probes
+(601f2b0), and separate multiseed/report tools. Its targeted Actions result is pending.
+The local portable checks used fabricated data and mocked processes only:25 multiseed tests
+plus10 report tests passed, and Ruff passed. No local actual benchmark or real-data fit ran.
+A subsequent workflow-entry review found that the report attempted to read its plan before
+fetching the checked artifact, and that the upload glob omitted end-environment JSON; these
+operational gaps are being fixed before source freeze and any actual pilot.
 No new correctness, performance or full reproduction verdict is claimed yet. The planning text below records the
 accepted work order; its original planning-only introduction is a historical checkpoint.
 
