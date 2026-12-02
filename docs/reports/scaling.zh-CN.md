@@ -2,10 +2,9 @@
 
 [English](scaling.md) | [日本語](scaling.ja.md) | **简体中文**
 
-状态:2026-12-02,测量进行中。标准套件在 GitHub Actions 上运行,源码为
-`2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c`,
-[run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)。
-整体拟合系数与比较结果待定。本研究描述共享 VM 上接受的观测,条件为 graph seed 1 与 solver seed 1,
+状态:2026-12-02，收集与重新审计已完成，Actions 分析进行中。标准套件使用源码
+`2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c`、[run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)、
+attempt 1。整体拟合系数、比较与图表在 report job 完成前仍待定。本研究描述共享 VM 上接受的观测,条件为 graph seed 1 与 solver seed 1,
 不能确定论文的期望时间上界。
 
 ## 输入与执行
@@ -42,6 +41,8 @@ Bellman–Ford 与有理数 oracle 测试是单独的正确性依据,并非每�
 每个组合包含 108 个可运行计划行。receipt 与 inventory 区分计划、尝试、结束、完整、失败、部分、中断及缺失进程。
 失败或不完整进程的成功前缀也不进入计时;规模排除单独统计。绿色测量作业可包含正确记录的资源失败,
 并不表示所有进程都成功。整体报告在分析前重新核对精确的 32 个组合。
+
+已完成的 [cohort manifest](../../results/summary/standard/cohort.json) 已确认32个组合全部收集：计划、尝试、结束均为3456个进程，3130完整、326失败（6000MiB虚拟地址空间上限下的exit 5分配失败262个、exit 124进程timeout 64个）。部分、中断及缺失均为0。64项显式规模排除另计。这些是进程核对结果，实际拟合与整体时间汇总仍等待Actions分析。
 
 已保存的 [ER/constant/d4 清单](../../results/summary/standard/inventory/er--constant--d4.json) 显示,
 `q03-outer-forced-b64` 与 `q03-both-forced-b64-l4` 的 Release 进程在名义 n=100000 timeout,

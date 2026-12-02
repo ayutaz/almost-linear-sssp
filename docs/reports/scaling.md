@@ -2,11 +2,12 @@
 
 **English** | [日本語](scaling.ja.md) | [简体中文](scaling.zh-CN.md)
 
-Status: measurement in progress, 2026-12-02. The standard suite runs on GitHub Actions
-at source `2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c`,
-[run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109).
-Whole-suite fitted coefficients and comparisons are pending. This study describes
-accepted observations on shared VMs, conditioned on graph seed 1 and solver seed 1.
+Status: collection complete and re-audit passed; Actions analysis is in progress, 2026-12-02.
+The standard suite used source `2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c`,
+[run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109),
+attempt 1. Whole-suite fitted coefficients, comparisons and plots remain pending while
+the report job completes. This study describes accepted observations on shared VMs,
+conditioned on graph seed 1 and solver seed 1.
 It cannot establish the paper's expected-time bound.
 
 ## Inputs and execution
@@ -54,6 +55,13 @@ All successful prefixes of incomplete or failed processes are excluded from timi
 Explicit size exclusions are reported separately. A green measurement job can therefore
 contain correctly recorded resource failures; it does not mean every process succeeded.
 The report re-audits the exact 32-curve universe before analysis.
+
+The completed [cohort manifest](../../results/summary/standard/cohort.json) records all 32
+curves and 3456 planned, attempted and finished processes: 3130 complete and 326 failed
+(262 exit-5 allocation failures under the 6000MiB virtual-address cap and 64 exit-124
+process timeouts). Partial, interrupted and missing counts are all zero. The 64 explicit
+size exclusions remain separate. These are process-accounting results; actual fits and
+whole-suite timing totals remain pending from Actions analysis.
 
 The retained [ER/constant/d4 inventory](../../results/summary/standard/inventory/er--constant--d4.json)
 already shows why timing and diagnostics must remain separate. For `q03-outer-forced-b64`

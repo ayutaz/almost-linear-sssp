@@ -13,9 +13,9 @@ authors.
 > **Status: planned correctness repairs integrated; standard measurement and review in progress.**
 > Sections 2–8, including the outer construction, are implemented. The repaired source passes
 > Linux CI and sanitizers; unique executable-line coverage of `src/paper` is 10268/10791
-> (95.15%). The standard suite is running on GitHub Actions. Its complete timing/scaling
-> results remain pending. A separate independent review of the post-repair outer/Mode B
-> scope is running; its verdict is pending.
+> (95.15%). All 32 standard measurement plans have finished; Actions aggregation is running.
+> Complete timing/scaling results remain pending. A separate independent-agent review of the
+> post-repair outer/Mode B scope awaits its full CI/sanitizer gates.
 
 ## Contents
 
@@ -47,7 +47,7 @@ they do not imply that the remote `main` already contains every local change.
 | Differential test harness, benchmark runner (`sssp_bench_runner`, `sssp_bench`) and scaling-fit tool | done |
 | Mode A (paper-faithful), Sections 2–8, including the outer construction (Algorithm 8 l.8–17) | implemented |
 | Verification of the Mode A components | planned origin/calendar, double-gap and wide-key repairs integrated; scoped evidence and remaining caveats in [correctness-review](docs/reports/correctness-review.md) |
-| Independent correctness reviews of the Mode A components | four historical reports in [docs/reviews/](docs/reviews/); findings reconciled after repair. A separate full outer/Mode B review is running as P4-REVIEW-OUTER-B; verdict pending |
+| Independent correctness reviews of the Mode A components | four historical reports in [docs/reviews/](docs/reviews/); findings reconciled after repair. P4-REVIEW-OUTER-B is an independent-agent review of the full outer/Mode B scope; final gates pending |
 | Mode B (paper-experimental): configurable thresholds | four named Q-03 settings registered; differential matrix covers all ten generator families and at least 20 solver seeds; SC-14 checks include 300 actual unaligned inputs |
 | Mode C (practical-optimized) | first version: `practical-local` (see [Algorithms](#algorithms)) |
 | CI (GitHub Actions `ci` and `sanitizer`, run in shards) | both passed on measurement source `2cf8ceb` and coverage repair `68277c2`; C++/build inputs match |
@@ -198,11 +198,14 @@ Code is written test-first, and the failing and passing test runs are recorded p
 
 ## Benchmarks
 
-The standard study is running on GitHub Actions, using exact gated source `2cf8ceb`.
-The planned cohort has 32 family/weight/degree curves, nominal sizes 100–1000000 and
-3456 processes, plus 64 explicit million-vertex scan exclusions. Each curve keeps all
-algorithms, settings, sizes and both checked builds on one VM. These are planned totals;
-the completed-suite counts and fitted results remain pending.
+The standard study ran all 32 family/weight/degree curves on GitHub Actions using exact
+gated source `2cf8ceb`, with nominal sizes 100–1000000. All 3456 planned processes were
+attempted and finished: 3130 complete, 326 failed (262 allocation failures under the
+6000MiB virtual-address cap, 64 process timeouts). There are no partial, interrupted or
+missing processes; 64 explicit million-vertex scan exclusions are separate. Each curve
+kept all algorithms, settings, sizes and both checked builds on one VM. The full re-audit
+passed; Actions aggregation and fitted results remain pending. Exact artifact hashes and
+process inventories are retained in [the cohort manifest](results/summary/standard/cohort.json).
 
 The protocol is fixed in advance ([docs/design/benchmark_protocol.md](docs/design/benchmark_protocol.md)):
 Release build with diagnostics compiled out; the same CSR graph, inputs, machine, warm-up and

@@ -13,8 +13,8 @@
 > **状态:计划中的正确性修复已整合,标准测量与评审正在进行。**
 > 第 2–8 节及外层构造已实现。修复后的源码通过 Linux CI 和 sanitizer;
 > `src/paper` 的唯一可执行行覆盖率为 10268/10791(95.15%)。
-> 标准套件正在 GitHub Actions 上运行,完整的时间与规模分析结果仍待完成。
-> 修复后的外层构造与模式 B 正由另一位人员独立评审,结论待定。
+> 标准测量32个条件均已结束,Actions正在汇总,完整时间与规模分析结果仍待完成。
+> 修复后的外层构造与模式 B 的独立智能体评审正在等待完整CI/sanitizer门禁。
 
 ## 目录
 
@@ -46,7 +46,7 @@
 | 差分测试框架、基准测试运行器(`sssp_bench_runner`、`sssp_bench`)和规模拟合(scaling-fit)工具 | 已完成 |
 | 模式 A(paper-faithful),第 2–8 节,包括外层构造(Algorithm 8 l.8–17) | 已实现 |
 | 模式 A 各组件的验证 | 计划中的 origin/calendar、double-gap 与 wide-key 修复已整合;验证范围与剩余限制见 [correctness-review](docs/reports/correctness-review.zh-CN.md) |
-| 模式 A 各组件的独立正确性评审 | [docs/reviews/](docs/reviews/) 中有四份历史报告;修复后已核对各项发现。完整外层构造与模式 B 的独立人员评审 P4-REVIEW-OUTER-B 正在进行,结论待定 |
+| 模式 A 各组件的独立正确性评审 | [docs/reviews/](docs/reviews/) 中有四份历史报告;修复后已核对各项发现。P4-REVIEW-OUTER-B为完整外层构造与模式 B 的独立智能体评审,等待最终门禁 |
 | 模式 B(paper-experimental):可配置的阈值 | 四个具名 Q-03 设置已注册;差分矩阵覆盖全部十个生成器系列、至少 20 个 solver seed;SC-14 检查包含 300 个实际存在未对齐块的输入 |
 | 模式 C(practical-optimized) | 第一个版本:`practical-local`(见[算法](#算法)) |
 | CI(GitHub Actions 的 `ci` 和 `sanitizer`,分片运行) | 测量源码 `2cf8ceb` 与覆盖率修复 `68277c2` 均通过两项检查;C++ 与构建输入相同 |
@@ -197,10 +197,12 @@ oracle 比对(对于完整的 SSSP,还要通过最短路径树验证器),并通�
 
 ## 基准测试
 
-标准研究正在 GitHub Actions 上运行,使用通过完整检查的精确源码 `2cf8ceb`。
-计划包含 32 个系列/权重/度数组合,名义规模 100–1000000,共 3456 个进程,
-另明确排除 64 个百万顶点 scan 任务。每个组合的全部算法、设置、规模与两种已检查构建都在同一 VM 上运行。
-这些是计划总数;完整套件的完成计数与拟合结果仍待确定。
+标准研究在GitHub Actions上使用通过完整检查的精确源码`2cf8ceb`完成全部32个系列/权重/度数组合,
+名义规模100–1000000。3456个计划进程均已尝试并结束:3130完整,326失败
+（6000MiB虚拟地址上限下262次分配失败、64次进程timeout）。不完整、中断和缺失均为0;
+64个百万顶点scan任务为单独的明确排除。每个组合的全部算法、设置、规模和两种已检查构建
+均在同一VM运行。全体重审已通过,Actions汇总与拟合结果仍待确定。工件hash与进程清单保留在
+[cohort manifest](results/summary/standard/cohort.json)。
 
 测量规程已事先确定([docs/design/benchmark_protocol.zh-CN.md](docs/design/benchmark_protocol.zh-CN.md)):
 使用 Release 构建并在编译时去掉诊断代码;所有算法使用相同的 CSR 图、相同的输入、相同的机器、

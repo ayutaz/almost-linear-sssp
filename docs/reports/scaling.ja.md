@@ -2,10 +2,9 @@
 
 [English](scaling.md) | **日本語** | [简体中文](scaling.zh-CN.md)
 
-状態: 2026-12-02、計測中です。標準スイートはソース
-`2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c`、
-[run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)
-を GitHub Actions で実行しています。全体の係数と比較結果は未確定です。
+状態: 2026-12-02、収集と再監査が完了し、Actions の解析を実行中です。標準スイートはソース
+`2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c`、[run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)、
+attempt 1 を使いました。全体の係数・比較・図は report job 完了まで未確定です。
 共有 VM で受理した観測を、graph seed 1 と solver seed 1 に条件付けて扱います。
 論文の期待時間の上界は証明しません。
 
@@ -46,6 +45,8 @@ Bellman–Ford と有理数参照テストは別の正しさの根拠で、大�
 不完全・失敗プロセスの成功した先頭部分も時間解析から除外し、サイズ除外は別に数えます。
 計測ジョブが成功しても、正しく記録されたリソース失敗を含むため、全プロセス成功を意味しません。
 全体の解析前に 32 条件が正確に揃うことを再検査します。
+
+完了した [cohort manifest](../../results/summary/standard/cohort.json) は32条件すべてを記録しています。計画・試行・終了は3456プロセス、完了3130件、失敗326件（6000MiB仮想アドレス空間上限下のexit 5割り当て失敗262件、exit 124のプロセスtimeout 64件）です。部分完了・中断・未記録はすべて0件です。明示的なサイズ除外64件は別に扱います。これはプロセス件数の結果で、実際の当てはめと全体時間の集計はActions解析待ちです。
 
 保存した [ER/constant/d4 の台帳](../../results/summary/standard/inventory/er--constant--d4.json) では、
 `q03-outer-forced-b64` と `q03-both-forced-b64-l4` の Release プロセスが名目 n=100000 で timeout、
