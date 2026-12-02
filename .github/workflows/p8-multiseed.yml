@@ -121,6 +121,7 @@ jobs:
           path: .cache/fetchcontent/p8
           key: fetchcontent-p8-${{ runner.os }}-${{ runner.arch }}-clang22-${{ hashFiles('cmake/Dependencies.cmake') }}
       - name: Toolchain and checked Release/diagnostic binaries
+        if: ${{ needs.prepare.outputs.phase != 'main' }}
         run: |
           set -euo pipefail
           uv sync --locked
@@ -140,9 +141,36 @@ jobs:
             ctest --test-dir "build/$preset" --output-on-failure --timeout 900 -j 4 --no-tests=error
           done
       - name: Check real runner CLI and schema interoperability
+        if: ${{ needs.prepare.outputs.phase != 'main' }}
         env:
           SSSP_BUILD_DIR: ${{ github.workspace }}/build/release
         run: uv run pytest -ra tests/python/test_bench_runner_integration.py tests/python/test_cross_language.py
+      - name: Reuse the frozen pilot checked binaries for main
+        if: ${{ needs.prepare.outputs.phase == 'main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE: ${{ needs.prepare.outputs.source_sha }}
+          PROTOCOL_REF: ${{ needs.prepare.outputs.protocol_ref }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$PROTOCOL_REF" =~ ^[0-9a-f]{40}$ ]]
+          git diff --exit-code "$SOURCE" "$PROTOCOL_REF" -- scripts/ci/p8_report.py scripts/bench
+          mkdir -p .cache
+          git show "$PROTOCOL_REF:scripts/ci/p8_reuse.py" > .cache/p8-reuse.py
+          test -s .cache/p8-reuse.py
+          PYTHONPATH=scripts uv run python .cache/p8-reuse.py fetch \
+            --repository "$REPOSITORY" \
+            --protocol-file .cache/p8-protocol.json \
+            --source "$SOURCE" \
+            --protocol-ref "$PROTOCOL_REF" \
+            --destination .cache/p8-reused
+          mkdir -p .cache/p8
+          cp .cache/p8-reused/binary-manifest.json .cache/p8/binary-manifest.json
+          cp .cache/p8-reused/checked-binaries.tar.gz .cache/p8/checked-binaries.tar.gz
+          test -f .cache/p8/binary-manifest.json
+          test -f .cache/p8/checked-binaries.tar.gz
       - name: Create the exact P8 plan and binary manifest
         env:
           SOURCE: ${{ needs.prepare.outputs.source_sha }}
@@ -171,9 +199,14 @@ jobs:
           if curve_jobs * (timeout + grace_sec) + overhead_sec > 350 * 60:
               raise SystemExit("P8 curve plan exceeds the 350 minute Actions budget")
           PY
-          uv run python scripts/ci/bench_binaries.py create --source "$SOURCE" --manifest .cache/p8/binary-manifest.json
-          tar -czf .cache/p8/checked-binaries.tar.gz .cache/p8/binary-manifest.json \
-            build/{release,release-diag}/{sssp_bench_runner,CMakeCache.txt,compile_commands.json}
+          if [ "$PHASE" != main ]; then
+            uv run python scripts/ci/bench_binaries.py create --source "$SOURCE" --manifest .cache/p8/binary-manifest.json
+            tar -czf .cache/p8/checked-binaries.tar.gz .cache/p8/binary-manifest.json \
+              build/{release,release-diag}/{sssp_bench_runner,CMakeCache.txt,compile_commands.json}
+          else
+            test -f .cache/p8/binary-manifest.json
+            test -f .cache/p8/checked-binaries.tar.gz
+          fi
       - id: catalog
         name: Emit the exact curve catalog
         run: |

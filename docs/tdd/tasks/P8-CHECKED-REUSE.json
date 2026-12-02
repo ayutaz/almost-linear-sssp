@@ -1,0 +1,161 @@
+{
+  "id": "P8-CHECKED-REUSE",
+  "spec": "Main P8 runs must strictly reuse the frozen successful pilot checked-binaries artifact when the registered protocol requests it, with complete provider and byte-level manifest verification.",
+  "paper_ref": null,
+  "files": {
+    "impl": [
+      "scripts/ci/p8_reuse.py",
+      ".github/workflows/p8-multiseed.yml"
+    ],
+    "tests": [
+      "tests/python/test_p8_reuse.py"
+    ],
+    "covers": [
+      ".github/workflows/p8-multiseed.yml"
+    ]
+  },
+  "phase": "REFACTOR",
+  "events": [
+    {
+      "phase": "RED",
+      "tests": [
+        "tests/python/test_p8_reuse.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-red",
+      "exit_code": 2,
+      "reason": "Main checked-binary reuse must reject mismatched pilot provider identity, ZIP members, manifest six-file hashes, and source/protocol provenance",
+      "timestamp": "2026-12-03T00:54:58+09:00",
+      "output_tail": "\n=================================== ERRORS ====================================\n_______________ ERROR collecting tests/python/test_p8_reuse.py ________________\nImportError while importing test module '.\\tests\\python\\test_p8_reuse.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n~/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\python\\test_p8_reuse.py:14: in <module>\n    from ci import p8_reuse\nE   ImportError: cannot import name 'p8_reuse' from 'ci' (unknown location)\n=========================== short test summary info ===========================\nERROR tests/python/test_p8_reuse.py\n!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "tests/python/test_p8_reuse.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-green-tdd",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:59:59+09:00",
+      "output_tail": "................                                                         [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "tests/python/test_p8_reuse.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-refactor",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T01:00:06+09:00",
+      "output_tail": "................                                                         [100%]"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "tests/python/test_p8_reuse.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-green-tdd2",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T01:01:48+09:00",
+      "output_tail": ".................                                                        [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "tests/python/test_p8_reuse.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-refactor2",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T01:01:50+09:00",
+      "output_tail": ".................                                                        [100%]"
+    },
+    {
+      "phase": "RED",
+      "tests": [
+        "tests/python/test_p8_reuse.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-plan-red",
+      "exit_code": 1,
+      "reason": "Canonical P8Plan JSON has no source_sha; reuse must validate the pilot plan by deterministic P8Plan reconstruction.",
+      "timestamp": "2026-12-03T01:03:59+09:00",
+      "output_tail": "tests\\python\\test_p8_reuse.py:157: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nscripts\\ci\\p8_reuse.py:254: in fetch_pilot_checked_binary\n    return verify_pilot_checked_binary(\nscripts\\ci\\p8_reuse.py:176: in verify_pilot_checked_binary\n    _equal(plan.get(\"source_sha\"), source, \"checked plan source\")\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nactual = None, expected = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'\nlabel = 'checked plan source'\n\n    def _equal(actual: Any, expected: Any, label: str) -> None:\n        if actual != expected:\n>           raise ValueError(f\"{label} does not match the frozen pilot metadata\")\nE           ValueError: checked plan source does not match the frozen pilot metadata\n\nscripts\\ci\\p8_reuse.py:112: ValueError\n=========================== short test summary info ===========================\nFAILED tests/python/test_p8_reuse.py::test_reuse_verifies_provider_identity_all_members_and_manifest_hashes\nFAILED tests/python/test_p8_reuse.py::test_fetch_uses_exact_run_attempt_and_provider_artifact_metadata"
+    },
+    {
+      "phase": "RED",
+      "tests": [
+        "tests/python/test_p8_reuse.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-review-red",
+      "exit_code": 1,
+      "reason": "Review RED: canonical pilot plan has no source_sha; provider nested workflow identity and sourceA/B helper dependency guard are not yet enforced.",
+      "timestamp": "2026-12-03T01:04:40+09:00",
+      "output_tail": "        reuse = text.index(\"Reuse the frozen pilot checked binaries for main\")\n        build = text.index(\"Toolchain and checked Release/diagnostic binaries\")\n        plan = text.index(\"Create the exact P8 plan and binary manifest\")\n        assert \"if: ${{ needs.prepare.outputs.phase == 'main' }}\" in text[reuse:]\n        assert 'git show \"$PROTOCOL_REF:scripts/ci/p8_reuse.py\"' in text[reuse:]\n        assert \"--destination .cache/p8-reused\" in text[reuse:]\n        assert \"if: ${{ needs.prepare.outputs.phase != 'main' }}\" in text[build:]\n        assert text.index(\"Reuse the frozen pilot checked binaries for main\") > build\n        assert plan > reuse\n        plan_block = text[plan:]\n        assert 'if [ \"$PHASE\" != main ]; then' in plan_block\n        assert \"test -f .cache/p8/checked-binaries.tar.gz\" in plan_block\n>       assert 'git diff --exit-code \"$SOURCE\" \"$PROTOCOL_REF\" -- scripts/ci/p8_report.py scripts/bench' in text\nE       assert 'git diff --exit-code \"$SOURCE\" \"$PROTOCOL_REF\" -- scripts/ci/p8_report.py scripts/bench' in \"name: p8 multiseed\\nrun-name: >-\\n  p8 ${{ github.event_name == 'workflow_dispatch' && (inputs.phase || 'pilot') ||\\n...s/p8-report/\\n          include-hidden-files: true\\n          if-no-files-found: error\\n          retention-days: 30\\n\"\n\ntests\\python\\test_p8_reuse.py:346: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/python/test_p8_reuse.py::test_reuse_verifies_provider_identity_all_members_and_manifest_hashes\nFAILED tests/python/test_p8_reuse.py::test_fetch_uses_exact_run_attempt_and_provider_artifact_metadata\nFAILED tests/python/test_p8_reuse.py::test_main_checked_job_reuses_frozen_artifact_without_rebuilding"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "tests/python/test_p8_reuse.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-green-review-tdd",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T01:05:43+09:00",
+      "output_tail": "....................                                                     [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "tests/python/test_p8_reuse.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-refactor-review-tdd",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T01:05:45+09:00",
+      "output_tail": "....................                                                     [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_reuse.py tests/python/test_p8_entry.py tests/python/test_p8_report.py tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-reuse-parent-1608",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T01:06:53+09:00",
+      "output_tail": "......................................................................   [100%]"
+    },
+    {
+      "phase": "RED",
+      "tests": [
+        "tests/python/test_p8_reuse.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-time-red",
+      "exit_code": 1,
+      "reason": "Artifact provenance RED: provider created_at must be valid UTC and no earlier than verified pilot attempt run_started_at or created_at, preventing prior-attempt artifact mixing.",
+      "timestamp": "2026-12-03T01:08:32+09:00",
+      "output_tail": "tmp_path = WindowsPath('./.cache/pytest-p8-reuse-time-red/test_reuse_rejects_artifact_cr0')\n\n    def test_reuse_rejects_artifact_created_before_verified_attempt(tmp_path: Path):\n        protocol, provider, provider_zip, _ = _fixture(tmp_path)\n        run = provider[\"workflow_run\"] | {\n            \"run_attempt\": ATTEMPT,\n            \"path\": WORKFLOW_PATH,\n            \"head_sha\": PILOT_HEAD,\n            \"status\": \"completed\",\n            \"conclusion\": \"success\",\n            \"run_started_at\": RUN_STARTED_AT,\n        }\n        provider[\"created_at\"] = \"2026-12-02T23:59:59Z\"\n>       with pytest.raises(ValueError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValueError\n\ntests\\python\\test_p8_reuse.py:222: Failed\n=========================== short test summary info ===========================\nFAILED tests/python/test_p8_reuse.py::test_reuse_rejects_artifact_created_before_verified_attempt"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "tests/python/test_p8_reuse.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-time-green-tdd",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T01:09:12+09:00",
+      "output_tail": ".....................                                                    [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "tests/python/test_p8_reuse.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_reuse.py --basetemp .cache/pytest-p8-reuse-time-refactor-tdd",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T01:09:14+09:00",
+      "output_tail": ".....................                                                    [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_reuse.py tests/python/test_p8_entry.py tests/python/test_p8_report.py tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-reuse-freeze-1610",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T01:09:37+09:00",
+      "output_tail": ".......................................................................  [100%]"
+    }
+  ],
+  "commit": null
+}
