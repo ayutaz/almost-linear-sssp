@@ -1,0 +1,23 @@
+{
+  "id": "P4-REVIEW-OUTER-B",
+  "kind": "test-only",
+  "test_only_reason": "Independent verification of the already implemented Sec. 8.2/8.3 construction and post-review D-35/D-36 numeric contracts; no implementation behaviour is added.",
+  "spec": "The complete Mode B outer construction returns exact distances and a verified predecessor tree for all four Q-03 settings, while D-35 and D-36 preserve their numeric contracts.",
+  "paper_ref": "Sec. 8.2-8.3, Lemmas 8.1-8.5, Algorithm 8 l.8-17",
+  "files": {
+    "impl": [],
+    "tests": [
+      "tests/differential/paper_experimental/test_independent_outer_review.cpp",
+      "tests/property/paper/test_independent_numeric_review.cpp"
+    ],
+    "covers": [
+      "src/paper/outer/*.cpp",
+      "src/paper/owner/*.cpp",
+      "src/paper/hierarchy/*.cpp",
+      "src/experimental/paper_experimental/*.cpp"
+    ]
+  },
+  "phase": "GREEN",
+  "events": [],
+  "commit": null
+}

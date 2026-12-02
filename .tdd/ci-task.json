@@ -1,11 +1,36 @@
 {
-  "task_id": "P6-BENCH-MODE-B",
-  "phases": [
-    "GREEN",
-    "REFACTOR"
-  ],
-  "test_regex": "^unit:bench",
-  "targets": [
-    "sssp_unit_tests"
+  "task_id": "P4-REVIEW-OUTER-B",
+  "phases": ["GREEN", "REFACTOR"],
+  "test_regex": "independent outer|independent numeric review",
+  "targets": ["sssp_differential_tests", "sssp_property_tests"],
+  "mutations": [
+    {
+      "name": "discard-outer-distances",
+      "file": "src/experimental/paper_experimental/sssp.cpp",
+      "before": "contracted_dist = std::move(oc.dist);",
+      "after": "contracted_dist = std::vector<W>(oc.dist.size(), W{});",
+      "test_regex": "independent outer"
+    },
+    {
+      "name": "drop-restored-parent-edge",
+      "file": "src/paper/outer/contract_restore.cpp",
+      "before": "res.parent_edge[v] = a.edge;",
+      "after": "res.parent_edge[v] = kNoEdge;",
+      "test_regex": "independent outer"
+    },
+    {
+      "name": "round-d35-gap-downward",
+      "file": "src/paper/hierarchy/child_order.cpp",
+      "before": "return directed_add(directed_add(rd_a, -rd_l, true), directed_add(rd_b, -rd_l, true), true);",
+      "after": "return (rd_a - rd_l) + (rd_b - rd_l);",
+      "test_regex": "independent numeric review D-35"
+    },
+    {
+      "name": "invert-d36-radial-deletion",
+      "file": "src/paper/outer/outer_states.cpp",
+      "before": "return static_cast<Wide>(scaled_jx) + static_cast<Wide>(scaled_jy) + sd < sw;",
+      "after": "return static_cast<Wide>(scaled_jx) + static_cast<Wide>(scaled_jy) + sd > sw;",
+      "test_regex": "independent numeric review D-36"
+    }
   ]
 }
