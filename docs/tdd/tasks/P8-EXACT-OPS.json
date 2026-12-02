@@ -1,0 +1,16 @@
+{
+  "id": "P8-EXACT-OPS",
+  "spec": "An isolated opaque-register prototype implements exact compare/add/copy/doubling and signed-pair algebra without scalar subtraction or production solver replacement",
+  "paper_ref": "Sec 2 operations on lengths and indices",
+  "files": {
+    "impl": [
+      "src/paper/model/exact_ops.hpp"
+    ],
+    "tests": [
+      "tests/support/exact_rational_length.hpp"
+    ]
+  },
+  "phase": "RED",
+  "events": [],
+  "commit": null
+}

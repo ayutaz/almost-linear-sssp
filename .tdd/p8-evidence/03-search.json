@@ -1,0 +1,11 @@
+{
+  "task_id": "P8-SEPARATE-SEARCH",
+  "phases": [
+    "RED"
+  ],
+  "test_regex": "p8 separate",
+  "targets": [
+    "sssp_unit_tests"
+  ],
+  "reason": "The old full-piece search does not provide the required nonzero bounded-search diagnostics; class-equivalence and valid-fixture assertions must also be inspected."
+}

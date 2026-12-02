@@ -1,0 +1,93 @@
+name: p8 evidence
+run-name: p8 evidence ${{ github.sha }}
+
+on:
+  push:
+    branches: ["wip/p8-evidence-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  LLVM_MAJOR: "22"
+  UV_PYTHON: "3.12"
+  CTEST_OUTPUT_ON_FAILURE: "1"
+
+jobs:
+  task:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Toolchain
+        run: |
+          set -euo pipefail
+          pkgs=()
+          command -v "clang++-${LLVM_MAJOR}" >/dev/null || pkgs+=("clang-${LLVM_MAJOR}")
+          command -v ninja >/dev/null || pkgs+=(ninja-build)
+          command -v "clang-format-${LLVM_MAJOR}" >/dev/null || pkgs+=("clang-format-${LLVM_MAJOR}")
+          if [ "${#pkgs[@]}" -gt 0 ]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends "${pkgs[@]}"
+          fi
+          echo "CXX=clang++-${LLVM_MAJOR}" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Python checks for the orchestration
+        run: |
+          uv sync --locked
+          uv run pytest tests/python/test_ci_task_evidence.py tests/python/test_ci_evidence_redaction.py tests/python/test_ci_mutation_evidence.py
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/fetchcontent/ci
+          key: fetchcontent-${{ runner.os }}-${{ runner.arch }}-clang22-ci-${{ hashFiles('cmake/Dependencies.cmake') }}
+      - name: Check formatting on the exact source
+        run: |
+          set -euo pipefail
+          mkdir -p .tdd/runtime
+          git rev-parse HEAD > .tdd/runtime/source-sha.txt
+          mapfile -d '' changed < <(git diff --name-only -z 4fd6f42450a870a04723aee0936a28535c342cde HEAD -- '*.cpp' '*.hpp' '*.h')
+          for file in "${changed[@]}"; do
+            mkdir -p ".tdd/runtime/formatted/$(dirname "$file")"
+            clang-format-${LLVM_MAJOR} "$file" > ".tdd/runtime/formatted/$file"
+          done
+          mapfile -d '' files < <(git ls-files -z -- '*.cpp' '*.hpp' '*.h')
+          clang-format-${LLVM_MAJOR} --dry-run --Werror "${files[@]}"
+          uv run ruff format --check .
+          uv run ruff check .
+      - name: Run the configured task
+        run: |
+          mkdir -p .tdd/runtime
+          git rev-parse HEAD > .tdd/runtime/source-sha.txt
+          set -euo pipefail
+          configs=(.tdd/p8-evidence/*.json)
+          test -f "${configs[0]}"
+          for config in "${configs[@]}"; do
+            uv run python scripts/ci/task_evidence.py --config "$config"
+          done
+      - name: Upload generated evidence and actual logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: task-evidence-${{ github.sha }}
+          path: |
+            docs/tdd/tasks/*.json
+            .tdd/runtime/source-sha.txt
+            .tdd/runtime/runs/
+            .tdd/runtime/formatted/
+            .tdd/runtime/mutations/
+            build/ci/Testing/Temporary/LastTest.log
+            build/ci-release/Testing/Temporary/LastTest.log
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30

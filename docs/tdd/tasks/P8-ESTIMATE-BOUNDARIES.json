@@ -1,0 +1,19 @@
+{
+  "id": "P8-ESTIMATE-BOUNDARIES",
+  "kind": "test-only",
+  "test_only_reason": "Existing multiword Estimate arithmetic is implemented; add boundary verification rather than fabricate an ordinary RED",
+  "spec": "Estimate preserves exact H and j radius decisions at the largest supported t and eta=256 and rejects malformed limbs",
+  "paper_ref": "Sec 6.2 Algorithm 6; Q-43",
+  "files": {
+    "impl": [],
+    "tests": [
+      "tests/unit/paper/pivots/test_p8_estimate_boundaries.cpp"
+    ],
+    "covers": [
+      "src/paper/pivots/estimate.cpp"
+    ]
+  },
+  "phase": "GREEN",
+  "events": [],
+  "commit": null
+}

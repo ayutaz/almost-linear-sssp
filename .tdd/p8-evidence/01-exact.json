@@ -1,0 +1,11 @@
+{
+  "task_id": "P8-EXACT-OPS",
+  "phases": [
+    "RED"
+  ],
+  "test_regex": "p8 exact",
+  "targets": [
+    "sssp_unit_tests"
+  ],
+  "reason": "The isolated opaque exact-operation API is absent; the compiled capability assertion must fail, not skip."
+}
