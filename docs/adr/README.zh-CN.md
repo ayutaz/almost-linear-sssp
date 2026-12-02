@@ -26,3 +26,6 @@
 | [0006](0006-diagnostics-compiled-out-for-timing.zh-CN.md) | 计时构建中编译掉诊断功能 | Accepted |
 | [0007](0007-no-fast-math.zh-CN.md) | 不使用 fast-math;正确性验证保持 IEEE-754 语义 | Accepted |
 | [0008](0008-mode-a-outer-base-case-variants.zh-CN.md) | Mode A 外层基础情形:忠实的扫描式 Dijkstra,以及作为偏离 D-1 的二叉堆变体 | Accepted |
+| [0009](0009-outward-rounded-forest-gaps.zh-CN.md) | 森林差值向外舍入 | Accepted |
+| [0010](0010-wide-owner-calendar-keys.zh-CN.md) | owner/calendar 宽键 | Accepted |
+| [0011](0011-p8-model-and-input-contracts.zh-CN.md) | P8 数值模型与输入约定 | Accepted |

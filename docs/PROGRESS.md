@@ -2,7 +2,7 @@
 
 Read this first when resuming work (then `docs/TASKS.md`, then `uv run python scripts/tdd.py status`).
 
-Last updated: 2026-12-02 (P8 execution authorized; claim contract fixed; three audits running).
+Last updated: 2026-12-02 (P8 execution authorized; static audits complete; targeted RED and mutation evidence accepted).
 
 ## Current execution state
 
@@ -79,9 +79,24 @@ First replay source7b5e39d /46792118142 failed before audit with ModuleNotFoundE
 
 The user authorized execution of the complete next plan. P8-CLAIM-CONTRACT is accepted in
 [the C1-C9 claim contract](reports/p8-claims.md). P8-BOUNDS-AUDIT, P8-NUMERIC-MODEL and
-P8-RANDOM-CONTRACT are running in parallel under separate review-file ownership. The
-lead owns shared documents, Git integration and workflow dispatch. No new execution
-outcome or full reproduction verdict is claimed yet. The planning text below records the
+P8-RANDOM-CONTRACT were completed in parallel under separate review-file ownership. The
+lead owns shared documents, Git integration and workflow dispatch. The static audits
+are available: [bounds](reviews/P8-BOUNDS-AUDIT.md), [numeric model](reviews/P8-NUMERIC-MODEL.md),
+[randomness](reviews/P8-RANDOM-CONTRACT.md), plus the [semantic contracts](reviews/P8-SEMANTIC-CONTRACTS.md).
+The 92-row/36-deviation inventory is an index with priority source inspections, not a proof
+of every caller or theorem. D-31 repair, an isolated generic exact-operation prototype,
+Estimate boundary tests and separate multiseed tools are in progress in work/p8-repairs.
+First Actions46897380617 on8fb6588 failed formatting before C++ setup/RED; no TDD phase was
+accepted from that run. Four generated format outputs were source/digest/member verified
+and applied as code formatting in e3f29b3. Actions46897940184 on e3f29b3 completed the
+configured evidence workflow: ExactOps has its intended capability RED; Estimate passed
+3 tests/11 assertions and detected both built mutations with source restoration verified.
+Separate-search tests reached intended missing-counter RED, but one saturation fixture
+failed its own witness precondition (the final intended exponent was unused); that fixture
+must be corrected and rechecked before accepting the complete test scope. Workflow success
+at this RED stage is not implementation success. CI-generated task JSON was imported
+unchanged after source/spec/files/event-prefix checks.
+No new correctness, performance or full reproduction verdict is claimed yet. The planning text below records the
 accepted work order; its original planning-only introduction is a historical checkpoint.
 
 ## Next reproduction plan (2026-12-02; planning only)

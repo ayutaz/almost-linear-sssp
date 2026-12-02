@@ -26,3 +26,6 @@ Template:
 | [0006](0006-diagnostics-compiled-out-for-timing.md) | Diagnostics compiled out in timed builds | Accepted |
 | [0007](0007-no-fast-math.md) | No fast-math; IEEE-754 semantics for correctness | Accepted |
 | [0008](0008-mode-a-outer-base-case-variants.md) | Mode A outer base case: faithful scan Dijkstra, binary-heap variant as deviation D-1 | Accepted |
+| [0009](0009-outward-rounded-forest-gaps.md) | Outward-rounded forest gaps | Accepted |
+| [0010](0010-wide-owner-calendar-keys.md) | Wide owner/calendar keys | Accepted |
+| [0011](0011-p8-model-and-input-contracts.md) | P8 model and input contracts | Accepted |
