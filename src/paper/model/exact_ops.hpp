@@ -4,8 +4,8 @@
 // finite scalar backend without replacing Len or changing any existing SSSP API.  The ledger
 // records explicit model operations; implicit C++ object copies are intentionally not measured.
 
-#include <cstdint>
 #include <concepts>
+#include <cstdint>
 #include <stdexcept>
 
 namespace sssp::paper::model {
@@ -57,8 +57,7 @@ class ExactOps {
     }
 
    private:
-    value_type(scalar_type value, bool infinite)
-        : value_(value), infinite_(infinite) {}
+    value_type(scalar_type value, bool infinite) : value_(value), infinite_(infinite) {}
 
     scalar_type value_;
     bool infinite_;
@@ -133,10 +132,10 @@ class ExactOps {
     return backend_.equal(lhs.value_, rhs.value_);
   }
 
-  [[nodiscard]] value_type double_pow2(value_type value, unsigned count) const {
+  [[nodiscard]] value_type double_pow2(value_type value, unsigned doublings) const {
     if (value.is_infinite()) return value;
     value_type result = value;
-    for (unsigned i = 0; i < count; ++i) {
+    for (unsigned i = 0; i < doublings; ++i) {
       count(&ledger_type::doublings);
       result = add(result, result);
     }
@@ -145,8 +144,7 @@ class ExactOps {
 
   [[nodiscard]] signed_type signed_add(const signed_type& lhs, const signed_type& rhs) const {
     count(&ledger_type::signed_additions);
-    return signed_type(add(lhs.positive(), rhs.positive()),
-                       add(lhs.negative(), rhs.negative()));
+    return signed_type(add(lhs.positive(), rhs.positive()), add(lhs.negative(), rhs.negative()));
   }
 
   [[nodiscard]] signed_type signed_neg(const signed_type& value) const {
