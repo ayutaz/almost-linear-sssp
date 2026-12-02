@@ -1,5 +1,8 @@
 # P8 model and claim verdict
 
+Historical baseline verdict. For the frozen P8 source checkpoint, see
+[P8-SOURCE-CHECKPOINT.md](P8-SOURCE-CHECKPOINT.md). Later execution evidence is separate.
+
 Independent-agent synthesis of the P8 contract at baseline `f045ecc2f5283f3a3625acb609fa111d70ddfa12`, using `docs/reports/p8-claims.md`, `P8-BOUNDS-AUDIT.md`, `P8-NUMERIC-MODEL.md`, `P8-RANDOM-CONTRACT.md`, and `P8-SEMANTIC-CONTRACTS.md`. This is a scoped agent audit, not human review, theorem certification, or performance certification.
 
 Status: **partial finite support; model/correctness/termination/work claims remain unresolved**. No P8 CI, new measurement, D31 prototype result, or benchmark was run or confirmed for this verdict. Existing finite CFI/CI evidence is treated only within the source/domain recorded by the earlier reviews.

@@ -1,0 +1,1138 @@
+{
+  "schema": "p8-green-scope-review-v1",
+  "generated": "2026-12-03",
+  "status": "indexed-static-audit",
+  "scope": "Individually reconciles the 38 mapping-audit rows whose mapping_status begins with GREEN against docs/PAPER_MAPPING.md. This is a stable index and finite-scope audit only; it is not a caller proof, theorem certification, execution result, or full reproduction verdict.",
+  "inputs": {
+    "mapping_audit": "results/summary/p8/mapping-audit.json",
+    "paper_mapping": "docs/PAPER_MAPPING.md",
+    "claims_contract": "docs/reports/p8-claims.md",
+    "existing_reviews": [
+      "docs/reviews/P8-BOUNDS-AUDIT.md",
+      "docs/reviews/P8-NUMERIC-MODEL.md",
+      "docs/reviews/P8-SEMANTIC-CONTRACTS.md"
+    ]
+  },
+  "source_gate": {
+    "source_sha": "364834b58876ebe9033d77dbc357ad01438fcaa5",
+    "full_ci": "pending",
+    "sanitizer": "pending",
+    "execution": "not performed by this audit",
+    "rule": "Do not promote GREEN mapping status, scoped tests, or internal evidence to full CI/PASS."
+  },
+  "counts": {
+    "green_like_rows": 38,
+    "expected_green_like_rows": 38,
+    "mapping_audit_total_rows": 92
+  },
+  "separate_evidence": {
+    "D31": {
+      "finite_tests": [
+        "tests/unit/paper/outer/test_p8_separate_search.cpp",
+        "tests/unit/paper/outer/outer_scales_test_support.hpp"
+      ],
+      "finite_scope": "Finite local-window/class/counter comparisons only.",
+      "analytical_window_bound": "Independent source checkpoint derives the bounded lookup width under valid Calendar/caller invariants. This conditional argument is separate from finite class/counter tests. Total implementation work, other callers and C7 remain unresolved.",
+      "review": "docs/reviews/P8-BOUNDS-AUDIT.md",
+      "source_checkpoint": "docs/reviews/P8-SOURCE-CHECKPOINT.md"
+    },
+    "ExactOps": {
+      "current_latest_tests": 8,
+      "historical_4bf93a4_tests": 7,
+      "distinction": "Current ExactOps count and historical 4bf93a4 count are separate evidence; neither is a proof of the abstract real model.",
+      "source": "src/paper/model/exact_ops.hpp",
+      "tests": "tests/unit/paper/model/test_p8_exact_ops.cpp",
+      "review": "docs/reviews/P8-NUMERIC-MODEL.md"
+    }
+  },
+  "rows": [
+    {
+      "stable_index": 1,
+      "id": "M02",
+      "paper_item": "Sec 2, l.284: L_k and τ(k)",
+      "mapping_status": "GREEN",
+      "mode": "A",
+      "module": "`src/paper/model/params.hpp: L`",
+      "tests": "`tests/unit/paper/model/test_params.cpp`",
+      "mapping_deviations": "none (interpretation: L is defined for every 64-bit k, with L_0 = 1 and L of 2^64−1 equal to 65)",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "theory obligation remains separate",
+      "unresolved_claims": [
+        "C1",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/model/params.hpp",
+        "tests/unit/paper/model/test_params.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 2,
+      "id": "M03",
+      "paper_item": "Sec 2, l.286–290: size assumptions",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`params.hpp: outer_nontrivial, local_nontrivial, exceeds_scaled_pow, capped_pow, saturating_pow, kModeAParams`",
+      "tests": "`test_params.cpp` (local: false at 209,952 and true at 209,953; outer: always false for N < 2^64; saturation prevents overflow; Mode B parameters are injected exactly)",
+      "mapping_deviations": "Mode B: D-7",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C5",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/model/params.hpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 3,
+      "id": "M04",
+      "paper_item": "Sec 2, l.292–300: real computation model",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`src/paper/model/length.hpp: Len, SignedPair, EdgeKey, LenOps`",
+      "tests": "`tests/unit/paper/model/test_length.cpp`",
+      "mapping_deviations": "D-12 (candidate; in effect: `Len::finite` turns −0.0 into +0.0). none otherwise (interpretation: an overflowing sum or doubling throws `std::overflow_error` instead of wrapping or saturating). D-13 is not used here",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/model/length.hpp",
+        "tests/unit/paper/model/test_length.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md",
+        "docs/reviews/P8-NUMERIC-MODEL.md"
+      ]
+    },
+    {
+      "stable_index": 4,
+      "id": "M05",
+      "paper_item": "Sec 2, l.301–306: integer word operations",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`src/paper/model/ilog.hpp: IlogTable, floor_log2, ceil_log2` (per-operation logarithms from the table); `src/paper/model/word_ops.hpp: BlockLayout` (block index, offset and block start of every member stored by one scan, l.305–306); `src/paper/model/random.hpp: uniform_below(src, h, IlogTable)` (`random_shuffle` builds one table for the whole range and reads ⌈log2 h⌉ from it)",
+      "tests": "`tests/unit/paper/model/test_ilog.cpp` (the table against `bit_width − 1` on 1..2^20 and against the defining inequalities), `tests/unit/paper/model/test_word_ops.cpp` (against brute-force references: the table agrees with the shift versions on every index of 1..2^18; `BlockLayout` agrees with `/` and `%` on every member for every pair with k ≤ 130, and on large arrays; draws through the table request the same bits as the word version; `random_shuffle` and `random_permutation` equal the previous procedure for 20 seeds)",
+      "mapping_deviations": "none. D-2 is not used: the word versions `floor_log2` / `ceil_log2` use shifts and comparisons only (at most 64 steps). Interpretation (Q-51 decision (b), P3-WORD-OPS): the shift-loop logarithms are used only for constants computed once per instance (L_N, u, P, T, block sizes); per-operation paths read the table. `partial_shuffle` in name_routes reads the table too (P3-WORD-OPS-NAMEROUTES), so no per-draw word loop remains. The time and memory cost of `BlockLayout` (about 8 bytes × k per structure) is not measured",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/model/ilog.hpp",
+        "src/paper/model/word_ops.hpp",
+        "src/paper/model/random.hpp",
+        "tests/unit/paper/model/test_ilog.cpp",
+        "tests/unit/paper/model/test_word_ops.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 5,
+      "id": "M06",
+      "paper_item": "Sec 2, l.307–310: randomness",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`src/paper/model/random.hpp: WordRng, uniform_below, random_permutation, random_shuffle`",
+      "tests": "`tests/unit/paper/model/test_random.cpp` (reference sequence of the generator, rejection instead of reduction modulo h, chi-square and permutation uniformity), `tests/unit/paper/model/test_word_ops.cpp` (the table overload draws the same bits; shuffles unchanged for 20 seeds)",
+      "mapping_deviations": "none (interpretation, Q-51 (b): `uniform_below(src, h)` computes ⌈log2 h⌉ once for its range; repeated draws from changing ranges use `uniform_below(src, h, IlogTable)`, as `random_shuffle` does. `partial_shuffle` in name_routes reads ⌈log2 h⌉ from one `IlogTable` per `name_routes` call (P3-WORD-OPS-NAMEROUTES))",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C6",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/model/random.hpp",
+        "tests/unit/paper/model/test_random.cpp",
+        "tests/unit/paper/model/test_word_ops.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 6,
+      "id": "M07",
+      "paper_item": "Sec 3.1, Lemma 3.1 (l.336)",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`src/paper/primitives/search.hpp: Digraph, dfs_order, bfs_order, connected_components, topological_sort, counting_sort_stable, radix_sort_stable, select_bfprt`",
+      "tests": "`tests/unit/paper/primitives/test_search.cpp` (against a recursive preorder and hop distances), `test_sort.cpp` (against `std::stable_sort`), `test_select.cpp` (against `std::nth_element`, linear comparison count)",
+      "mapping_deviations": "none",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "theory obligation remains separate",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/primitives/search.hpp",
+        "tests/unit/paper/primitives/test_search.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 7,
+      "id": "M08",
+      "paper_item": "Sec 3.1, Lemma 3.2 (l.351)",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`src/paper/primitives/dijkstra.hpp: IndexedBinaryHeap, SearchArena, dijkstra (radius argument), dijkstra_scan`",
+      "tests": "`tests/unit/paper/primitives/test_paper_dijkstra.cpp` (both versions against Floyd–Warshall for uint64 and double, radius boundary, operation counts of Lemma 3.2)",
+      "mapping_deviations": "none",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "theory obligation remains separate",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/primitives/dijkstra.hpp",
+        "tests/unit/paper/primitives/test_paper_dijkstra.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 8,
+      "id": "M09",
+      "paper_item": "Sec 3.2, Lemma 3.3 (l.409)",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`src/paper/primitives/fib_heap.hpp: FibHeap`",
+      "tests": "`tests/unit/paper/primitives/test_fib_heap.cpp`",
+      "mapping_deviations": "none (interpretation: a dedicated heap whose `discard()` is O(1), because Alg 1 l.5 asks for a fresh heap per growth and the baseline `FibonacciHeap` cannot be discarded in O(1); the degree array has the proof's size 3 + 2⌈log2(s+1)⌉ with s = pool capacity, an upper bound on every heap size, and consolidation touches only the used slots, so bounds and results are unchanged). D-6 is not used",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/primitives/fib_heap.hpp",
+        "tests/unit/paper/primitives/test_fib_heap.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 9,
+      "id": "M10",
+      "paper_item": "Sec 3.2, Algorithm 1 (l.376) + Lemma 3.4 (l.437)",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`src/paper/primitives/mst.hpp: growth_pass`",
+      "tests": "`tests/unit/paper/primitives/test_growth_pass.cpp`",
+      "mapping_deviations": "none (interpretation: growths start in ascending vertex id; a quotient vertex is named by the least original vertex of its component; parallel quotient edges are kept)",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "theory obligation remains separate",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/primitives/mst.hpp",
+        "tests/unit/paper/primitives/test_growth_pass.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 10,
+      "id": "M13",
+      "paper_item": "Sec 3.3 / use of Lemma 3.5: ordered merge events",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`src/paper/primitives/merge_events.hpp: build_merge_events`",
+      "tests": "`tests/unit/paper/primitives/test_merge_events.cpp` (against a threshold-component reference and `mst_kruskal_ref`), `tests/unit/paper/local/test_local_base_case.cpp`",
+      "mapping_deviations": "none (supplement: children are listed in increasing node id; equal weights are ordered by the least edge id, i.e. Kruskal under (weight, id). Interpretation: the candidate edges are sorted inside the function by a comparison sort; Sec 3.3 charges the ordering to the caller, and Sec 5.4 l.1199 sorts its own MST edges)",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit caller cost and inherited obligations separately",
+      "remaining_gap": "theory obligation remains separate",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/primitives/merge_events.hpp",
+        "tests/unit/paper/primitives/test_merge_events.cpp",
+        "tests/unit/paper/local/test_local_base_case.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 11,
+      "id": "M14",
+      "paper_item": "Alg 4 l.4, Alg 5 l.4, Alg 8 l.5: lightest edge per vertex pair",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`src/paper/primitives/edge_pairs.hpp: lightest_edge_pairs, lightest_edge_per_pair` (two stable counting sorts, O(n+m); re-exported by `mst.hpp`)",
+      "tests": "`tests/unit/paper/primitives/test_edge_pairs.cpp` (against a `std::map` reference on random multigraphs), `tests/unit/paper/primitives/test_mst.cpp`, `tests/unit/paper/outer/test_base_case.cpp` (Alg 8 l.5 searches exactly the survivors), `tests/unit/paper/pivots/test_name_routes.cpp` (Alg 5 l.4 names every edge through its representative)",
+      "mapping_deviations": "none (supplement: among equal lengths the least input index survives). Callers: the local base case (Alg 4 l.4), NameRoutes (Alg 5 l.4) and the outer base case (Alg 8 l.5). When the two copies were replaced, all outputs before and after the change were compared on many fixed-seed multigraphs: they agreed except `ops`, and only NameRoutes' `ops.comparisons` decreased. The tool for that comparison is in a scratchpad and is not on main",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/primitives/edge_pairs.hpp",
+        "tests/unit/paper/primitives/test_edge_pairs.cpp",
+        "tests/unit/paper/primitives/test_mst.cpp",
+        "tests/unit/paper/outer/test_base_case.cpp",
+        "tests/unit/paper/pivots/test_name_routes.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 12,
+      "id": "M21",
+      "paper_item": "(Test support, not in the paper) reference split–findmin",
+      "mapping_status": "GREEN",
+      "mode": "A (test support)",
+      "module": "`split_findmin.hpp: SplitFindminRef`",
+      "tests": "`test_split_findmin.cpp`",
+      "mapping_deviations": "none (not used in the paper's procedure; no paper module uses it, so D-3 is not in effect)",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C2",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/primitives/split_findmin.hpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 13,
+      "id": "M22",
+      "paper_item": "Sec 4, Definition 4.1 (l.646)",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`src/paper/hierarchy/ordered_hierarchy.hpp: OrderedHierarchy, StateGraph, PhysicalLink, validate_ordered_hierarchy`",
+      "tests": "`tests/unit/paper/hierarchy/test_ordered_hierarchy_validate.cpp` (detects each violation of H1–H6 individually)",
+      "mapping_deviations": "none (interpretation: H6 is checked as consistency between links and arcs; its core statement, that a link used only as a certificate is never relaxed, is enforced by keeping links and arcs as separate types)",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit caller cost and inherited obligations separately",
+      "remaining_gap": "theory obligation remains separate",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C3",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/hierarchy/ordered_hierarchy.hpp",
+        "tests/unit/paper/hierarchy/test_ordered_hierarchy_validate.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md",
+        "docs/reviews/P8-SEMANTIC-CONTRACTS.md"
+      ]
+    },
+    {
+      "stable_index": 14,
+      "id": "M23",
+      "paper_item": "Sec 4, Definition 4.2 (l.659)",
+      "mapping_status": "GREEN (validation)",
+      "mode": "A, B",
+      "module": "`ordered_hierarchy.hpp: SeededOrderedHierarchy, PhysicalSource, StateOffer, validate_seeded_ordered_hierarchy`",
+      "tests": "`test_ordered_hierarchy_validate.cpp`",
+      "mapping_deviations": "none. The planned test oracle `protected_states` and `tests/unit/paper/hierarchy/test_protected_states.cpp` are not on main yet (TODO)",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit caller cost and inherited obligations separately",
+      "remaining_gap": "theory obligation remains separate",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "source_refs": [
+        "src/paper/hierarchy/ordered_hierarchy.hpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md",
+        "docs/reviews/P8-SEMANTIC-CONTRACTS.md"
+      ]
+    },
+    {
+      "stable_index": 15,
+      "id": "M24",
+      "paper_item": "(Supplement) Reference hierarchy: SCCs per threshold (02 §2.11)",
+      "mapping_status": "GREEN",
+      "mode": "A (test support)",
+      "module": "`src/paper/hierarchy/reference_hierarchy.hpp: build_threshold_scc_hierarchy, physical_graph_of_arcs`",
+      "tests": "`tests/unit/paper/hierarchy/test_reference_hierarchy.cpp`",
+      "mapping_deviations": "none (not used in the paper's procedure)",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit caller cost and inherited obligations separately",
+      "remaining_gap": "theory obligation remains separate",
+      "unresolved_claims": [
+        "C2",
+        "C3"
+      ],
+      "source_refs": [
+        "src/paper/hierarchy/reference_hierarchy.hpp",
+        "tests/unit/paper/hierarchy/test_reference_hierarchy.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 16,
+      "id": "M25",
+      "paper_item": "Sec 4.1, Lemma 4.3 (l.674, l.690)",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`src/paper/hierarchy/normalize.hpp: normalize, NormalizedHierarchy, LightArc`",
+      "tests": "`tests/unit/paper/hierarchy/test_normalize.cpp`, `tests/regression/test_normalize_invalid_lengths.cpp`",
+      "mapping_deviations": "none (interpretation: Q-23, only normalization links are contracted and a contracted node keeps the mass of its topmost node; Q-24, a node without links has ν = h; Q-50 (needs agreement), the contracted forest uses height = ν and connection constant 2c0. Supplement: a doubling that overflows the weight type saturates). D-23 (candidate): a mass S(C) that does not fit W saturates at infinity, so the link test 4S(C) ≥ h(P) stays true (test in `test_normalize.cpp`). Input checks (D-33, P3-NORMALIZE-INVALID): arc and link lengths must be finite and non-negative, and a link length at most c0·h(C) (H5, Def 4.1 l.656); invalid lengths are rejected at the entry of Evaluate (Alg 3 l.2) with `std::invalid_argument`; `std::overflow_error` remains only for distances that do not fit W (`normalize`, `Arith::times_c0`, `Arith::within`, `require_length`; test `tests/regression/test_normalize_invalid_lengths.cpp` (`20261127-normalize-invalid-lengths`)). D-34 for double c0·h. Open: Q-90, Q-91",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/hierarchy/normalize.hpp",
+        "tests/unit/paper/hierarchy/test_normalize.cpp",
+        "tests/regression/test_normalize_invalid_lengths.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md",
+        "docs/reviews/P8-NUMERIC-MODEL.md",
+        "docs/reviews/P8-SEMANTIC-CONTRACTS.md"
+      ]
+    },
+    {
+      "stable_index": 17,
+      "id": "M26",
+      "paper_item": "Sec 4.2, Lemma 4.4 (l.731)",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`src/paper/hierarchy/child_order.hpp: order_children, build_link_forest, LinkForest`",
+      "tests": "`tests/unit/paper/hierarchy/test_child_order.cpp`, `tests/unit/paper/hierarchy/test_child_order_range.cpp` (lengths near the top of the type: exact gaps by homogeneity against c·g in `unsigned __int128`, base-case gaps against direct F walks, saturation at infinity, double +∞ never NaN), `tests/regression/test_child_order_overflow.cpp` (`20261127-child-order-overflow`)",
+      "mapping_deviations": "D-15 (updated), D-25, D-26, D-27 (candidates). none otherwise (interpretation: Q-25, the provisional representative is the state that comes first in F-preorder). The cyclic start uses the O(1) table of l.773–777 (D-4 is not used), and forest distances use the O(1) LCA/LA of Lemma 3.9 (D-5 is not used). The former double gap error (hierarchy F-1) was repaired by D-35 / 46f8f18; full a9560bd gates passed",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/hierarchy/child_order.hpp",
+        "tests/unit/paper/hierarchy/test_child_order.cpp",
+        "tests/unit/paper/hierarchy/test_child_order_range.cpp",
+        "tests/regression/test_child_order_overflow.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md",
+        "docs/reviews/P8-NUMERIC-MODEL.md"
+      ]
+    },
+    {
+      "stable_index": 18,
+      "id": "M27",
+      "paper_item": "Sec 4.2, Lemma 4.5 (l.758)",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`child_order.hpp: order_children`",
+      "tests": "`test_child_order.cpp`, `tests/unit/paper/hierarchy/test_child_order_range.cpp` (lengths near the top of the type: exact gaps by homogeneity against c·g in `unsigned __int128`, base-case gaps against direct F walks, saturation at infinity, double +∞ never NaN), `tests/regression/test_child_order_overflow.cpp` (`20261127-child-order-overflow`)",
+      "mapping_deviations": "Same as Lemma 4.4 (D-15 updated, D-25, D-26, D-27, all candidates; D-4 and D-5 are not used). The former double gap error (hierarchy F-1) was repaired by D-35 / 46f8f18; full a9560bd gates passed",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C7"
+      ],
+      "source_refs": [
+        "tests/unit/paper/hierarchy/test_child_order_range.cpp",
+        "tests/regression/test_child_order_overflow.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md",
+        "docs/reviews/P8-NUMERIC-MODEL.md"
+      ]
+    },
+    {
+      "stable_index": 19,
+      "id": "M28",
+      "paper_item": "Sec 4.3 (l.781–832): slots, deadlines, runs, supplemental offers",
+      "mapping_status": "GREEN (origin and double-gap repairs verified in recorded tests; broader numeric/model caveats remain)",
+      "mode": "A, B",
+      "module": "`src/paper/hierarchy/evaluate.cpp: Evaluator` (internal)",
+      "tests": "`tests/unit/paper/hierarchy/test_evaluate.cpp` (hand traces), `tests/differential/paper/test_evaluate_vs_dijkstra.cpp` (against baseline Dijkstra and Floyd–Warshall; I1–I8 on 10^4 random hierarchies with N ≤ 60), `tests/property/paper/test_evaluate_property.cpp` (Lemma 4.7 bounds), `tests/unit/paper/hierarchy/test_eval_invariants.cpp` (the child order of the hand examples is checked against `order_children`, and Evaluate is checked to reproduce the hand traces)",
+      "mapping_deviations": "D-19 (candidate). none otherwise (interpretation: Q-27, slot advancement and resumption; Q-28, b is the right end of the parent's nominal slot). The interval minima use the two-level `SplitFindmin` (Lemma 3.11) and LCA/LA use `ForestQueries` (Lemma 3.9), so D-3 and D-5 do not apply. F-4 fixed in P3-EVAL-ORIGIN-SATURATION (382fe33; tested cb795f8, ci 46668717385 / sanitizer 46668724620 succeeded); double-gap repair D-35 / 46f8f18 passed full a9560bd gates. Copies outside the range stay at infinity (`EvalResult::beyond_range`); the per-vertex decision is made by `least_value_per_vertex` (P3-EVAL-RANGE-COPIES, e031252; test `tests/regression/test_evaluate_range_copies.cpp`)",
+      "finite_evidence_scope": "finite differential/property scope; no theorem or asymptotic proof",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/hierarchy/evaluate.cpp",
+        "tests/unit/paper/hierarchy/test_evaluate.cpp",
+        "tests/differential/paper/test_evaluate_vs_dijkstra.cpp",
+        "tests/property/paper/test_evaluate_property.cpp",
+        "tests/unit/paper/hierarchy/test_eval_invariants.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md",
+        "docs/reviews/P8-NUMERIC-MODEL.md",
+        "docs/reviews/P8-SEMANTIC-CONTRACTS.md"
+      ]
+    },
+    {
+      "stable_index": 20,
+      "id": "M29",
+      "paper_item": "Sec 4.3, Algorithm 2 (l.834) Scan",
+      "mapping_status": "GREEN (origin and double-gap repairs verified in recorded tests; broader numeric/model caveats remain)",
+      "mode": "A, B",
+      "module": "`evaluate.cpp: Evaluator` (internal); `evaluate.hpp: EvalOptions, EvalHooks`",
+      "tests": "`tests/unit/paper/hierarchy/test_evaluate.cpp` (hand traces), `tests/differential/paper/test_evaluate_vs_dijkstra.cpp` (against baseline Dijkstra and Floyd–Warshall; I1–I8 on 10^4 random hierarchies with N ≤ 60), `tests/property/paper/test_evaluate_property.cpp` (Lemma 4.7 bounds)",
+      "mapping_deviations": "D-14 (test-only switch `EvalOptions::supplemental_offers`). D-23 and D-24 (candidates; the offers of l.6, the slot ends of l.10 and the relaxations of l.11 saturate; see the Evaluate row). none otherwise (interpretation: Q-27, Q-16). The cell-clipped API of Lemma 7.7 (`PortionedEvaluator`) runs the same Scan state machine; see the Lemma 7.7 row. F-4 fixed in P3-EVAL-ORIGIN-SATURATION (382fe33; tested cb795f8, ci 46668717385 / sanitizer 46668724620 succeeded); double-gap repair D-35 / 46f8f18 passed full a9560bd gates",
+      "finite_evidence_scope": "finite differential/property scope; no theorem or asymptotic proof",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C7"
+      ],
+      "source_refs": [
+        "tests/unit/paper/hierarchy/test_evaluate.cpp",
+        "tests/differential/paper/test_evaluate_vs_dijkstra.cpp",
+        "tests/property/paper/test_evaluate_property.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md",
+        "docs/reviews/P8-NUMERIC-MODEL.md",
+        "docs/reviews/P8-SEMANTIC-CONTRACTS.md"
+      ]
+    },
+    {
+      "stable_index": 21,
+      "id": "M30",
+      "paper_item": "Sec 4.3, Algorithm 3 (l.866) Evaluate",
+      "mapping_status": "GREEN (origin and double-gap repairs verified in recorded tests; broader numeric/model caveats remain)",
+      "mode": "A, B",
+      "module": "`src/paper/hierarchy/evaluate.hpp: evaluate, evaluate_normalized, EvalOptions, EvalHooks, EvalResult`",
+      "tests": "`tests/unit/paper/hierarchy/test_evaluate.cpp` (hand traces), `tests/differential/paper/test_evaluate_vs_dijkstra.cpp` (against baseline Dijkstra and Floyd–Warshall; I1–I8 on 10^4 random hierarchies with N ≤ 60), `tests/property/paper/test_evaluate_property.cpp` (Lemma 4.7 bounds), `tests/regression/test_evaluate_mass_overflow.cpp` (`20261127-evaluate-mass-overflow`, `20261127-evaluate-relax-overflow`), `tests/regression/test_evaluate_double_slot_rounding.cpp` (`20261127-evaluate-double-slot-rounding`), `tests/regression/test_evaluate_double_gap_rounding.cpp` (D-35)",
+      "mapping_deviations": "none (uses D-15 through `order_children` and D-19 through Scan). The interval minima use the two-level `SplitFindmin` (Lemma 3.11) and LCA/LA use `ForestQueries` (Lemma 3.9), so D-3 and D-5 do not apply. D-23 and D-24 (candidates, P3-EVAL-ARITH-FIX). Regression cases (records in `tests/regression/cases/`), original input → minimised form: (1) `20261127-evaluate-mass-overflow`: uint64 `lt::clustered` at k = 209953, seed 107, heavy bridges (MST total about 2^70), found by `test_local_hierarchy_large_vs_dijkstra.cpp` → one edge of length 2^63 (S(C) = 2^64); now the exact distances (D-23); (2) `20261127-evaluate-relax-overflow`: found by reviewing the same overflow class, not by a random search → 4 vertices, edges 0–1 (1), 1–2 (2^64 − 2), 1–3 (1), 3–2 (1), source 0: the relaxation 1 → 2 of a non-shortest walk reaches the sentinel; now skipped and the exact distances returned (D-23); (3) `20261127-evaluate-double-slot-rounding`: double `heavy_clusters` at k = 209953, seed 112, bridges 2^200–2^202, source 0 → the path 0 –2^53– 1 –1– 2 from source 0: D0 + ν rounds back to D0; formerly `std::logic_error`, now rejected with `std::domain_error` (D-24; the same path from source 2 is accepted). No case returns a wrong value. Fixed in P3-EVAL-RANGE-COPIES (copies outside the range, Q-83, e031252). P3-EVAL-DOUBLE-ROUNDING repaired the former below-distance result (local counterexample 2) with outward-rounded gaps, D-35; the recorded hierarchy property passed 600 exact-reference evaluations / 13096 vertices, maximum relative error 4.39043e-16, with unchanged tolerance. F-4 fixed in P3-EVAL-ORIGIN-SATURATION (382fe33; tested cb795f8, ci 46668717385 / sanitizer 46668724620 succeeded); double-gap repair D-35 / 46f8f18 passed full a9560bd gates",
+      "finite_evidence_scope": "finite differential/property scope; no theorem or asymptotic proof",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/hierarchy/evaluate.hpp",
+        "tests/unit/paper/hierarchy/test_evaluate.cpp",
+        "tests/differential/paper/test_evaluate_vs_dijkstra.cpp",
+        "tests/property/paper/test_evaluate_property.cpp",
+        "tests/regression/test_evaluate_mass_overflow.cpp",
+        "tests/regression/test_evaluate_double_slot_rounding.cpp",
+        "tests/regression/test_evaluate_double_gap_rounding.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md",
+        "docs/reviews/P8-NUMERIC-MODEL.md",
+        "docs/reviews/P8-SEMANTIC-CONTRACTS.md"
+      ]
+    },
+    {
+      "stable_index": 22,
+      "id": "M31",
+      "paper_item": "Sec 4.3, Lemma 4.6 (l.885)",
+      "mapping_status": "GREEN (former double gap error repaired by D-35 / 46f8f18; full a9560bd gates passed)",
+      "mode": "A, B",
+      "module": "`evaluate.hpp: evaluate`; checks through `EvalHooks`",
+      "tests": "`test_evaluate_vs_dijkstra.cpp` (protected states equal δ from baseline Dijkstra / Floyd–Warshall; I1–I8 on 10^4 random hierarchies; exact for integers and integer-valued doubles; non-integer doubles within a documented rounding tolerance), `test_evaluate.cpp`",
+      "mapping_deviations": "For non-integer doubles: D-15 / D-19 (results within the rounding tolerance, not exact). none otherwise (interpretation: Q-29, unprotected states emit a value ≥ δ or nothing). The former double gap error (hierarchy F-1) was repaired by D-35 / 46f8f18; full a9560bd gates passed",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit caller cost and inherited obligations separately",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/hierarchy/evaluate.hpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md",
+        "docs/reviews/P8-NUMERIC-MODEL.md",
+        "docs/reviews/P8-SEMANTIC-CONTRACTS.md"
+      ]
+    },
+    {
+      "stable_index": 23,
+      "id": "M32",
+      "paper_item": "Sec 4.3, Lemma 4.7 (l.922)",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`evaluate.cpp` (visit and work counters `eval_*` in `Diagnostics.counters`)",
+      "tests": "`tests/property/paper/test_evaluate_property.cpp` (the exact counts stated in the proof and the O(·)-shaped bounds on reference and base-case hierarchies, and per-state counts as N grows; property tests check the Lemma 4.7 bounds from EvalHooks tallies in every build (Scan calls, openings, emissions, relaxations, supplemental offers, retirements); counter-only bounds (registrations, interval/sfm splits, retired leaves, retirement piece visits, failed run visits, registered-child visits) are diagnostics-only), `test_evaluate.cpp` (hand-counted counters)",
+      "mapping_deviations": "none. The work is counted, the running time is not measured. D-3, D-4 and D-5 are not used",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C7"
+      ],
+      "source_refs": [
+        "tests/property/paper/test_evaluate_property.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 24,
+      "id": "M36",
+      "paper_item": "Sec 5.2 (l.1020–1055) edge classification, shells, windows",
+      "mapping_status": "GREEN",
+      "mode": "A, B (outer uses coordinate J and K = 16, Sec 8.1)",
+      "module": "`src/paper/local/radial_states.hpp: classify_local_edges, EdgeClassification, local_radial_states, local_shell_ratio_log2`; saturation in `src/paper/local/saturating.hpp`",
+      "tests": "`tests/unit/paper/local/test_radial_states.cpp`, `tests/property/paper/test_local_radial_property.cpp`",
+      "mapping_deviations": "D-13 (candidate; in effect: N³σ, K²r and aK^j saturate at the type's infinity, Q-38). none otherwise (interpretation: Q-33; supplement: a radial edge between two zero-coordinate vertices is rejected and loops produce no arcs, Q-52). Tests vary b over {1, 2, 3, 4, ⌈log2 N⌉, N+1} (Mode B style, D-7: the paper's b = L_N^4 exceeds N on every testable size, which makes the construction trivial)",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/local/radial_states.hpp",
+        "src/paper/local/saturating.hpp",
+        "tests/unit/paper/local/test_radial_states.cpp",
+        "tests/property/paper/test_local_radial_property.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md",
+        "docs/reviews/P8-NUMERIC-MODEL.md",
+        "docs/reviews/P8-SEMANTIC-CONTRACTS.md"
+      ]
+    },
+    {
+      "stable_index": 25,
+      "id": "M46",
+      "paper_item": "Sec 5.4, Algorithm 4 l.2–5 (l.1244, Sec 2 l.286–290) base case",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`src/paper/local/base_case.hpp: local_hierarchy_base_case` (uses `edge_pairs` + `merge_events`)",
+      "tests": "`tests/unit/paper/local/test_local_base_case.cpp`",
+      "mapping_deviations": "none (interpretation: a disconnected input gives a forest (supplement); the paper does not fix the MST algorithm for this constant-size case, and Kruskal under (weight, edge id) by `build_merge_events` is used. The threshold branch and its FallbackRecord belong to the Alg 4 entry point, row below)",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit caller cost and inherited obligations separately",
+      "remaining_gap": "theory obligation remains separate",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/local/base_case.hpp",
+        "tests/unit/paper/local/test_local_base_case.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 26,
+      "id": "M50",
+      "paper_item": "Alg 4 l.2–12, Mode B entry point",
+      "mapping_status": "GREEN",
+      "mode": "B",
+      "module": "`src/experimental/paper_experimental/local_hierarchy.hpp: local_hierarchy`",
+      "tests": "`tests/unit/paper_experimental/test_local_mode_b.cpp` (branches, recorded base case, unsupported instance is a failure, (paper, grid) reproduces `paper::local_hierarchy` exactly, the bridge keeps D-8 and D-11 away from Mode A), `tests/differential/paper_experimental/test_local_mode_b_vs_dijkstra.cpp` (runs through this entry point)",
+      "mapping_deviations": "none. GREEN, not VERIFIED: no test under `tests/property/` calls the entry point (the property test calls the shared assembly core). With the paper's alignment and the exact-height assembly, `local_branch` still demands k ≥ max(32, b + 1) (Q-60)",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C3",
+        "C5",
+        "C7"
+      ],
+      "source_refs": [
+        "src/experimental/paper_experimental/local_hierarchy.hpp",
+        "tests/unit/paper_experimental/test_local_mode_b.cpp",
+        "tests/differential/paper_experimental/test_local_mode_b_vs_dijkstra.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 27,
+      "id": "M51",
+      "paper_item": "Sec 5.5, Definition 5.11 (l.1303)",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`src/paper/local/atom_replacement.hpp: ReplaceableAtom`; checked in `cap_local_hierarchy`",
+      "tests": "`tests/unit/paper/local/test_atom_replacement.cpp` (inputs outside Def 5.11 throw `std::invalid_argument`: empty atom, cutoff not a positive finite length, a tree that does not span, a tree edge ≥ 2c)",
+      "mapping_deviations": "none. Input validation only. [Supplement] a one-state atom (empty H) is accepted and is its own capped root",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit caller cost and inherited obligations separately",
+      "remaining_gap": "theory obligation remains separate",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "source_refs": [
+        "src/paper/local/atom_replacement.hpp",
+        "tests/unit/paper/local/test_atom_replacement.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 28,
+      "id": "M52",
+      "paper_item": "Sec 5.5, Definition 5.12 (l.1308)",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`atom_replacement.hpp: PartitionHierarchy`; checked in `substitute_atoms`",
+      "tests": "`tests/unit/paper/local/test_atom_replacement.cpp` (partitions outside Def 5.12 throw `std::invalid_argument` or `std::out_of_range`)",
+      "mapping_deviations": "none. Input validation only (parts, atom leaves, cutoff ≤ parent height, forest structure; linear). Def 4.1 on the parts is the caller's obligation and is checked on the output. Interpretation (Q-53): D holds the outside arcs only, and an arc of D inside one atom is rejected",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit caller cost and inherited obligations separately",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "source_refs": [
+        "tests/unit/paper/local/test_atom_replacement.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 29,
+      "id": "M57",
+      "paper_item": "Sec 6.1 (l.1382–1392) preprocessing and median narrowing",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`name_routes.hpp: median_prune`; representatives from `src/paper/primitives/edge_pairs.hpp: lightest_edge_pairs`",
+      "tests": "`test_name_routes.cpp` (against brute force on random keys)",
+      "mapping_deviations": "none (interpretation: among equal-weight parallel edges the smallest edge id represents them; U is built by stably reordering the kept edges by their (min, max) endpoints, so that the way samples are drawn does not change (Lemma 3.1))",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit caller cost and inherited obligations separately",
+      "remaining_gap": "theory obligation remains separate",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C6",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/primitives/edge_pairs.hpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 30,
+      "id": "M60",
+      "paper_item": "Sec 6.1, Lemma 6.2 (l.1424)",
+      "mapping_status": "GREEN",
+      "mode": "A",
+      "module": "(tests only)",
+      "tests": "`tests/property/paper/test_name_routes_property.cpp` (brute force)",
+      "mapping_deviations": "none",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "theory obligation remains separate",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C6",
+        "C7"
+      ],
+      "source_refs": [
+        "tests/property/paper/test_name_routes_property.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 31,
+      "id": "M61",
+      "paper_item": "Sec 6.1, Lemma 6.3 (l.1439)",
+      "mapping_status": "GREEN",
+      "mode": "A",
+      "module": "`name_routes.hpp: partial_shuffle(…, const IlogTable&)` (uniform k-subset by a partial Fisher–Yates shuffle, Alg 5 l.6; ⌈log2 h⌉ of each draw is read from one `IlogTable` built per `name_routes` call); counter `name_routes.ilog_table_entries` in `name_routes.cpp`",
+      "tests": "`test_name_routes.cpp` (uniformity of `partial_shuffle`), `test_name_routes_property.cpp` (the measured mean share of unwitnessed edges is checked against 1/8), `tests/unit/paper/pivots/test_name_routes_word_ops.cpp` (the table version draws the same bits as the per-draw word logarithm written out in the test; a too-short table is rejected; one table of \\|U\\| entries per call however many trials run)",
+      "mapping_deviations": "none (the number of bits drawn is unchanged; Q-51 (b), P3-WORD-OPS-NAMEROUTES)",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C6",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/pivots/name_routes.hpp",
+        "src/paper/pivots/name_routes.cpp",
+        "tests/unit/paper/pivots/test_name_routes.cpp",
+        "tests/property/paper/test_name_routes_property.cpp",
+        "tests/unit/paper/pivots/test_name_routes_word_ops.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 32,
+      "id": "M64",
+      "paper_item": "Sec 6.2, Lemma 6.5 (l.1530)",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "(tests only, statistical)",
+      "tests": "`tests/property/paper/test_randomized_las_vegas_property.cpp` (6 fixed samples, 3 families × 2 sample seeds; over 1000 seeds the frequency of separation per band, scale and pair is counted and compared with H_t(d/Δ + 1/H); Hoeffding with a union bound over the hypotheses, false-positive probability ≤ 1e-9), `tests/property/paper_experimental/test_randomized_mode_b_property.cpp` (the same check under D-9, Q-64)",
+      "mapping_deviations": "none",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit caller cost and inherited obligations separately",
+      "remaining_gap": "theory obligation remains separate",
+      "unresolved_claims": [
+        "C1",
+        "C6",
+        "C7"
+      ],
+      "source_refs": [
+        "tests/property/paper/test_randomized_las_vegas_property.cpp",
+        "tests/property/paper_experimental/test_randomized_mode_b_property.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 33,
+      "id": "M67",
+      "paper_item": "Sec 6.3, Lemma 6.8 (l.1605)",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`name_routes.hpp: name_routes`",
+      "tests": "`test_name_routes_property.cpp` (λ_e ≤ a_e and dist ≤ Pλ_e on all edges against Floyd–Warshall and Bellman–Ford, many seeds; acceptance probability ≥ 1/2 measured), `tests/property/paper/test_randomized_las_vegas_property.cpp` (7 families × uint64 and dyadic double × 1000 seeds; every certificate is checked by an independent checker against Floyd–Warshall, cross-checked against Bellman–Ford; acceptance ≥ 1/2 tested at 1e-9; 1000 seeds in optimised builds (ci-release, release, sanitizer); in Debug builds the uint64 sweeps at t ≥ 66 run 125 seeds (`kHeavySweepSeeds`)). Implementer's report, not kept in the evidence file: 14,000 of 14,000 trials accepted, trial-count distribution {1: 1000}",
+      "mapping_deviations": "none. The expected O(M+N) time is not measured",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C5",
+        "C6",
+        "C7"
+      ],
+      "source_refs": [
+        "tests/property/paper/test_randomized_las_vegas_property.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md"
+      ]
+    },
+    {
+      "stable_index": 34,
+      "id": "M85",
+      "paper_item": "Sec 8.2 (l.2076–2104) numerical scales and atom substitution",
+      "mapping_status": "GREEN (on unaligned inputs the distances are not checked end to end, Q-79)",
+      "mode": "A",
+      "module": "`src/paper/outer/scales.{hpp,cpp}`: `outer_name_weights`, `paper_outer_scale_factor`, `outer_alignment_by_median_pruning`, `build_outer_scales`, `build_outer_merge_plan`, `build_outer_partition`, `check_outer_scales`; uses `src/paper/outer/scales_numeric`, `src/paper/local/assembly_core` and `substitute_atoms`",
+      "tests": "`tests/unit/paper/outer/test_outer_scales.cpp` (hand examples SC-1–SC-10 and SC-13 of note 04 §6.1, with the expectations derived by hand from the paper's rules where the note was wrong, Q-78), `tests/property/paper/test_outer_scales_property.cpp` (SC-11, SC-12 and, except for unaligned inputs, SC-14 (Q-79): `check_outer_scales` and assertions written in the test; the merge plan against Tarjan's SCCs of the state arcs), `tests/unit/paper/outer/test_outer_scales_numeric.cpp`, `tests/property/paper/test_outer_scales_numeric_property.cpp` (the numeric part: alignment, supports, grid, cutoffs, classes, D-13 saturation)",
+      "mapping_deviations": "D-13 (adopted, Q-38: products by powers of F saturate at infinity), D-31 (candidate). Interpretations: Q-35, Q-36, Q-65, Q-66, Q-67 (the separate grid is extended by 9 octaves at the top, `kSeparateGridExtraOctaves`), Q-68, Q-71, Q-74",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit caller cost and inherited obligations separately",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/outer/scales.hpp",
+        "src/paper/outer/scales.cpp",
+        "src/paper/outer/scales_numeric.hpp",
+        "src/paper/outer/scales_numeric.cpp",
+        "src/paper/local/assembly_core.hpp",
+        "src/paper/local/assembly_core.cpp",
+        "tests/unit/paper/outer/test_outer_scales.cpp",
+        "tests/property/paper/test_outer_scales_property.cpp",
+        "tests/unit/paper/outer/test_outer_scales_numeric.cpp",
+        "tests/property/paper/test_outer_scales_numeric_property.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md",
+        "docs/reviews/P8-NUMERIC-MODEL.md",
+        "docs/reviews/P8-SEMANTIC-CONTRACTS.md"
+      ]
+    },
+    {
+      "stable_index": 35,
+      "id": "M86",
+      "paper_item": "Sec 8.2, Lemma 8.4 (l.2105)",
+      "mapping_status": "GREEN (on unaligned inputs the distances are not checked end to end, Q-79)",
+      "mode": "A",
+      "module": "Same as the Sec 8.2 row",
+      "tests": "Same as the Sec 8.2 row",
+      "mapping_deviations": "Same as the Sec 8.2 row",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/outer/scales.hpp",
+        "src/paper/outer/scales.cpp",
+        "src/paper/outer/scales_numeric.hpp",
+        "src/paper/outer/scales_numeric.cpp",
+        "src/paper/local/assembly_core.hpp",
+        "src/paper/local/assembly_core.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md",
+        "docs/reviews/P8-NUMERIC-MODEL.md",
+        "docs/reviews/P8-SEMANTIC-CONTRACTS.md"
+      ]
+    },
+    {
+      "stable_index": 36,
+      "id": "M87",
+      "paper_item": "Sec 8.3, Algorithm 8 l.2 contraction of zero-length edges",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`src/paper/outer/contract_restore.hpp: contract_zero_edges, ZeroContraction`",
+      "tests": "`tests/unit/paper/outer/test_contract_restore.cpp`, `tests/differential/paper/test_contract_restore_differential.cpp`",
+      "mapping_deviations": "none (interpretation: parallel edges are kept, because deduplication is the separate step Alg 8 l.5; the components are found by a graph search (BFS) rather than union-find)",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit caller cost and inherited obligations separately",
+      "remaining_gap": "theory obligation remains separate",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C3",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/outer/contract_restore.hpp",
+        "tests/unit/paper/outer/test_contract_restore.cpp",
+        "tests/differential/paper/test_contract_restore_differential.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md",
+        "docs/reviews/P8-NUMERIC-MODEL.md",
+        "docs/reviews/P8-SEMANTIC-CONTRACTS.md"
+      ]
+    },
+    {
+      "stable_index": 37,
+      "id": "M88",
+      "paper_item": "Sec 8.3, Lemma 8.5 (l.2145)",
+      "mapping_status": "GREEN",
+      "mode": "A, B",
+      "module": "`contract_restore.hpp: restore_predecessor_tree`",
+      "tests": "`test_contract_restore.cpp` (tree edges are tight, the tree spans the reached vertices, zero cycles), `test_contract_restore_differential.cpp`",
+      "mapping_deviations": "none (interpretation: the restoration takes distances only and follows tight arcs, since Evaluate outputs distances only; input distances that are not exact (e.g. rounded double, Q-06) raise `std::invalid_argument` instead of being accepted silently; an integer overflow in d(u)+w is treated as not tight)",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/outer/contract_restore.hpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md",
+        "docs/reviews/P8-NUMERIC-MODEL.md",
+        "docs/reviews/P8-SEMANTIC-CONTRACTS.md"
+      ]
+    },
+    {
+      "stable_index": 38,
+      "id": "M91",
+      "paper_item": "Sec 8.3, Algorithm 8 l.8–17 outer construction",
+      "mapping_status": "GREEN (calendar/wide-key repairs and finite Mode B/SC-14 checks passed; wider real-weight/model and independent-review scope remains)",
+      "mode": "A by direct call only (from `paper_sssp` it is not reached for N < 2^64, Q-04); B forced through `PaperParams`",
+      "module": "`src/paper/outer/shortest_paths.hpp`: `run_outer_construction`, `outer_construction`, `OuterConstructionParams`, `kPaperOuterParams`, `OuterSeparator`, `paper_outer_separator`, `fallback_shares`, `absorb_diagnostics`; `src/paper/sssp.cpp`: `outer_construction(c, seed, diag)`; `include/sssp/paper.hpp`: `PaperOptions::seed`, `kDefaultPaperSeed` (Q-70); Mode B `src/experimental/paper_experimental/sssp.hpp`: `paper_sssp`, `outer_construction_params`",
+      "tests": "`tests/unit/paper/outer/test_shortest_paths.cpp` (PL-2, PL-3, PL-9, Q-69, argument checks), `tests/unit/paper_experimental/test_sssp_mode_b.cpp` (PL-3, PL-6; an unsupported parameter set is an exception, never another search), `tests/differential/paper_experimental/test_outer_forced_vs_dijkstra.cpp` (PL-4–PL-11 against Bellman–Ford and baseline Dijkstra; the uint64 range cases, whose outcome is derived from the input by the overflow rule, and the minimal D-20 case; [slow]: PL-4 at N = 2000 and PL-8 on 16 seeds; the cases without [slow] are PL-12), `tests/differential/paper/test_paper_sssp_differential.cpp` (PL-1: Mode A never takes the outer branch), `tests/property/paper_experimental/test_randomized_mode_b_property.cpp`, `tests/regression/test_wide_scaled_keys.cpp`",
+      "mapping_deviations": "Mode B: D-7, D-17, D-10. Interpretations: Q-69–Q-73. Q-79 records the finite uint64 SC-14/PL-11 closure; Q-83 implemented in P3-EVAL-RANGE-COPIES (e031252); the old D-20 integer calendar limit is superseded by D-36 / ADR 0010 at the valid-AuxGraph boundary (Q-85); many non-dyadic doubles are rejected by the equality check of Lemma 8.5 (Q-87). l.15 uses `least_value_per_vertex`: after an offer beyond the range was dropped, a vertex without a value raises `overflow_error`; without such an offer, `logic_error` (Q-73)",
+      "finite_evidence_scope": "finite unit/property scope; broader correctness/work open",
+      "complexity_obligation": "audit preprocessing, data structures, validation, numeric work and per-step operations",
+      "remaining_gap": "retain mapping limitation/deviation; no promotion from finite evidence",
+      "unresolved_claims": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6",
+        "C7"
+      ],
+      "source_refs": [
+        "src/paper/outer/shortest_paths.hpp",
+        "src/paper/sssp.cpp",
+        "include/sssp/paper.hpp",
+        "src/experimental/paper_experimental/sssp.hpp",
+        "tests/unit/paper/outer/test_shortest_paths.cpp",
+        "tests/unit/paper_experimental/test_sssp_mode_b.cpp",
+        "tests/differential/paper_experimental/test_outer_forced_vs_dijkstra.cpp",
+        "tests/differential/paper/test_paper_sssp_differential.cpp",
+        "tests/property/paper_experimental/test_randomized_mode_b_property.cpp",
+        "tests/regression/test_wide_scaled_keys.cpp"
+      ],
+      "review_refs": [
+        "docs/reports/p8-claims.md",
+        "docs/reviews/P8-BOUNDS-AUDIT.md",
+        "docs/reviews/P8-NUMERIC-MODEL.md",
+        "docs/reviews/P8-SEMANTIC-CONTRACTS.md"
+      ]
+    }
+  ]
+}

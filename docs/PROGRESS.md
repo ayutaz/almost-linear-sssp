@@ -77,6 +77,18 @@ First replay source7b5e39d /46792118142 failed before audit with ModuleNotFoundE
 
 ## P8 execution (2026-12-02)
 
+Frozen source A is `364834b58876ebe9033d77dbc357ad01438fcaa5`. Linux full CI
+[46914953514](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46914953514), sanitizer
+[46914961405](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46914961405), and pilot
+[46914954660](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46914954660) were dispatched;
+all are pending at this checkpoint. Measurement waits for same-source correctness gates.
+The [independent source checkpoint](reviews/P8-SOURCE-CHECKPOINT.md) precedes performance
+results and keeps C1/C3/C6/C7 and C9 unresolved/unsupported in their stated senses.
+Report bootstrap/provider ZIP-root and end-environment retention fixes passed37 combined
+synthetic/mock tests. The earlier cache-initialization RED attempt is infrastructure failure,
+not behavioral evidence; the later genuine artifact-root RED and its GREEN/REFACTOR remain
+in the unchanged official event history. No actual local benchmark or real-data fit was run.
+
 The user authorized execution of the complete next plan. P8-CLAIM-CONTRACT is accepted in
 [the C1-C9 claim contract](reports/p8-claims.md). P8-BOUNDS-AUDIT, P8-NUMERIC-MODEL and
 P8-RANDOM-CONTRACT were completed in parallel under separate review-file ownership. The
