@@ -1,0 +1,53 @@
+{
+  "id": "P6-ANALYSIS-MEMORY",
+  "spec": "Validate every original measurement record, retain lossless per-reason fallback counts and volumes with bounded memory, cache only identical ordered record subsets, and replay all32 original curves on Actions with unchanged statistics, refusals, bootstrap and separate source provenance.",
+  "paper_ref": "none",
+  "files": {
+    "impl": [
+      "scripts/bench/schema.py",
+      "scripts/bench/analysis.py",
+      "scripts/analyze_results.py",
+      "scripts/scaling_fit.py",
+      "scripts/ci/replay_standard_analysis.py",
+      ".github/workflows/analysis-standard.yml"
+    ],
+    "tests": [
+      "tests/python/test_analysis_memory.py",
+      "tests/python/test_analysis_memory_contract.py",
+      "tests/python/test_standard_analysis_replay.py",
+      "tests/python/test_bench_schema.py",
+      "tests/python/test_bench_analyze.py",
+      "tests/python/test_scaling_fit.py",
+      "tests/python/test_bench_mode_b.py"
+    ]
+  },
+  "phase": "REFACTOR",
+  "events": [
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline python -m pytest -q -p no:cacheprovider tests/python/test_standard_analysis_replay.py tests/python/test_analysis_memory.py",
+      "exit_code": 2,
+      "reason": "Strict analysis replay and bounded-memory analysis APIs are absent; new contract tests fail at import.",
+      "timestamp": "2026-12-02T10:42:05+09:00",
+      "output_tail": "~/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\python\\test_standard_analysis_replay.py:13: in <module>\n    from ci import replay_standard_analysis as replay\nE   ImportError: cannot import name 'replay_standard_analysis' from 'ci' (unknown location)\n____________ ERROR collecting tests/python/test_analysis_memory.py ____________\nImportError while importing test module '.\\tests\\python\\test_analysis_memory.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n~/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\python\\test_analysis_memory.py:19: in <module>\n    from bench import analysis, schema\nE   ImportError: cannot import name 'analysis' from 'bench' (.\\scripts\\bench\\__init__.py)\n=========================== short test summary info ===========================\nERROR tests/python/test_standard_analysis_replay.py\nERROR tests/python/test_analysis_memory.py\n!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline python -m pytest -q -p no:cacheprovider --basetemp .cache/pytest-analysis-parent-green-01 tests/python/test_analysis_memory.py tests/python/test_analysis_memory_contract.py tests/python/test_standard_analysis_replay.py tests/python/test_bench_schema.py tests/python/test_bench_analyze.py tests/python/test_scaling_fit.py tests/python/test_bench_mode_b.py",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T10:58:23+09:00",
+      "output_tail": "........................................................................ [ 42%]\n........................................................................ [ 84%]\n..........................                                               [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline python -m pytest -q -p no:cacheprovider --junitxml .cache/analysis-portable-refactor.xml --basetemp .cache/pytest-analysis-parent-refactor-01 tests/python/test_analysis_memory.py tests/python/test_analysis_memory_contract.py tests/python/test_standard_analysis_replay.py tests/python/test_bench_schema.py tests/python/test_bench_analyze.py tests/python/test_scaling_fit.py tests/python/test_bench_mode_b.py",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T10:58:58+09:00",
+      "output_tail": "........................................................................ [ 42%]\n........................................................................ [ 84%]\n..........................                                               [100%]"
+    }
+  ],
+  "commit": null
+}

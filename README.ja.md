@@ -7,10 +7,10 @@ Iman Gholami と MohammadTaghi Hajiaghayi の論文 **「Linear Single-Source Sh
 
 論文のアルゴリズムを C++20 で実装し、結果を独立した参照実装で確かめ、受理した実行を Dijkstra 法と比較します。著者とは関係のない、独立したプロジェクトです。
 
-> **状態: 正しさの修正と範囲を限定したレビューは完了。標準計測の集計中です。**
+> **状態: 正しさの修正と範囲を限定したレビューは完了。標準計測の集計を復旧中です。**
 > 外側の構成を含む Sec 2〜8 を実装済みです。修正後のソースは Linux CI と sanitizer を通過し、
 > `src/paper` の一意な実行可能行のカバレッジは 10268/10791(95.15%)です。
-> 標準計測は32条件すべて終了し、Actionsで集計中です。全体の時間・スケーリング結果は未確定です。
+> 標準計測は32条件すべて終了し、report runnerの通信断で集計が失敗し、復旧中です。全体の時間・スケーリング結果は未確定です。
 > 修正後の外側の構成・モード B の独立エージェントレビューは、範囲を限定したPASSを記録し、全体CI/sanitizerも成功しました。
 
 ## 目次
@@ -48,7 +48,7 @@ Iman Gholami と MohammadTaghi Hajiaghayi の論文 **「Linear Single-Source Sh
 | モード C(実用最適化) | 最初の版: `practical-local`([アルゴリズム](#アルゴリズム)を参照) |
 | CI(GitHub Actions の `ci` と `sanitizer`。shard に分けて実行) | 計測ソース`2cf8ceb`・カバレッジ修正`68277c2`・レビューソース`eb0ae58`で両方成功。アルゴリズム・build入力は同一 |
 | 論文部分の実行可能行カバレッジ | 10268/10791(95.15%)。未実行 523 行も分母に保持。[集計と来歴](results/summary/paper_line_coverage_provenance.json) |
-| ベンチマークの結果 | 標準 [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109) の収集は完了（3456件を試行・終了、完了3130件、失敗326件）。Actions の集計と当てはめを実行中で、全体の時間・スケーリング結果は未確定 |
+| ベンチマークの結果 | 標準 [run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109) の収集は完了（3456件を試行・終了、完了3130件、失敗326件）。report runnerの通信断後、解析だけの再実行を準備中で、全体の時間・スケーリング結果は未確定 |
 
 作業項目の一覧は [docs/TASKS.md](docs/TASKS.md)、現在の要約は [docs/PROGRESS.md](docs/PROGRESS.md) にあります。論文の項目ごとの状態は [docs/PAPER_MAPPING.ja.md](docs/PAPER_MAPPING.ja.md) にあります。
 

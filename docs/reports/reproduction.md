@@ -50,7 +50,7 @@ their measured behavior does not establish the original theorem. See the
 ### Standard measurement
 
 Standard Actions [46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)
-is running on exact gated source 2cf8ceb. Its planned scope is eight families, three variable
+completed all 32 measurement jobs on exact gated source 2cf8ceb; the report job later failed after hosted-runner communication loss. Its planned scope is eight families, three variable
 integer weight distributions plus the two families' built-in weights, and 32 distinct
 family/weight/degree curves. Nominal sizes are 100, 1000, 10000, 100000 and 1000000.
 Each complete curve stays on one VM with all algorithms/settings and both checked builds.
@@ -69,8 +69,7 @@ expected-runtime experiment over randomized seeds.
 
 Full-standard timing and scaling summaries are still pending. GitHub-hosted observations will be labelled exploratory
 shared-VM results, without dedicated-machine performance decisions or theorem claims. The process-accounting
-re-audit is running as report job `143117586614` against the original run and source `2cf8ceb`; it does not
-turn the pending fits into results.
+re-audit passed in report job `143117586614`, then analysis failed with hosted-runner communication loss. The cause is unknown; logs were unavailable and no report artifact was produced. Analysis-only recovery reuses all original artifacts, without new measurements or pooled attempts. Measured source `2cf8ceb` and the repaired analysis source will be recorded separately.
 Coverage 68277c2 / 46743115824 passed all 1650 CTest items and accepted 10268/10791
 unique src/paper executable lines (95.15%), retaining 523 unhit lines. The mapping-only
 universe retained the full denominator; no additional paper line was absent from the
@@ -109,7 +108,7 @@ The [cohort manifest](../../results/summary/standard/cohort.json) now covers all
 curves from the same source/run/attempt: 3456 planned, attempted and finished processes,
 3130 complete and 326 failed (262 exit-5 allocation failures under the virtual-address cap,
 64 exit-124 timeouts), with zero partial/interrupted/missing. The 64 explicit size exclusions
-remain separate. The original run is still under re-audit; these are process/accounting
+remain separate. The original re-audit passed, but the report job subsequently failed; these are process/accounting
 records, not fitted timings.
 
 All 32 curve ZIP digests match GitHub's declared digests, and the archived inventory bytes

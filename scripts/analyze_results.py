@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
-from bench import schema, stats
+from bench import analysis, schema, stats
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = "dijkstra-binary"
@@ -60,13 +60,7 @@ MARKERS = ("o", "s", "^", "D", "v", "P", "X", "*")
 
 # ---------------------------------------------------------------- loading
 def load_records(raw_dir: Path) -> tuple[list[dict[str, Any]], list[str]]:
-    records: list[dict[str, Any]] = []
-    errors: list[str] = []
-    for path in sorted(raw_dir.glob("*.jsonl")) if raw_dir.is_dir() else []:
-        recs, errs = schema.load_jsonl(path)
-        records += recs
-        errors += errs
-    return records, errors
+    return analysis.load_records(raw_dir)
 
 
 def to_frame(records: Iterable[dict[str, Any]]) -> pd.DataFrame:
@@ -247,7 +241,11 @@ def fallback_table(df: pd.DataFrame) -> pd.DataFrame:
                 [record for record in records if record["reason"] == reason]
                 for records in g["fallback_records"]
             ]
-            counts = pd.Series([len(records) for records in matching], index=g.index)
+
+            def multiplicity(records: list[dict[str, Any]]) -> int:
+                return sum(item.get("_analysis_count", 1) for item in records)
+
+            counts = pd.Series([multiplicity(records) for records in matching], index=g.index)
             vertices = pd.Series(
                 [sum(r["vertices"] for r in records) for records in matching], index=g.index
             )

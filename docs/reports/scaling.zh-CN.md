@@ -2,9 +2,9 @@
 
 [English](scaling.md) | [日本語](scaling.ja.md) | **简体中文**
 
-状态:2026-12-02，收集与重新审计已完成，Actions 分析进行中。标准套件使用源码
+状态:2026-12-02，收集与重新审计已完成，但Actions的report job因hosted runner通信中断而失败。标准套件使用源码
 `2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c`、[run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)、
-attempt 1。整体拟合系数、比较与图表在 report job 完成前仍待定。本研究描述共享 VM 上接受的观测,条件为 graph seed 1 与 solver seed 1,
+attempt 1。整体拟合系数、比较与图表在分析恢复完成前仍待定。通信中断原因尚未确定，report日志不可获取，也未生成report工件。原始32个工件已保留；恢复时验证并复用相同测量，分别记录测量与分析源码SHA。本研究描述共享 VM 上接受的观测,条件为 graph seed 1 与 solver seed 1,
 不能确定论文的期望时间上界。
 
 ## 输入与执行

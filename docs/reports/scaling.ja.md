@@ -2,9 +2,9 @@
 
 [English](scaling.md) | **日本語** | [简体中文](scaling.zh-CN.md)
 
-状態: 2026-12-02、収集と再監査が完了し、Actions の解析を実行中です。標準スイートはソース
+状態: 2026-12-02、収集と再監査は完了しましたが、Actionsのreport jobはhosted runnerの通信断で失敗しました。標準スイートはソース
 `2cf8ceb0dfac1eecf55f4e9b6823eb70720e557c`、[run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)、
-attempt 1 を使いました。全体の係数・比較・図は report job 完了まで未確定です。
+attempt 1 を使いました。全体の係数・比較・図は解析の復旧完了まで未確定です。通信断の原因は未特定で、reportログは取得できず、report成果物も未生成です。元の32成果物は保持されており、同じ計測を検証して再利用し、計測と解析のソースSHAを別々に記録します。
 共有 VM で受理した観測を、graph seed 1 と solver seed 1 に条件付けて扱います。
 論文の期待時間の上界は証明しません。
 

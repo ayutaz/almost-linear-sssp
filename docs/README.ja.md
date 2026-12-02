@@ -98,7 +98,7 @@ Architecture Decision Record(設計上の決定の記録)です。今後の作�
 
 [reports/reproduction.ja.md](reports/reproduction.ja.md) は最終的な再現報告の草稿で、再現範囲、逸脱、レビューの判定、実測の研究を記します。
 現在の評価を先に置き、過去の草稿は明示的に保存しています。過去の未完了状態は現在の状態ではありません。
-標準スイートは32条件の収集と再監査が完了しました。計画・試行・終了は3456プロセス、完了3130件、失敗326件（6000MiB仮想アドレス空間上限下のexit 5割り当て失敗262件、exit 124のプロセスtimeout 64件）で、部分完了・中断・未記録はすべて0件です。明示的なサイズ除外64件は別に扱います。元の[Actions run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)ではreport集計が実行中で、実際の当てはめと全体の時間・スケーリング結果は未確定です。
+標準スイートは32条件の収集と再監査が完了しました。計画・試行・終了は3456プロセス、完了3130件、失敗326件（6000MiB仮想アドレス空間上限下のexit 5割り当て失敗262件、exit 124のプロセスtimeout 64件）で、部分完了・中断・未記録はすべて0件です。明示的なサイズ除外64件は別に扱います。元の[Actions run 46740690109](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46740690109)はhosted runnerの通信断でreport集計に失敗しました。原因は未特定で、report成果物は生成されていません。同じ元の32成果物から解析だけを再実行する準備中で、実際の当てはめと全体の時間・スケーリング結果は未確定です。
 [reports/scaling.ja.md](reports/scaling.ja.md) は対象条件、実行件数の照合、当てはめ条件を、
 [reports/correctness-review.ja.md](reports/correctness-review.ja.md) は修正、一意行カバレッジ 95.15% の受理結果、残るレビューの制約を記します。[スコープ付き独立 AGENT レビュー](reviews/P4-REVIEW-outer-mode-b-20261202.md)は有限の外側・モード B・D-35/D-36範囲で PASS となり、CI と sanitizer の全ゲートも成功しました。人間のレビューや全入力の証明ではありません。
 実測値はすべて保存した実行を根拠にする必要があります。
