@@ -7,5 +7,5 @@
   "targets": [
     "sssp_unit_tests"
   ],
-  "reason": "The old full-piece search does not provide the required nonzero bounded-search diagnostics; class-equivalence and valid-fixture assertions must also be inspected."
+  "reason": "Recheck intended missing-counter RED after fixing the fixture: its final 2^55 edge was previously unused, so the claimed saturated endpoint witness did not hold. The corrected legal 16-vertex path must reach the unchanged saturation assertion and then the specified counter failures."
 }

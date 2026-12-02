@@ -170,7 +170,10 @@ std::vector<Edge<double>> long_piece_tail_edges() {
 std::vector<Edge<std::uint64_t>> saturated_piece_tail_edges() {
   constexpr int exponents[] = {0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 55};
   std::vector<Edge<std::uint64_t>> edges;
-  for (Vertex v = 0; v + 1 < std::size(exponents); ++v) {
+  // Include every listed weight, including the final 2^55 edge.  Its root
+  // distance remains below 2^56, so 2^7 R and U+ are finite, while the
+  // calendar target 2^9 max-R reaches the uint64 infinity sentinel.
+  for (Vertex v = 0; v < std::size(exponents); ++v) {
     edges.push_back({v, v + 1, std::uint64_t{1} << exponents[v]});
   }
   return edges;
@@ -198,7 +201,7 @@ TEST_CASE("p8 separate saturated sentinel remains a valid bounded endpoint",
           "[paper][outer][p8 separate]") {
   // The final owner distance is near 2^55.  Calendar scaling reaches the
   // finite upper marker, while the 2^9 max-R grid target saturates to infinity.
-  auto r = to::run_scales(to::make_outer_case<std::uint64_t>(15, saturated_piece_tail_edges(), 64,
-                                                             to::Names::kExactP1, 1));
+  auto r = to::run_scales(to::make_outer_case<std::uint64_t>(16, saturated_piece_tail_edges(), 64,
+                                                              to::Names::kExactP1, 1));
   require_bounded_search_contract(r, false, true);
 }
