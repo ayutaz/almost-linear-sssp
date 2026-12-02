@@ -1,0 +1,51 @@
+{
+  "id": "P8-ACTIONS-REPORT",
+  "spec": "The dedicated P8 Actions report independently reaudits exactly one VM per canonical curve and rejects missing duplicate mixed-source or changed-protocol artifacts before pooled analysis",
+  "paper_ref": "none",
+  "files": {
+    "impl": [
+      "scripts/ci/p8_report.py",
+      ".github/workflows/p8-multiseed.yml"
+    ],
+    "tests": [
+      "tests/python/test_p8_report.py"
+    ]
+  },
+  "phase": "REFACTOR",
+  "events": [
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_report.py -q",
+      "exit_code": 2,
+      "reason": "The new dedicated ci.p8_report API is absent before implementation; synthetic report contract tests cannot import it",
+      "timestamp": "2026-12-02T23:21:02+09:00",
+      "output_tail": "\n=================================== ERRORS ====================================\n_______________ ERROR collecting tests/python/test_p8_report.py _______________\nImportError while importing test module '.\\tests\\python\\test_p8_report.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n~/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\python\\test_p8_report.py:14: in <module>\n    from ci import p8_report as report\nE   ImportError: cannot import name 'p8_report' from 'ci' (unknown location)\n=========================== short test summary info ===========================\nERROR tests/python/test_p8_report.py\n!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_report.py tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-report-final-green-1441",
+      "exit_code": 0,
+      "timestamp": "2026-12-02T23:41:16+09:00",
+      "output_tail": ".................................                                        [100%]"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_report.py tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-combined-final-1506",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:06:01+09:00",
+      "output_tail": "...................................                                      [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_multiseed.py tests/python/test_p8_report.py -q --basetemp .cache/pytest-p8-report-refactor-1508",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:07:39+09:00",
+      "output_tail": "...................................                                      [100%]"
+    }
+  ],
+  "commit": null
+}
