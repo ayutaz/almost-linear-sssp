@@ -155,6 +155,56 @@
       "exit_code": 0,
       "timestamp": "2026-12-03T01:09:37+09:00",
       "output_tail": ".......................................................................  [100%]"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "tests/python/test_p8_reuse.py"
+      ],
+      "command": "UV_CACHE_DIR=.cache/uv-windows UV_PROJECT_ENVIRONMENT=.cache/venv-windows uv run --offline pytest -q --basetemp .cache/pytest-p8-reuse-recovery-green tests/python/test_p8_reuse.py",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T01:33:00+09:00",
+      "reason": "A failed pilot is accepted only after GitHub jobs and an independent analysis-only replay artifact bind the checked binaries to the original source, attempt, and digests; ordinary successful pilot reuse remains unchanged.",
+      "output_tail": "...............................                                          [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "tests/python/test_p8_reuse.py"
+      ],
+      "command": "UV_CACHE_DIR=.cache/uv-windows UV_PROJECT_ENVIRONMENT=.cache/venv-windows uv run --offline ruff check scripts/ci/p8_reuse.py tests/python/test_p8_reuse.py",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T01:33:10+09:00",
+      "output_tail": "All checks passed!"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "tests/python/test_p8_reuse.py"
+      ],
+      "command": "UV_CACHE_DIR=.cache/uv-windows UV_PROJECT_ENVIRONMENT=.cache/venv-windows uv run --offline pytest -q --basetemp .cache/pytest-p8-reuse-actualshape4 tests/python/test_p8_reuse.py",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T01:42:00+09:00",
+      "reason": "Recovery evidence now matches the producer's replay-receipt.json and replay-success.json marker names and fields; the checked-binary provider entry and provenance archive/manifest hashes remain independently bound.",
+      "output_tail": "................................                                         [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "tests/python/test_p8_reuse.py"
+      ],
+      "command": "UV_CACHE_DIR=.cache/uv-windows UV_PROJECT_ENVIRONMENT=.cache/venv-windows uv run --offline ruff check scripts/ci/p8_reuse.py tests/python/test_p8_reuse.py",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T01:42:05+09:00",
+      "output_tail": "All checks passed!"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_reuse.py tests/python/test_p8_report.py tests/python/test_p8_entry.py tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-final-freeze-1645",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T01:43:07+09:00",
+      "output_tail": "........................................................................ [ 85%]\n............                                                             [100%]"
     }
   ],
   "commit": null

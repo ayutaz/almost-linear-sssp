@@ -85,6 +85,331 @@ def _binary(protocol: Mapping[str, Any]) -> Mapping[str, Any]:
     return value
 
 
+def _failure_recovery(protocol: Mapping[str, Any]) -> tuple[Mapping[str, Any], Mapping[str, Any]]:
+    value = protocol.get("pilot_failure_recovery")
+    if not isinstance(value, Mapping):
+        raise ValueError("failed pilot requires a pilot_failure_recovery record")
+    checked = value.get("checked_job_name")
+    measures = value.get("measure_job_names")
+    allowed = value.get("allowed_failed_job_names")
+    if (
+        not isinstance(checked, str)
+        or not checked
+        or not isinstance(measures, list)
+        or not measures
+        or any(not isinstance(name, str) or not name for name in measures)
+        or len(set(measures)) != len(measures)
+        or not isinstance(allowed, list)
+        or any(not isinstance(name, str) or not name for name in allowed)
+        or len(set(allowed)) != len(allowed)
+        or checked in measures
+        or checked in allowed
+        or set(measures) & set(allowed)
+    ):
+        raise ValueError("pilot failure job policy is malformed")
+    replay = value.get("replay")
+    if not isinstance(replay, Mapping):
+        raise ValueError("failed pilot has no analysis-only replay record")
+    required = (
+        "run_id",
+        "attempt",
+        "workflow_path",
+        "analysis_source_sha",
+        "artifact_id",
+        "artifact_name",
+        "github_digest",
+        "size_in_bytes",
+    )
+    if any(field not in replay for field in required):
+        raise ValueError("analysis-only replay record is incomplete")
+    _integer(replay.get("run_id"), "analysis replay run id")
+    _integer(replay.get("attempt"), "analysis replay run attempt")
+    if not isinstance(replay.get("workflow_path"), str) or not replay.get("workflow_path"):
+        raise ValueError("analysis replay workflow path is malformed")
+    _source(replay.get("analysis_source_sha"), "analysis replay source SHA")
+    _integer(replay.get("artifact_id"), "analysis replay artifact id")
+    if not isinstance(replay.get("artifact_name"), str) or not replay.get("artifact_name"):
+        raise ValueError("analysis replay artifact name is malformed")
+    _digest(replay.get("github_digest"), "analysis replay provider digest")
+    _integer(replay.get("size_in_bytes"), "analysis replay provider size")
+    return value, replay
+
+
+def _verify_pilot_jobs(
+    jobs_response: Mapping[str, Any], recovery: Mapping[str, Any]
+) -> dict[str, Any]:
+    jobs = jobs_response.get("jobs")
+    if not isinstance(jobs, list):
+        raise ValueError("failed pilot jobs response has no jobs list")
+    checked = recovery["checked_job_name"]
+    measures = set(recovery["measure_job_names"])
+    allowed = set(recovery["allowed_failed_job_names"])
+    expected = {checked} | measures | allowed
+    seen: set[str] = set()
+    failed: list[str] = []
+    for job in jobs:
+        if not isinstance(job, Mapping) or not isinstance(job.get("name"), str):
+            raise ValueError("failed pilot jobs response has a malformed job")
+        name = job["name"]
+        if name in seen:
+            raise ValueError(f"failed pilot jobs response duplicates job: {name}")
+        seen.add(name)
+        if job.get("status") != "completed":
+            raise ValueError(f"pilot job is not completed: {name}")
+        conclusion = job.get("conclusion")
+        if conclusion != "success":
+            failed.append(name)
+            if name not in allowed:
+                raise ValueError(f"pilot job failed outside the allowed report set: {name}")
+    missing = expected - seen
+    if missing:
+        raise ValueError(f"failed pilot jobs response is missing jobs: {sorted(missing)}")
+    if not failed or not set(failed) <= allowed:
+        raise ValueError("failed pilot has no explicitly allowed failed job")
+    for required in (checked, *measures):
+        job = next(item for item in jobs if item.get("name") == required)
+        if job.get("conclusion") != "success":
+            raise ValueError(f"checked or measure job did not succeed: {required}")
+    return {"checked_job": checked, "measure_jobs": sorted(measures), "failed_jobs": sorted(failed)}
+
+
+def _verify_analysis_replay(
+    *,
+    recovery: Mapping[str, Any],
+    replay: Mapping[str, Any],
+    source: str,
+    binary: Mapping[str, Any],
+    pilot_run: Mapping[str, Any],
+    replay_run: Mapping[str, Any],
+    replay_artifact: Mapping[str, Any],
+    replay_zip: bytes,
+) -> dict[str, Any]:
+    replay_source = _source(replay["analysis_source_sha"], "analysis replay source SHA")
+    _equal(replay_run.get("id"), replay["run_id"], "analysis replay run id")
+    _equal(replay_run.get("run_attempt"), replay["attempt"], "analysis replay run attempt")
+    _equal(replay_run.get("path"), replay["workflow_path"], "analysis replay workflow path")
+    _equal(replay_run.get("head_sha"), replay_source, "analysis replay workflow head SHA")
+    _equal(replay_run.get("status"), "completed", "analysis replay run status")
+    _equal(replay_run.get("conclusion"), "success", "analysis replay run conclusion")
+    artifact_id = _integer(replay["artifact_id"], "analysis replay artifact id")
+    _equal(replay_artifact.get("id"), artifact_id, "analysis replay artifact id")
+    _equal(replay_artifact.get("name"), replay["artifact_name"], "analysis replay artifact name")
+    provider_run = replay_artifact.get("workflow_run")
+    if not isinstance(provider_run, Mapping):
+        raise ValueError("analysis replay artifact has no workflow run identity")
+    _equal(provider_run.get("id"), replay["run_id"], "analysis replay provider run id")
+    for field in ("run_attempt", "path", "head_sha"):
+        if field in provider_run:
+            _equal(
+                provider_run.get(field),
+                replay_run.get(field),
+                f"analysis replay provider {field}",
+            )
+    if replay_artifact.get("expired", False) is not False:
+        raise ValueError("analysis replay artifact is expired")
+    created_at = _timestamp(
+        replay_artifact.get("created_at"), "analysis replay artifact created_at"
+    )
+    started_at = _timestamp(
+        replay_run.get("run_started_at") or replay_run.get("created_at"),
+        "analysis replay attempt start timestamp",
+    )
+    if created_at < started_at:
+        raise ValueError("analysis replay artifact predates the requested attempt")
+    provider_digest = _digest(replay["github_digest"], "analysis replay provider digest")
+    _equal(replay_artifact.get("digest"), provider_digest, "analysis replay provider digest")
+    size = _integer(replay["size_in_bytes"], "analysis replay provider size")
+    _equal(replay_artifact.get("size_in_bytes"), size, "analysis replay provider size")
+    with tempfile.TemporaryDirectory() as temp:
+        extracted_path = Path(temp) / "replay"
+        p8_report.extract_verified_zip(
+            replay_zip,
+            destination=extracted_path,
+            provider_digest=provider_digest,
+            provider_size=size,
+        )
+        required = {
+            "replay-receipt.json",
+            "replay-success.json",
+            "success.json",
+            "provenance.json",
+        }
+        if not required <= {path.name for path in extracted_path.iterdir() if path.is_file()}:
+            raise ValueError("analysis replay artifact lacks strict receipt/provenance markers")
+        receipt = json.loads((extracted_path / "replay-receipt.json").read_text(encoding="utf-8"))
+        replay_success = json.loads(
+            (extracted_path / "replay-success.json").read_text(encoding="utf-8")
+        )
+        success = json.loads((extracted_path / "success.json").read_text(encoding="utf-8"))
+        provenance = json.loads((extracted_path / "provenance.json").read_text(encoding="utf-8"))
+    if (
+        not isinstance(receipt, Mapping)
+        or not isinstance(replay_success, Mapping)
+        or not isinstance(success, Mapping)
+        or not isinstance(provenance, Mapping)
+    ):
+        raise ValueError("analysis replay markers are malformed")
+    _equal(receipt.get("version"), 1, "analysis replay receipt version")
+    _equal(receipt.get("status"), "complete", "analysis replay receipt status")
+    _equal(receipt.get("success"), True, "analysis replay receipt success")
+    _equal(receipt.get("analysis_only"), True, "analysis replay receipt analysis_only")
+    _equal(receipt.get("measurements_restarted"), False, "analysis replay receipt restart")
+    _equal(receipt.get("measured_source"), source, "analysis replay receipt measured source")
+    _equal(receipt.get("analysis_source"), replay_source, "analysis replay receipt source")
+    _equal(
+        receipt.get("original_workflow_run"),
+        pilot_run.get("id"),
+        "analysis replay receipt pilot run",
+    )
+    _equal(
+        receipt.get("original_run_attempt"),
+        pilot_run.get("run_attempt"),
+        "analysis replay receipt pilot attempt",
+    )
+    _equal(
+        receipt.get("original_workflow_head_sha"),
+        pilot_run.get("head_sha"),
+        "analysis replay receipt pilot head",
+    )
+    _equal(
+        receipt.get("original_workflow_path"),
+        WORKFLOW_PATH,
+        "analysis replay receipt pilot path",
+    )
+    _equal(receipt.get("replay_workflow_run"), replay_run.get("id"), "analysis replay receipt run")
+    _equal(
+        receipt.get("replay_run_attempt"),
+        replay_run.get("run_attempt"),
+        "analysis replay receipt attempt",
+    )
+    _equal(
+        receipt.get("replay_workflow_head_sha"),
+        replay_source,
+        "analysis replay receipt head",
+    )
+    artifacts = receipt.get("provider_artifacts")
+    if not isinstance(artifacts, list):
+        raise ValueError("analysis replay receipt has no provider artifact catalog")
+    matching = [
+        item
+        for item in artifacts
+        if isinstance(item, Mapping) and item.get("artifact_id") == binary.get("artifact_id")
+    ]
+    if len(matching) != 1:
+        raise ValueError("analysis replay receipt lacks the checked artifact")
+    checked_record = matching[0]
+    for field, expected in (
+        ("artifact_name", binary.get("artifact_name")),
+        ("github_digest", binary.get("github_digest")),
+        ("provider_digest", binary.get("github_digest")),
+        ("provider_size", binary.get("size_in_bytes")),
+    ):
+        _equal(checked_record.get(field), expected, f"analysis replay receipt checked {field}")
+    _equal(
+        replay_success.get("marker"),
+        "strict-analysis-replay-success",
+        "analysis replay success marker",
+    )
+    for field in (
+        "version",
+        "status",
+        "success",
+        "analysis_only",
+        "measurements_restarted",
+        "analysis_source",
+        "measured_source",
+        "original_workflow_run",
+        "original_run_attempt",
+        "original_workflow_head_sha",
+        "original_workflow_path",
+        "replay_workflow_run",
+        "replay_run_attempt",
+        "replay_workflow_head_sha",
+        "provider_artifacts",
+    ):
+        _equal(
+            replay_success.get(field),
+            receipt.get(field),
+            f"analysis replay success receipt field {field}",
+        )
+    for label, marker in (("success", success), ("provenance", provenance)):
+        _equal(marker.get("version"), 1, f"analysis replay {label} version")
+        _equal(marker.get("status"), "complete", f"analysis replay {label} status")
+        _equal(marker.get("analysis_source"), replay_source, f"analysis replay {label} source")
+        _equal(marker.get("measured_source"), source, f"analysis replay {label} measured source")
+        if "original_workflow_run" in marker:
+            _equal(
+                marker.get("original_workflow_run"),
+                pilot_run.get("id"),
+                f"analysis replay {label} original pilot run",
+            )
+            _equal(
+                marker.get("original_run_attempt"),
+                pilot_run.get("run_attempt"),
+                f"analysis replay {label} original pilot attempt",
+            )
+            _equal(
+                marker.get("replay_workflow_run"),
+                replay_run.get("id"),
+                f"analysis replay {label} replay run",
+            )
+            _equal(
+                marker.get("replay_run_attempt"),
+                replay_run.get("run_attempt"),
+                f"analysis replay {label} replay attempt",
+            )
+            if "replay_workflow_head" in marker:
+                _equal(
+                    marker.get("replay_workflow_head"),
+                    replay_source,
+                    f"analysis replay {label} replay head",
+                )
+        else:
+            _equal(
+                marker.get("workflow_run"),
+                pilot_run.get("id"),
+                f"analysis replay {label} pilot run",
+            )
+            _equal(
+                marker.get("run_attempt"),
+                pilot_run.get("run_attempt"),
+                f"analysis replay {label} pilot attempt",
+            )
+        _equal(marker.get("analysis_only"), True, f"analysis replay {label} analysis_only")
+    _equal(success.get("success"), True, "analysis replay report success")
+    _equal(
+        provenance.get("measurements_restarted"),
+        False,
+        "analysis replay measurements_restarted",
+    )
+    _equal(
+        provenance.get("checked_binary_archive_sha256"),
+        binary.get("archive_sha256"),
+        "analysis replay checked archive",
+    )
+    _equal(
+        provenance.get("checked_binary_manifest_sha256"),
+        binary.get("manifest_sha256"),
+        "analysis replay checked manifest",
+    )
+    _equal(
+        provenance.get("workflow_head_sha"),
+        pilot_run.get("head_sha"),
+        "analysis replay provenance pilot head",
+    )
+    checked = provenance.get("checked_binaries")
+    if isinstance(checked, Mapping):
+        for field in ("artifact_id", "github_digest", "archive_sha256", "manifest_sha256"):
+            _equal(checked.get(field), binary.get(field), f"analysis replay checked-binary {field}")
+        _equal(checked.get("all_six_inner_hashes_verified"), True, "analysis replay inner hashes")
+    return {
+        "run_id": replay["run_id"],
+        "attempt": replay["attempt"],
+        "artifact_id": artifact_id,
+        "analysis_source_sha": replay_source,
+    }
+
+
 def _safe_tar_name(name: str) -> str:
     path = PurePosixPath(name)
     if not name or "\\" in name or path.is_absolute() or ".." in path.parts:
@@ -146,6 +471,10 @@ def verify_pilot_checked_binary(
     provider_artifact: Mapping[str, Any],
     provider_zip: bytes,
     destination: Path,
+    pilot_jobs: Mapping[str, Any] | None = None,
+    replay_run: Mapping[str, Any] | None = None,
+    replay_artifact: Mapping[str, Any] | None = None,
+    replay_zip: bytes | None = None,
 ) -> dict[str, Any]:
     source = _source(main_source_sha, "main_source_sha")
     protocol_sha = _source(protocol_ref, "protocol_ref")
@@ -160,7 +489,31 @@ def verify_pilot_checked_binary(
     _equal(pilot_run.get("path"), WORKFLOW_PATH, "pilot workflow path")
     _equal(pilot_run.get("head_sha"), pilot_head, "pilot workflow head SHA")
     _equal(pilot_run.get("status"), "completed", "pilot run status")
-    _equal(pilot_run.get("conclusion"), "success", "pilot run conclusion")
+    conclusion = pilot_run.get("conclusion")
+    recovery_result: dict[str, Any] | None = None
+    if conclusion == "success":
+        pass
+    elif conclusion == "failure":
+        recovery, replay = _failure_recovery(protocol)
+        if pilot_jobs is None:
+            raise ValueError("failed pilot has no verified jobs response")
+        _verify_pilot_jobs(pilot_jobs, recovery)
+        if replay_run is None or replay_artifact is None or replay_zip is None:
+            raise ValueError("failed pilot has no verified analysis-only replay")
+        recovery_result = _verify_analysis_replay(
+            recovery=recovery,
+            replay=replay,
+            source=source,
+            binary=binary,
+            pilot_run=pilot_run,
+            replay_run=replay_run,
+            replay_artifact=replay_artifact,
+            replay_zip=replay_zip,
+        )
+    else:
+        raise ValueError(
+            "pilot run conclusion is neither success nor an explicitly recoverable failure"
+        )
     _equal(binary.get("artifact_name"), f"p8-pilot-checked-{source}", "pilot artifact name")
     _equal(provider_artifact.get("id"), binary.get("artifact_id"), "provider artifact id")
     _equal(provider_artifact.get("name"), binary.get("artifact_name"), "provider artifact name")
@@ -219,7 +572,7 @@ def verify_pilot_checked_binary(
     except Exception:
         shutil.rmtree(destination, ignore_errors=True)
         raise
-    return {
+    result = {
         "source_sha": source,
         "protocol_ref": protocol_sha,
         "pilot_run_id": binary["run_id"],
@@ -232,6 +585,9 @@ def verify_pilot_checked_binary(
         "archive_sha256": binary["archive_sha256"],
         "tar_members": tar_members,
     }
+    if recovery_result is not None:
+        result["failure_recovery"] = recovery_result
+    return result
 
 
 def _gh_json(repository: str, endpoint: str) -> Any:
@@ -274,6 +630,16 @@ def fetch_pilot_checked_binary(
     run_id = _integer(binary.get("run_id"), "pilot run id")
     attempt = _integer(binary.get("attempt"), "pilot run attempt")
     run = _gh_json(repository, f"actions/runs/{run_id}/attempts/{attempt}")
+    recovery: Mapping[str, Any] | None = None
+    replay: Mapping[str, Any] | None = None
+    jobs: Mapping[str, Any] | None = None
+    if (
+        isinstance(run, Mapping)
+        and run.get("status") == "completed"
+        and run.get("conclusion") == "failure"
+    ):
+        recovery, replay = _failure_recovery(protocol)
+        jobs = _gh_json(repository, f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")
     artifacts = _gh_json(repository, f"actions/runs/{run_id}/artifacts?per_page=100")
     items = artifacts.get("artifacts") if isinstance(artifacts, Mapping) else None
     if not isinstance(items, list):
@@ -289,6 +655,31 @@ def fetch_pilot_checked_binary(
     if provider_id != binary.get("artifact_id"):
         raise ValueError("provider artifact id differs from frozen protocol")
     provider_zip = _gh_bytes(repository, f"actions/artifacts/{provider_id}/zip")
+    replay_run = replay_artifact = None
+    replay_zip = None
+    if recovery is not None and replay is not None:
+        replay_run_id = _integer(replay.get("run_id"), "analysis replay run id")
+        replay_attempt = _integer(replay.get("attempt"), "analysis replay run attempt")
+        replay_run = _gh_json(repository, f"actions/runs/{replay_run_id}/attempts/{replay_attempt}")
+        replay_catalog = _gh_json(
+            repository, f"actions/runs/{replay_run_id}/artifacts?per_page=100"
+        )
+        replay_items = (
+            replay_catalog.get("artifacts") if isinstance(replay_catalog, Mapping) else None
+        )
+        if not isinstance(replay_items, list):
+            raise ValueError("analysis replay artifact response has no artifact list")
+        replay_matches = [
+            item
+            for item in replay_items
+            if isinstance(item, Mapping) and item.get("name") == replay.get("artifact_name")
+        ]
+        if len(replay_matches) != 1:
+            raise ValueError("analysis replay artifact is missing or duplicated")
+        replay_artifact = replay_matches[0]
+        if replay_artifact.get("id") != replay.get("artifact_id"):
+            raise ValueError("analysis replay artifact id differs from frozen protocol")
+        replay_zip = _gh_bytes(repository, f"actions/artifacts/{replay_artifact['id']}/zip")
     return verify_pilot_checked_binary(
         protocol,
         main_source_sha=source,
@@ -297,6 +688,10 @@ def fetch_pilot_checked_binary(
         provider_artifact=provider,
         provider_zip=provider_zip,
         destination=destination,
+        pilot_jobs=jobs,
+        replay_run=replay_run,
+        replay_artifact=replay_artifact,
+        replay_zip=replay_zip,
     )
 
 

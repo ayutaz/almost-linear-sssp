@@ -156,11 +156,13 @@ jobs:
           set -euo pipefail
           [[ "$SOURCE" =~ ^[0-9a-f]{40}$ ]]
           [[ "$PROTOCOL_REF" =~ ^[0-9a-f]{40}$ ]]
-          git diff --exit-code "$SOURCE" "$PROTOCOL_REF" -- scripts/ci/p8_report.py scripts/bench
-          mkdir -p .cache
-          git show "$PROTOCOL_REF:scripts/ci/p8_reuse.py" > .cache/p8-reuse.py
-          test -s .cache/p8-reuse.py
-          PYTHONPATH=scripts uv run python .cache/p8-reuse.py fetch \
+          git diff --exit-code "$SOURCE" "$PROTOCOL_REF" -- scripts/bench
+          mkdir -p .cache/p8-helper/ci
+          git show "$PROTOCOL_REF:scripts/ci/p8_reuse.py" > .cache/p8-helper/ci/p8_reuse.py
+          git show "$PROTOCOL_REF:scripts/ci/p8_report.py" > .cache/p8-helper/ci/p8_report.py
+          test -s .cache/p8-helper/ci/p8_reuse.py
+          test -s .cache/p8-helper/ci/p8_report.py
+          PYTHONPATH=.cache/p8-helper:scripts uv run python .cache/p8-helper/ci/p8_reuse.py fetch \
             --repository "$REPOSITORY" \
             --protocol-file .cache/p8-protocol.json \
             --source "$SOURCE" \
@@ -333,13 +335,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.prepare.outputs.source_sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: 1
       - name: Record the analysis checkout separately from workflow identity
         run: |
           set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$SOURCE"
+          test "$(git rev-parse "$SOURCE")" = "$SOURCE"
           analysis_source="$(git rev-parse HEAD)"
           [[ "$analysis_source" =~ ^[0-9a-f]{40}$ ]]
+          git diff --exit-code "$SOURCE" "$analysis_source" -- scripts/bench
           echo "ANALYSIS_SOURCE=$analysis_source" >> "$GITHUB_ENV"
           echo "WORKFLOW_REF=$GITHUB_REF" >> "$GITHUB_ENV"
           echo "WORKFLOW_HEAD_SHA=$GITHUB_SHA" >> "$GITHUB_ENV"
