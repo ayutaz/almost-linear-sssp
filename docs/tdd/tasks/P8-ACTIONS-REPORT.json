@@ -5,10 +5,15 @@
   "files": {
     "impl": [
       "scripts/ci/p8_report.py",
-      ".github/workflows/p8-multiseed.yml"
+      ".github/workflows/p8-multiseed.yml",
+      "scripts/ci/p8_entry.py"
     ],
     "tests": [
-      "tests/python/test_p8_report.py"
+      "tests/python/test_p8_report.py",
+      "tests/python/test_p8_entry.py"
+    ],
+    "covers": [
+      ".github/workflows/p8-multiseed.yml"
     ]
   },
   "phase": "REFACTOR",
@@ -113,6 +118,81 @@
       "exit_code": 0,
       "timestamp": "2026-12-03T00:26:50+09:00",
       "output_tail": ".....................................                                    [100%]"
+    },
+    {
+      "phase": "RED",
+      "tests": [
+        "tests/python/test_p8_entry.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_entry.py --basetemp .cache/pytest-p8-entry-red",
+      "exit_code": 2,
+      "reason": "P8 workflow entry must resolve pilot pushes, main protocol pushes, and explicit dispatch inputs without conflating workflow and measured source",
+      "timestamp": "2026-12-03T00:39:25+09:00",
+      "output_tail": "\n=================================== ERRORS ====================================\n_______________ ERROR collecting tests/python/test_p8_entry.py ________________\nImportError while importing test module '.\\tests\\python\\test_p8_entry.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n~/__init__.py:90: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests\\python\\test_p8_entry.py:9: in <module>\n    from ci import p8_entry\nE   ImportError: cannot import name 'p8_entry' from 'ci' (unknown location)\n=========================== short test summary info ===========================\nERROR tests/python/test_p8_entry.py\n!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "tests/python/test_p8_entry.py",
+        "tests/python/test_p8_report.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_entry.py tests/python/test_p8_report.py --basetemp .cache/pytest-p8-entry-green-tdd",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:43:53+09:00",
+      "output_tail": "........................                                                 [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "tests/python/test_p8_entry.py",
+        "tests/python/test_p8_report.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_entry.py tests/python/test_p8_report.py --basetemp .cache/pytest-p8-entry-refactor-tdd",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:44:04+09:00",
+      "output_tail": "........................                                                 [100%]"
+    },
+    {
+      "phase": "RED",
+      "tests": [
+        "tests/python/test_p8_entry.py",
+        "tests/python/test_p8_report.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_entry.py tests/python/test_p8_report.py --basetemp .cache/pytest-p8-entry-params-red",
+      "exit_code": 1,
+      "reason": "Dispatch inputs must be required and concurrency must separate workflow parameters sharing one head SHA",
+      "timestamp": "2026-12-03T00:45:25+09:00",
+      "output_tail": "............F............                                                [100%]\n================================== FAILURES ===================================\n_ test_dispatch_inputs_are_required_and_concurrency_keeps_entry_parameters_separate _\n\n    def test_dispatch_inputs_are_required_and_concurrency_keeps_entry_parameters_separate():\n        workflow = (Path(__file__).resolve().parents[2] / \".github/workflows/p8-multiseed.yml\").read_text(\n            encoding=\"utf-8\"\n        )\n        phase_block = workflow.split(\"      phase:\\n\", 1)[1].split(\"      source_sha:\\n\", 1)[0]\n        source_block = workflow.split(\"      source_sha:\\n\", 1)[1].split(\"      protocol_ref:\\n\", 1)[0]\n>       assert \"required: true\" in phase_block\nE       assert 'required: true' in '        description: \"Pilot first; main only after protocol registration\"\\n        required: false\\n        type: choice\\n        options: [pilot, main]\\n        default: pilot\\n'\n\ntests\\python\\test_p8_entry.py:138: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/python/test_p8_entry.py::test_dispatch_inputs_are_required_and_concurrency_keeps_entry_parameters_separate"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [
+        "tests/python/test_p8_entry.py",
+        "tests/python/test_p8_report.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_entry.py tests/python/test_p8_report.py --basetemp .cache/pytest-p8-entry-params-green-tdd",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:46:10+09:00",
+      "output_tail": ".........................                                                [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [
+        "tests/python/test_p8_entry.py",
+        "tests/python/test_p8_report.py"
+      ],
+      "command": "~/python.exe -m pytest -q tests/python/test_p8_entry.py tests/python/test_p8_report.py --basetemp .cache/pytest-p8-entry-params-refactor-tdd",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:46:18+09:00",
+      "output_tail": ".........................                                                [100%]"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_p8_entry.py tests/python/test_p8_report.py tests/python/test_p8_multiseed.py -q --basetemp .cache/pytest-p8-entry-parent-1548",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T00:47:52+09:00",
+      "output_tail": "..................................................                       [100%]"
     }
   ],
   "commit": null

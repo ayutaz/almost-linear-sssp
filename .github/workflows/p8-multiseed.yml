@@ -1,18 +1,23 @@
 name: p8 multiseed
-run-name: p8 ${{ inputs.phase || 'pilot' }} source ${{ inputs.source_sha || github.sha }}
+run-name: >-
+  p8 ${{ github.event_name == 'workflow_dispatch' && (inputs.phase || 'pilot') ||
+  (startsWith(github.ref_name, 'wip/p8-main-') && 'main-push' || 'pilot-push') }}
+  workflow ${{ github.sha }} protocol ${{ inputs.protocol_ref ||
+  (github.event_name == 'push' && startsWith(github.ref_name, 'wip/p8-main-') && github.sha) ||
+  'unregistered' }}
 
 on:
   workflow_dispatch:
     inputs:
       phase:
         description: "Pilot first; main only after protocol registration"
-        required: false
+        required: true
         type: choice
         options: [pilot, main]
         default: pilot
       source_sha:
         description: "Exact clean source checkout to measure"
-        required: false
+        required: true
         type: string
       protocol_ref:
         description: "Ref containing the tracked docs/design/p8-protocol.json (required for main)"
@@ -21,13 +26,14 @@ on:
   push:
     branches:
       - "wip/p8-pilot-*"
+      - "wip/p8-main-*"
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: p8-${{ inputs.phase || 'pilot' }}-${{ inputs.source_sha || github.sha }}
+  group: p8-workflow-${{ github.workflow }}-${{ github.sha }}-${{ inputs.phase || 'push' }}-${{ inputs.source_sha || github.ref_name }}-${{ inputs.protocol_ref || 'unregistered' }}
   cancel-in-progress: false
 
 env:
@@ -39,7 +45,41 @@ env:
   CMAKE_BUILD_PARALLEL_LEVEL: "2"
 
 jobs:
+  prepare:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    outputs:
+      phase: ${{ steps.entry.outputs.phase }}
+      source_sha: ${{ steps.entry.outputs.source_sha }}
+      protocol_ref: ${{ steps.entry.outputs.protocol_ref }}
+      workflow_head_sha: ${{ steps.entry.outputs.workflow_head_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+      - id: entry
+        name: Resolve immutable P8 entry identity
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          GITHUB_SHA: ${{ github.sha }}
+          PHASE_INPUT: ${{ inputs.phase || '' }}
+          SOURCE_INPUT: ${{ inputs.source_sha || '' }}
+          PROTOCOL_INPUT: ${{ inputs.protocol_ref || '' }}
+        run: |
+          set -euo pipefail
+          args=(resolve --event "$EVENT_NAME" --ref-name "$REF_NAME" --github-sha "$GITHUB_SHA"
+            --phase-input "$PHASE_INPUT" --source-sha-input "$SOURCE_INPUT"
+            --protocol-ref-input "$PROTOCOL_INPUT")
+          if [[ "$EVENT_NAME" == push && "$REF_NAME" == wip/p8-main-* ]]; then
+            args+=(--protocol-file docs/design/p8-protocol.json)
+          fi
+          python scripts/ci/p8_entry.py "${args[@]}" --output "$GITHUB_OUTPUT"
+
   checked-binaries:
+    needs: prepare
     runs-on: ubuntu-26.04
     timeout-minutes: 180
     outputs:
@@ -47,7 +87,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.source_sha || github.sha }}
+          ref: ${{ needs.prepare.outputs.source_sha }}
           persist-credentials: false
           fetch-depth: 0
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
@@ -55,10 +95,10 @@ jobs:
           enable-cache: true
           cache-dependency-glob: uv.lock
       - name: Require a registered protocol for main
-        if: ${{ (inputs.phase || 'pilot') == 'main' }}
+        if: ${{ needs.prepare.outputs.phase == 'main' }}
         env:
-          PROTOCOL_REF: ${{ inputs.protocol_ref }}
-          SOURCE: ${{ inputs.source_sha || github.sha }}
+          PROTOCOL_REF: ${{ needs.prepare.outputs.protocol_ref }}
+          SOURCE: ${{ needs.prepare.outputs.source_sha }}
         run: |
           set -euo pipefail
           [[ "$PROTOCOL_REF" =~ ^[0-9a-f]{40}$ ]]
@@ -105,8 +145,8 @@ jobs:
         run: uv run pytest -ra tests/python/test_bench_runner_integration.py tests/python/test_cross_language.py
       - name: Create the exact P8 plan and binary manifest
         env:
-          SOURCE: ${{ inputs.source_sha || github.sha }}
-          PHASE: ${{ inputs.phase || 'pilot' }}
+          SOURCE: ${{ needs.prepare.outputs.source_sha }}
+          PHASE: ${{ needs.prepare.outputs.phase }}
         run: |
           set -euo pipefail
           mkdir -p .cache/p8
@@ -150,7 +190,7 @@ jobs:
         timeout-minutes: 60
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE: ${{ inputs.source_sha || github.sha }}
+          SOURCE: ${{ needs.prepare.outputs.source_sha }}
           SSSP_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
@@ -159,14 +199,14 @@ jobs:
           uv run python scripts/ci/wait.py "$SOURCE" --since "$since" --timeout-min 60
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: p8-${{ inputs.phase || 'pilot' }}-checked-${{ inputs.source_sha || github.sha }}
+          name: p8-${{ needs.prepare.outputs.phase }}-checked-${{ needs.prepare.outputs.source_sha }}
           path: .cache/p8/
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
 
   measure:
-    needs: checked-binaries
+    needs: [prepare, checked-binaries]
     runs-on: ubuntu-26.04
     timeout-minutes: 350
     strategy:
@@ -175,19 +215,19 @@ jobs:
       matrix:
         curve: ${{ fromJSON(needs.checked-binaries.outputs.curves) }}
     env:
-      SOURCE: ${{ inputs.source_sha || github.sha }}
-      PHASE: ${{ inputs.phase || 'pilot' }}
+      SOURCE: ${{ needs.prepare.outputs.source_sha }}
+      PHASE: ${{ needs.prepare.outputs.phase }}
       CURVE: ${{ matrix.curve }}
       RUN_ID: p8-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.curve }}
       RESULTS: results
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.source_sha || github.sha }}
+          ref: ${{ needs.prepare.outputs.source_sha }}
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: p8-${{ inputs.phase || 'pilot' }}-checked-${{ inputs.source_sha || github.sha }}
+          name: p8-${{ needs.prepare.outputs.phase }}-checked-${{ needs.prepare.outputs.source_sha }}
           path: .cache/p8
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
@@ -237,7 +277,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: p8-${{ inputs.phase || 'pilot' }}-${{ matrix.curve }}-${{ inputs.source_sha || github.sha }}
+          name: p8-${{ needs.prepare.outputs.phase }}-${{ matrix.curve }}-${{ needs.prepare.outputs.source_sha }}
           path: |
             results/
             .cache/p8/curve-plan.json
@@ -247,20 +287,20 @@ jobs:
           retention-days: 30
 
   report:
-    needs: [checked-binaries, measure]
+    needs: [prepare, checked-binaries, measure]
     if: ${{ always() && needs.checked-binaries.result == 'success' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 120
     env:
-      SOURCE: ${{ inputs.source_sha || github.sha }}
-      PHASE: ${{ inputs.phase || 'pilot' }}
-      PROTOCOL_REF: ${{ inputs.protocol_ref }}
+      SOURCE: ${{ needs.prepare.outputs.source_sha }}
+      PHASE: ${{ needs.prepare.outputs.phase }}
+      PROTOCOL_REF: ${{ needs.prepare.outputs.protocol_ref }}
       GH_TOKEN: ${{ github.token }}
       REPOSITORY: ${{ github.repository }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.source_sha || github.sha }}
+          ref: ${{ needs.prepare.outputs.source_sha }}
           persist-credentials: false
       - name: Record the analysis checkout separately from workflow identity
         run: |
@@ -277,7 +317,7 @@ jobs:
       - name: Bootstrap the checked plan from the provider artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: p8-${{ inputs.phase || 'pilot' }}-checked-${{ inputs.source_sha || github.sha }}
+          name: p8-${{ needs.prepare.outputs.phase }}-checked-${{ needs.prepare.outputs.source_sha }}
           path: .cache/p8-bootstrap
       - name: Strictly re-audit and analyze the complete P8 cohort
         run: |
@@ -296,7 +336,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
-          name: p8-report-${{ inputs.phase || 'pilot' }}-${{ inputs.source_sha || github.sha }}
+          name: p8-report-${{ needs.prepare.outputs.phase }}-${{ needs.prepare.outputs.source_sha }}
           path: results/p8-report/
           include-hidden-files: true
           if-no-files-found: error

@@ -169,8 +169,8 @@ def test_report_workflow_bootstraps_plan_before_strict_artifact_fetch_and_keeps_
     report_start = workflow.index("\n  report:")
     report_workflow = workflow[report_start:]
     assert (
-        "name: p8-${{ inputs.phase || 'pilot' }}-checked-${{ inputs.source_sha || github.sha }}"
-        in report_workflow
+        "name: p8-${{ needs.prepare.outputs.phase }}-checked-"
+        "${{ needs.prepare.outputs.source_sha }}" in report_workflow
     )
     assert "path: .cache/p8-bootstrap" in report_workflow
     assert "--plan .cache/p8-bootstrap/plan.json" in report_workflow
