@@ -28,15 +28,17 @@ is DONE and integrated locally. All C++ algorithm/build inputs remain identical 
 2c44d5d. Standard measurement 46740690109 was started on that exact gated 2cf8ceb; it
 verifies its own archived Release and diagnostics binaries before any timing.
 
-The first fifteen curve artifacts have been retained and audited: 1620 planned, attempted and
-finished processes, 1469 complete and 151 failed (128 exit-5 allocation failures under the
-6000MiB virtual-address cap, 23 exit-124 timeouts). There are no missing, partial or
-interrupted processes in this collected subset. These are process counts, not counts of
-individual trial records; the remaining 17 curves and Actions aggregation remain pending.
-`results/summary/standard/cohort.json` names every collected artifact/hash and missing
-curve; the fifteen inventories are unchanged source-artifact bytes. The checked binary
-manifest is retained too, with all six inner hashes independently reverified locally
-without running the binaries. Partial-cohort provenance is explicitly `in_progress`.
+All 32 original curve artifacts have been retained and audited: 3456 planned, attempted and
+finished processes, 3130 complete and 326 failed (262 exit-5 allocation failures under the
+6000MiB virtual-address cap, 64 exit-124 timeouts). There are no missing, partial or
+interrupted processes. These are process counts, not individual trial records; 64 explicit
+scan-size exclusions are separate. The original run's report job 143117586614 is re-auditing
+the entire cohort before Actions analysis; fitted results remain pending.
+`results/summary/standard/cohort.json` names all 32 source artifacts, whose archive SHA256s
+match GitHub's declared digests. All inventory members retain their original bytes. The
+checked binary manifest is retained too, with all six inner hashes independently reverified
+locally without running the binaries. Process-cohort provenance is now `complete`; this
+does not mean every process returned successfully or the report has finished.
 ER/constant/d4 has only three complete timing sizes for q03-outer-forced-b64 and
 q03-both-forced-b64-l4: nominal100000 timed out and1000000 failed allocation. Their
 diagnostics have four sizes, but cannot fill Release timings. The scaling report preserves
@@ -56,35 +58,31 @@ The protocol and scaling report now state Q-69's fallback-size units explicitly:
 recorded region sizes are not deduplicated unique-input coverage and can exceed the
 normalizing denominator. Occurrence rates remain distinct; reported size ratios are not clipped.
 
-The user authorized parallel agent work on 2026-12-02. A separate independent reviewer
-now owns P4-REVIEW-OUTER-B in an isolated worktree at frozen bcf5c3d: full Sec 8.2/8.3,
-all four Q-03 Mode B settings and D-35/D-36. The reviewer derives expectations from the
-paper/contracts; new C++ tests, built mutation checks and full gates run on Actions.
-No verdict is recorded yet. Benchmark collection and report preparation continue in
-parallel; the active standard run and its completed artifacts are retained.
-New independent tests were formatted and frozen at 4bb06ad319e35703160023be2537c1b0aab712ed:
-task/mutation run 46774126822, full ci 46774438599 and sanitizer 46774442239 are running.
-The first ci/sanitizer dispatches (46774125597/46774130901) failed during checkout because
-the lead supplied an abbreviated ref. No test ran there; the replacement dispatches use
-the same full source SHA. These setup failures are not RED or passing test evidence.
-README, correctness evidence and the current reproduction prefix now identify the running
-review in all three languages; verdicts and historical snapshot bodies remain unchanged.
-The first task run 46774126822 passed eight items and failed two fixture preconditions:
-the scaled graph had N=1040, L_N=11 and did not exceed L_N^3. The reviewer corrected
-the fixture to N=1020, L_N=10, retaining all four settings and strict applicability checks.
-There was no solver result on the two ineligible cases and no mutation phase ran.
-The obsolete full gates 46774438599/46774442239 were cancelled after this confirmed fixture
-failure. Corrected reviewer file blobs are preserved identically at e050c94 on the new
-isolated public branch. Task 46775753756, full ci 46775753533 and sanitizer 46775760826
-are running on that exact full SHA. Implementation/build inputs still equal gated 68277c2.
-Task 46775753756 then passed all ten original-source GREEN and restored REFACTOR items,
-but its whole workflow failed because only two of four built mutations were detected.
-Distance discard and parent-edge removal produced real Catch2 failures; D-35 ordinary
-subtraction and D-36 inverted deletion survived. All four original hashes were restored.
-Artifact 15552779999 (293492 bytes) matches its declared SHA256 and ZIP CRC; its source,
-task scope and event prefix were checked. The two real passing events were imported
-unchanged into the isolated task file, without treating the failed workflow as success.
-The independent reviewer is strengthening the numeric probes; no overall verdict is closed.
+The user authorized parallel agent work on 2026-12-02. A separate independent agent
+reviewed the full Sec 8.2/8.3 pipeline, all four Q-03 Mode B settings and D-35/D-36.
+Final test source eb0ae581dd6dc2228fa3c6c03cdbb53f39f4a9e0 passed targeted task run
+46779867270: 11/11 original GREEN and 11/11 restored REFACTOR items. All four mutations
+built, failed real Catch2 assertions and restored their original hashes. Artifact15555762854
+matches SHA256 3b897946f79dcb94a339c90b12940b2085688d7ad1a8f9dda9256579bbaa5d6b,
+ZIP CRC, source, scope and unchanged six-event prefix. Its two new passing events await
+import after exact-source full ci46779866161 and sanitizer46779870205 succeed.
+No final verdict or review task closure is claimed yet. This is independent-agent review,
+not a human review or an all-input proof. Benchmark analysis and document work continue
+in parallel, with the original standard run and every curve artifact preserved.
+
+Earlier attempts remain failures in their own scopes. Initial ci46774125597 and
+sanitizer46774130901 failed checkout because the lead supplied a short ref; no C++ test
+ran. Target46774126822 passed eight items, while two scaled fixtures failed applicability
+before invoking the solver:1040 vertices gives L_N=11 and does not exceed11^3. The corrected
+fixture has1020 vertices,L_N=10 and1020>10^3. This was not a solver counterexample.
+Sourcee050c94 / task46775753756 passed10/10 original and restored items, but detected2/4
+built mutants:distance discard and parent-edge removal. D-35 subtraction and D-36 deletion
+survived. Sourcebbaed7d / task46777658894 still passed10/10 both phases and detected3/4
+with direct D-36 inequalities; D-35 survived. Sourceb71d5df / task46778607613 passed11/11
+both phases but also detected3/4: its first F-star used backing state arcs, allowing light
+crossings that avoided the mutated F-distance operation. The final certificate-only F-star
+has no state arcs and independently requires a finite sibling gap bounding2^53+1; all4/4
+mutants are now detected. No earlier survivor or failed workflow is relabelled successful.
 
 ## Continuation plan (2026-12-01)
 

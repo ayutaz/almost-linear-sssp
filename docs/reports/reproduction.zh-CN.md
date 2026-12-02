@@ -61,7 +61,10 @@ coverage 68277c2 / 46743115824通过全部1650项CTest，接受src/paper唯一�
 paper行数为零。214项全局hash警告不隐藏。见
 [遗漏与来源](correctness-review.zh-CN.md#已接受的唯一源码行覆盖率)。一般double拒绝、数值/model偏差、outer t=1及修复后未审查范围等限制见
 [问题台账](../research/open-questions.zh-CN.md)。完整 Sec 8.2/8.3、四个 Q-03 设置及 D-35/D-36
-现由另一位人员在 P4-REVIEW-OUTER-B 中独立审查，修正后的测试固定在 `e050c94`，结论待定。
+Sec 8.2/8.3、Q-03 四设置及 D-35/D-36 正由独立 agent 审查，冻结源码为
+`eb0ae581dd6dc2228fa3c6c03cdbb53f39f4a9e0`。任务证据 `46779867270` 的原测试与恢复测试均为 11/11，
+4/4 变异均被检测并恢复。精确源码的 ci `46779866161` 与 sanitizer `46779870205` 仍在运行，因此不声称最终 PASS；
+此前的 2/4 与 3/4 尝试保留在专门的审查报告中。
 历史审查结论不改称为新的独立审查。
 
 ### 首条完成曲线（部分套件）
@@ -77,20 +80,18 @@ n=1000000时，practical-local与Mode B四设置在两构建均因`ulimit -v`的
 4 logical / 2 physical cores、Ubuntu 26.04.1 LTS / Linux 7.0.0-1020-azure。
 电源/热限制字段未知。archive源码/clean标记与6项构建文件hash均已核对。
 
-### 已保存的进程清单检查点
+### 全部曲线的进程清单检查点
 
-[组合 manifest](../../results/summary/standard/cohort.json) 保留同一 source/run/attempt 的
-32 条曲线中 15 条工件:计划、尝试、结束均为 1620 个进程,1469 完整、151 失败
-（虚拟地址上限下的 exit 5 分配失败 128 个,exit 124 timeout 23 个）,部分/中断/缺失为零。
-已收集部分的 30 项显式规模排除另计,完整计划仍有 64 项排除。
-manifest 列出全部 17 条未收集曲线,状态仍为 `in_progress`。
+[组合 manifest](../../results/summary/standard/cohort.json) 已确认同一 source/run/attempt 的
+32 条曲线全部收集：计划、尝试、结束均为 3456 个进程,3130 完整、326 失败
+（虚拟地址上限下的 exit 5 分配失败 262 个,exit 124 timeout 64 个）,部分/中断/缺失为零。
+64 项显式规模排除另计。原始 run 仍在重新审计；这些是进程与执行计数记录,不是已拟合的计时。
 
 各 inventory 保持工件成员原始字节,并记录 SHA256 与 archive ID/hash。
-全部 15 项 archive SHA256 均与 GitHub 公布的 digest 一致;LF checkout 规则在各平台保留 inventory 成员哈希。
+32 条曲线的 ZIP digest 均与 GitHub 公布值一致,保存的 inventory 字节也完全一致。
 [binary manifest](../../results/summary/standard/binary-manifest.json) 保留六项已检查文件的 hash;
 六项均在已保存归档中独立复核,没有在本地执行二进制。
-这些是进程与执行计数记录,不是已拟合的计时。待在 Actions 执行的分析方法见
-[规模分析方法](scaling.zh-CN.md)。
+待在 Actions 执行的分析方法见[规模分析方法](scaling.zh-CN.md)。
 
 ## 保留的草稿与中间检查点
 

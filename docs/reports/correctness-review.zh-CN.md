@@ -6,14 +6,16 @@
 审计。后续修复正由另一位人员独立审查，结论待定。历史结论仍对应原始源码快照。
 
 P4-REVIEW-OUTER-B 审查完整 Sec 8.2/8.3、全部四个 Q-03 模式 B 设置和 D-35/D-36。
-修正后独立测试的固定源码为 `e050c943518e176bd63abdf3c72ea97143190336`：
-[专用测试及变异检查](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46775753756)、
-[ci](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46775753533) 和
-[sanitizer](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46775760826) 标识此次尝试。
-专用运行的原源码GREEN和恢复后REFACTOR均通过全部10项。实际编译的4个变异中，
-丢弃距离和缺失父边两个被检出；D-35舍入减法和D-36反转删除谓词未被检出。
-四个源码hash均已恢复。因此专用workflow整体失败，评审者正在加强数值检查。
-完整ci/sanitizer仍在运行，尚不声称整体评审PASS。
+独立智能体最终测试的固定源码为 `eb0ae581dd6dc2228fa3c6c03cdbb53f39f4a9e0`：
+[专用测试及变异检查](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46779867270)、
+[ci](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46779866161) 和
+[sanitizer](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46779870205) 标识此次尝试。
+专用运行成功，原源码GREEN和恢复后REFACTOR均通过全部11项。四个变异均成功编译、
+以真实Catch2 assertion失败检出并恢复原hash：丢弃距离、缺失父边、D-35普通减法和
+D-36反转删除谓词。修正后的D-35 certificate-only F-star没有state arc，独立要求有限的
+兄弟gap是精确步行长度2^53+1的上界。历史失败保留：e050c94检出2/4，bbaed7d和
+b71d5df检出3/4，最后未检出项为D-35。完整ci/sanitizer仍运行，尚不声称最终评审PASS。
+这是独立智能体评审，不是人工评审或全输入证明。
 首次专用运行通过8项；两个scaled设置的输入在调用solver前不满足适用条件。
 修正后的输入规模为1020，此时L_N=10且1020>10^3。严格分支断言保留，这不是solver反例。
 

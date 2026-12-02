@@ -7,14 +7,18 @@
 過去のレビュー判定は、元のソースのスナップショットに属するものとして保持する。
 
 P4-REVIEW-OUTER-B は Sec 8.2/8.3 全体、Q-03 のモード B 設定 4 組、D-35/D-36 を扱う。
-修正した独立テストの固定ソースは `e050c943518e176bd63abdf3c72ea97143190336`。
-[専用テスト・変異検査](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46775753756)、
-[ci](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46775753533)、
-[sanitizer](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46775760826) がこの試行の記録である。
-専用実行の元ソースGREENと復元後REFACTORは、各10件すべて成功した。実際にビルドした
-変異4種類のうち、距離の破棄と親辺の欠落の2種類を検出した。D-35の丸め付き減算と
-D-36の削除判定反転は未検出で、4種類ともソースのhashを復元した。専用workflow全体は
-失敗であり、担当が数値検査を強化している。全体のci/sanitizerは実行中で、レビュー全体のPASSは主張しない。
+独立エージェントによる最終テストの固定ソースは `eb0ae581dd6dc2228fa3c6c03cdbb53f39f4a9e0`。
+[専用テスト・変異検査](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46779867270)、
+[ci](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46779866161)、
+[sanitizer](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46779870205) がこの試行の記録である。
+専用実行は成功し、元ソースGREENと復元後REFACTORは各11件すべて成功した。
+変異4種類ともビルドが成功し、実際のCatch2 assertion失敗で検出し、元のhashへ復元した。
+対象は距離の破棄、親辺の欠落、D-35の通常減算、D-36の削除判定反転である。
+修正したD-35のcertificate-only F-starにはstate arcがなく、有限の兄弟gapが厳密な歩道長
+2^53+1の上界であることを独立に要求する。過去の失敗も保持する。e050c94は2/4、
+bbaed7dとb71d5dfは3/4を検出し、最後まで未検出だったものはD-35である。
+全体のci/sanitizerは実行中で、最終レビューPASSはまだ主張しない。
+これは独立エージェントのレビューであり、人間のレビューや全入力の証明ではない。
 初回の専用実行は8件が成功し、scaled設定の入力2件はソルバー呼び出し前に適用条件で失敗した。
 入力を1020頂点に修正した。このときL_N=10で1020>10^3が成り立つ。厳密な分岐条件の検査は
 保持しており、ソルバーの反例ではない。

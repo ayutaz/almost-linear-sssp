@@ -68,17 +68,22 @@ so p95 remains descriptive. RNG seed 1 conditions the solver timings; this is no
 expected-runtime experiment over randomized seeds.
 
 Full-standard timing and scaling summaries are still pending. GitHub-hosted observations will be labelled exploratory
-shared-VM results, without dedicated-machine performance decisions or theorem claims.
+shared-VM results, without dedicated-machine performance decisions or theorem claims. The process-accounting
+re-audit is running as report job `143117586614` against the original run and source `2cf8ceb`; it does not
+turn the pending fits into results.
 Coverage 68277c2 / 46743115824 passed all 1650 CTest items and accepted 10268/10791
 unique src/paper executable lines (95.15%), retaining 523 unhit lines. The mapping-only
 universe retained the full denominator; no additional paper line was absent from the
 measured profile. The 214 global hash warnings remain visible. See the
 [coverage gaps and provenance](correctness-review.md#accepted-unique-line-coverage). Current caveats are in the
 [question register](../research/open-questions.md), including general double rejection
-conditions, numeric/model deviations, the outer t=1 setting and unreviewed post-repair
-scope. A separate P4-REVIEW-OUTER-B review of full Sec 8.2/8.3, all four Q-03 settings
-and D-35/D-36 is now running, with corrected tests frozen at `e050c94`; its verdict is pending.
-Historical review verdicts are not silently upgraded to a new independent review.
+conditions, numeric/model deviations and the outer t=1 setting. A separate independent-agent
+review of full Sec 8.2/8.3, all four Q-03 settings and D-35/D-36 is running against frozen
+source `eb0ae581dd6dc2228fa3c6c03cdbb53f39f4a9e0`. Task evidence `46779867270` passed
+11/11 original and restored checks, with all 4/4 mutations detected and restored. Exact-source
+ci `46779866161` and sanitizer `46779870205` are still running, so no final PASS is claimed;
+earlier 2/4 and 3/4 attempts remain preserved in the dedicated review report. Historical
+review verdicts are not silently upgraded to this pending independent-agent review.
 
 ### First completed curve (partial suite)
 
@@ -96,22 +101,19 @@ or establish a solver-only memory requirement. The VM reports AMD EPYC 7763, fou
 two physical cores, Ubuntu 26.04.1 LTS / Linux 7.0.0-1020-azure. Power/thermal fields are
 unknown. Archive source/clean flags and all six build-file hashes were checked.
 
-### Retained process inventory checkpoint
+### Full process-accounting checkpoint
 
-The [cohort manifest](../../results/summary/standard/cohort.json) retains 15 of 32 curve
-artifacts from the same source/run/attempt: 1620 planned, attempted and finished processes,
-1469 complete and 151 failed (128 exit-5 allocation failures under the virtual-address
-cap, 23 exit-124 timeouts), with zero partial/interrupted/missing. The collected subset's
-30 explicit size exclusions are separate; the full plan still has 64 exclusions.
-The manifest names all 17 uncollected curves and remains `in_progress`.
+The [cohort manifest](../../results/summary/standard/cohort.json) now covers all 32 planned
+curves from the same source/run/attempt: 3456 planned, attempted and finished processes,
+3130 complete and 326 failed (262 exit-5 allocation failures under the virtual-address cap,
+64 exit-124 timeouts), with zero partial/interrupted/missing. The 64 explicit size exclusions
+remain separate. The original run is still under re-audit; these are process/accounting
+records, not fitted timings.
 
-Each linked inventory is an unchanged artifact member with its SHA256 and archive ID/hash.
-All 15 archive SHA256 values match GitHub's declared digests; LF checkout rules preserve
-the inventory member hashes across platforms.
-The [binary manifest](../../results/summary/standard/binary-manifest.json) retains the six
-checked file hashes; all six were independently rechecked in the saved archive without
-executing the binaries locally. These are process/accounting records, not fitted timings.
-The [scaling methods](scaling.md) describe the pending Actions analysis.
+All 32 curve ZIP digests match GitHub's declared digests, and the archived inventory bytes
+are exact. The [binary manifest](../../results/summary/standard/binary-manifest.json) retains
+six checked file hashes, all independently rechecked in the saved archive without executing
+the binaries locally. The [scaling methods](scaling.md) describe the pending Actions analysis.
 
 ## Archived draft and intermediate checkpoints
 

@@ -8,15 +8,18 @@ repairs are now under a separate independent review; its verdict is pending. His
 verdicts remain attached to their original source snapshots.
 
 P4-REVIEW-OUTER-B reviews full Sec 8.2/8.3, all four Q-03 Mode B settings and D-35/D-36.
-Its corrected independent tests are frozen at `e050c943518e176bd63abdf3c72ea97143190336`:
-[task/mutation checks](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46775753756),
-[ci](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46775753533) and
-[sanitizer](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46775760826) identify this attempt.
-The task's original-source GREEN and restored REFACTOR each passed all ten items. Two of
-four built mutations were detected (discarded distances and missing parent edges); the
-D-35 rounded subtraction and D-36 inverted deletion survived. All four source hashes were
-restored. The task workflow therefore failed; the reviewer is strengthening the numeric
-probes. Full ci/sanitizer are still running, and no overall review PASS is claimed.
+Its final independent-agent tests are frozen at `eb0ae581dd6dc2228fa3c6c03cdbb53f39f4a9e0`:
+[task/mutation checks](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46779867270),
+[ci](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46779866161) and
+[sanitizer](https://github.com/ayutaz/almost-linear-sssp/actions/runs/46779870205) identify this attempt.
+The task succeeded: original-source GREEN and restored REFACTOR each passed all 11 items.
+All four mutations built, failed real Catch2 assertions and restored their original hashes:
+discarded distances, missing parent edges, D-35 ordinary subtraction and D-36 inverted
+deletion. The corrected D-35 certificate-only F-star has no state arcs and independently
+requires its finite sibling gap to bound the exact walk 2^53+1. Earlier attempts remain
+failed mutation checks: e050c94 detected 2/4, bbaed7d and b71d5df detected 3/4. The last
+survivor was D-35. Full ci/sanitizer remain running; no final review PASS is claimed yet.
+This is an independent agent review, not a human review or an all-input proof.
 The first task run passed eight items; two scaled-setting fixtures failed the applicability
 precondition before invoking the solver. Their corrected size is 1020, where L_N=10 and
 1020>10^3. The strict branch assertion is retained; this is not a solver counterexample.
