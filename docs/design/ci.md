@@ -64,11 +64,11 @@ The local quality gate is `make verify`, and CI follows the same commands (CMake
 
 ### release.yml
 
-1. Validate that the tag name has the form `vX.Y.Z[-suffix]`.
-2. On Ubuntu (`linux-x86_64`) and macOS (`macos-arm64`), run `ci-release` in the order configure, build, ctest, pytest.
-3. From the names in `tools/*.cpp`, collect the binaries `build/ci-release/<tool>`. Include `README.md`, `LICENSE` and `CITATION.cff` if present, and also `BUILD_INFO.txt` (tag, commit, compiler). Pack these into `almost-linear-sssp-<tag>-<platform>.tar.gz`.
-4. Create a `.sha256` for each tar.gz. In the publish job, verify the overall `SHA256SUMS` with `sha256sum --check --strict`.
-5. Create the Release with `gh release create --verify-tag --generate-notes`. If a Release for the same tag already exists, replace the assets with `gh release upload --clobber`. Tags containing `-` (such as `v1.0.0-rc1`) become pre-releases.
+1. Pushes to `wip/release-*` and tags matching `v*` prepare the candidate; `workflow_dispatch` accepts an explicit version and optional exact commit ref. The version and resolved ref are validated before use. Manual and `wip/release-*` runs prepare artifacts without publishing.
+2. On Ubuntu (`linux-x86_64`) and macOS (`macos-arm64`), run `ci-release` in the order configure, build, CTest, and pytest with Python 3.12. The Python checks use `SSSP_BUILD_DIR=build/ci-release`; failures are fatal.
+3. Package the three tools `sssp_gen`, `sssp_run`, and `sssp_bench_runner` with `README.md`, `LICENSE`, `CITATION.cff`, `RELEASE_NOTES.md`, `RELEASE_NOTES.ja.md`, `RELEASE_NOTES.zh-CN.md`, `BUILD_INFO.json`, `BUILD_INFO.txt`, `DEPENDENCIES.txt`, `RUNTIME_DEPENDENCIES.txt`, and `MANIFEST.json`. Verify archive version, source commit, and platform, then smoke-test the extracted package.
+4. Each platform uploads its archive, archive `.sha256`, and smoke record as a 30-day workflow artifact. A tag run verifies all archive checksums and creates the GitHub Release as a draft with external `SHA256SUMS`, the archives, their `.sha256` files, and smoke records. It does not publish or clobber an existing asset; the maintainer reviews hashes before publication.
+5. Tags containing `-` (such as `v0.1.0-rc.1`) are marked pre-release. The exact build values are carried in `BUILD_INFO.json`/`.txt` and `MANIFEST.json`; `SHA256SUMS` remains a Release attachment rather than an archive member.
 
 - A half-finished Release is a problem, so `concurrency` uses `cancel-in-progress: false` (this is the only exception among the four).
 - The cache uses `actions/cache/restore` (read-only), and nothing is written to the cache from a tag.
@@ -79,7 +79,7 @@ The local quality gate is `make verify`, and CI follows the same commands (CMake
 ### Security
 
 - **Every action is pinned to a commit SHA**, with a `# vX.Y.Z` comment (see the table below). SHAs were obtained with `gh api repos/<owner>/<repo>/git/ref/tags/<tag>`. When the object type was `tag` (an annotated tag), we followed `git/tags/<sha>`, and then confirmed with `gh api repos/<owner>/<repo>/commits/<tag>` that the result matches the commit SHA.
-- **`permissions:`** defaults to `contents: read` for each workflow. The only write permission is `contents: write` in the `publish` job of `release.yml`.
+- **`permissions:`** defaults to `contents: read` for each workflow. The only write permission is `contents: write` in the `draft` job of `release.yml`.
 - **`pull_request_target` is not used.** An untrusted PR from a fork runs under `pull_request`, so no Secrets are passed and the token is read-only.
 - `actions/checkout` uses `persist-credentials: false` (so no token is left for later steps).
 - Inputs of `workflow_dispatch` and tag names are passed through `env:` and their format is validated before use.

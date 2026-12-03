@@ -159,6 +159,7 @@ Do not edit by hand; edit the evidence files and regenerate.
 | P6-BENCH-STANDARD | DONE | 1 | none; benchmark protocol and authorised stages 5-6 | d9bcbe4c5f1612580d6b088ef79e3cf3c7d6e77f | Run a bounded GitHub Actions standard suite with every algorithm/setting and all sizes of each input curve on one VM, exact checked-binary hashes, complete process receipts and explicit complete/failed/partial/missing/excluded inventory; never aggregate partial timing samples as successful measurements. |
 | P6-FALLBACK-SHARE-DENOM | DONE | 2 | Q-82; P4-REVIEW-outer item 16; CLAUDE fallback reporting policy | 10ef2c88b2f65c9390345b1d1ef3f97331b90b6b | Fallback tables distinguish original and contracted graph sizes and shares per reason, report full contracted fallback as one even after zero-edge contraction, and leave missing or zero denominators unknown rather than fabricating a share. |
 | P6-SCALING-TOOL | DONE | 1 | none | 3d36aba | scripts/scaling_fit.py fits c*m, c*(m + n logloglog n), c*(m + n log n), c*m log n and c*m^alpha to release timing medians and release-diag operation counts per algorithm/family/weight type, and refuses with a stated reason when there are fewer than 4 sizes, less than 2 orders of magnitude, or no recorded fallback share |
+| P7-RELEASE-PIPELINE | REFACTOR | 1 | none | - | Release candidates must fail on empty tests, exercise built tools, preserve exact SHA and package hashes, pass extracted CLI checks, and create drafts without overwriting assets. |
 | P8-ACTIONS-REPORT | DONE | 7 | none | 84f29361d4a0ac9cb158412ce4f337f15ed9a0ae | Strict analysis-only replay of the immutable pilot cohort with actual inventory provenance and separate analysis source. |
 | P8-CHECKED-REUSE | DONE | 6 | - | 84f29361d4a0ac9cb158412ce4f337f15ed9a0ae | Main P8 runs must strictly reuse the frozen successful pilot checked-binaries artifact when the registered protocol requests it, with complete provider and byte-level manifest verification. |
 | P8-CORE-MUTATIONS | DONE (test-only) | 0 | Sec 2 exact operations; Sec 8.2 separate search | 84f29361d4a0ac9cb158412ce4f337f15ed9a0ae | Exact signed cross addition infinity handling and bounded separate search tests detect real built defects with original source restored and retested |
@@ -1708,6 +1709,17 @@ Do not edit by hand; edit the evidence files and regenerate.
 - RED (exit 2, 2026-11-27T15:10:47+09:00): scripts/scaling_fit.py does not exist yet: import scaling_fit fails with ModuleNotFoundError at collection — `uv run pytest tests/python/test_scaling_fit.py`
 - GREEN (exit 0, 2026-11-27T15:18:14+09:00) — `uv run pytest`
 - REFACTOR (exit 0, 2026-11-27T15:19:33+09:00) — `uv run pytest tests/python`
+
+## P7-RELEASE-PIPELINE
+
+- Spec: Release candidates must fail on empty tests, exercise built tools, preserve exact SHA and package hashes, pass extracted CLI checks, and create drafts without overwriting assets.
+- Impl: `.github/workflows/release.yml`, `scripts/ci/release_package.py`
+- Tests: `tests/python/test_release_workflow.py`, `tests/python/test_release_package.py`
+- RED (exit 2, 2026-12-03T08:42:54+09:00): Old release workflow does not bind built tools, accepts zero tests, publishes immediately, and has no verified package boundary. — `uv run --offline pytest tests/python/test_release_package.py tests/python/test_release_workflow.py --basetemp .cache/pytest-release-red-1`
+- RED (exit 1, 2026-12-03T08:43:03+09:00): Existing release workflow fails three independent assertions: no built-tool environment, no draft-only preparation, and no extracted-package verification/smoke. — `uv run --offline pytest tests/python/test_release_workflow.py --basetemp .cache/pytest-release-red-2`
+- GREEN (exit 0, 2026-12-03T08:46:24+09:00) — `uv run --offline pytest tests/python/test_release_package.py tests/python/test_release_workflow.py --basetemp .cache/pytest-release-green-3`
+- REFACTOR (exit 0, 2026-12-03T08:46:27+09:00) — `uv run --offline pytest tests/python/test_release_package.py tests/python/test_release_workflow.py tests/python/test_ci_built_tools.py --basetemp .cache/pytest-release-refactor-1`
+- REFACTOR (exit 0, 2026-12-03T09:07:44+09:00) — `uv run --offline pytest tests/python/test_release_package.py tests/python/test_release_workflow.py tests/python/test_ci_built_tools.py --basetemp .cache/pytest-release-refactor-2`
 
 ## P8-ACTIONS-REPORT
 
