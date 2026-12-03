@@ -1,0 +1,816 @@
+{
+  "schema_version": 1,
+  "version": "v0.1.0-rc.1",
+  "source_sha": "d23dea0d004f39b91085cc30eb3e7a09fa105578",
+  "tag_object_sha": "94bb75ff26fa5f406179a5d1d6f9cebafe319af9",
+  "candidate_sha": "052a2fa0ad7a16a00f37170ff205487b3b70388e",
+  "candidate_tree_equal": true,
+  "publication": {
+    "release_id": 467105036,
+    "url": "https://github.com/ayutaz/almost-linear-sssp/releases/tag/v0.1.0-rc.1",
+    "tag": "v0.1.0-rc.1",
+    "draft": false,
+    "prerelease": true,
+    "published_at": "2026-12-03T01:51:07Z",
+    "stage": "public",
+    "assets": [
+      {
+        "id": 824861527,
+        "name": "almost-linear-sssp-v0.1.0-rc.1-linux-x86_64.tar.gz",
+        "bytes": 2006653,
+        "sha256": "ef092a15926d6b5a30a482d74db196705333a337176115dc50dfb993aa99e3d4",
+        "github_digest_matches": true,
+        "anonymous_http_200": true
+      },
+      {
+        "id": 824861526,
+        "name": "almost-linear-sssp-v0.1.0-rc.1-linux-x86_64.tar.gz.sha256",
+        "bytes": 117,
+        "sha256": "9e7b4967379ce37535b52cb8bb142cfd3b4d6f25448da072429cd21626af34f5",
+        "github_digest_matches": true,
+        "anonymous_http_200": true
+      },
+      {
+        "id": 824861530,
+        "name": "almost-linear-sssp-v0.1.0-rc.1-macos-arm64.tar.gz",
+        "bytes": 1722030,
+        "sha256": "30b6ede27dba812dbc03a4401fd8c88e5de4ec9a021dc5a0ca6bea499ffe111b",
+        "github_digest_matches": true,
+        "anonymous_http_200": true
+      },
+      {
+        "id": 824861522,
+        "name": "almost-linear-sssp-v0.1.0-rc.1-macos-arm64.tar.gz.sha256",
+        "bytes": 116,
+        "sha256": "4d7e202c5cb920d2578590fddf1b058307cb57884d15b288470207fbfdd32b01",
+        "github_digest_matches": true,
+        "anonymous_http_200": true
+      },
+      {
+        "id": 824861532,
+        "name": "SHA256SUMS",
+        "bytes": 233,
+        "sha256": "417167a0138d1e79a5122ec903ebdcee36017572f9e6dbc672663cba86387fc2",
+        "github_digest_matches": true,
+        "anonymous_http_200": true
+      },
+      {
+        "id": 824861558,
+        "name": "smoke-linux-x86_64.json",
+        "bytes": 192,
+        "sha256": "8dc6ed2fab40248648fb71b9b5e29812d6ea9d3c15059e344405a0254bf5425d",
+        "github_digest_matches": true,
+        "anonymous_http_200": true
+      },
+      {
+        "id": 824861559,
+        "name": "smoke-macos-arm64.json",
+        "bytes": 192,
+        "sha256": "8dc6ed2fab40248648fb71b9b5e29812d6ea9d3c15059e344405a0254bf5425d",
+        "github_digest_matches": true,
+        "anonymous_http_200": true
+      }
+    ]
+  },
+  "distribution": {
+    "source_sha": "d23dea0d004f39b91085cc30eb3e7a09fa105578",
+    "version": "v0.1.0-rc.1",
+    "stage": "public",
+    "asset_count": 7,
+    "packages": [
+      {
+        "filename": "almost-linear-sssp-v0.1.0-rc.1-linux-x86_64.tar.gz",
+        "bytes": 2006653,
+        "sha256": "ef092a15926d6b5a30a482d74db196705333a337176115dc50dfb993aa99e3d4",
+        "platform": "linux-x86_64",
+        "build_info": {
+          "compiler": "Ubuntu clang version 22.1.2 (1ubuntu1)",
+          "diagnostics_enabled": false,
+          "platform": "linux-x86_64",
+          "preset": "ci-release",
+          "source_sha": "d23dea0d004f39b91085cc30eb3e7a09fa105578",
+          "version": "v0.1.0-rc.1"
+        },
+        "regular_members": 14,
+        "member_hashes_verified": true,
+        "source_documents_match": true,
+        "binary_email_scan": "no unapproved ASCII/UTF-8 matches",
+        "smoke": {
+          "extracted_binary_smoke": true,
+          "generator_solver_round_trip": true,
+          "hand_derived_oracle_algorithms": 4,
+          "not_performance_measurement": true,
+          "status": "success",
+          "tree_certificates": true
+        }
+      },
+      {
+        "filename": "almost-linear-sssp-v0.1.0-rc.1-macos-arm64.tar.gz",
+        "bytes": 1722030,
+        "sha256": "30b6ede27dba812dbc03a4401fd8c88e5de4ec9a021dc5a0ca6bea499ffe111b",
+        "platform": "macos-arm64",
+        "build_info": {
+          "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+          "diagnostics_enabled": false,
+          "platform": "macos-arm64",
+          "preset": "ci-release",
+          "source_sha": "d23dea0d004f39b91085cc30eb3e7a09fa105578",
+          "version": "v0.1.0-rc.1"
+        },
+        "regular_members": 14,
+        "member_hashes_verified": true,
+        "source_documents_match": true,
+        "binary_email_scan": "no unapproved ASCII/UTF-8 matches",
+        "smoke": {
+          "extracted_binary_smoke": true,
+          "generator_solver_round_trip": true,
+          "hand_derived_oracle_algorithms": 4,
+          "not_performance_measurement": true,
+          "status": "success",
+          "tree_certificates": true
+        }
+      }
+    ],
+    "local_binary_execution": false
+  },
+  "prepublication_body_review": {
+    "release_id": 467105036,
+    "tag": "v0.1.0-rc.1",
+    "source_sha": "d23dea0d004f39b91085cc30eb3e7a09fa105578",
+    "tag_object_sha": "94bb75ff26fa5f406179a5d1d6f9cebafe319af9",
+    "body_matches_tag_source": true,
+    "draft": true,
+    "prerelease": true,
+    "all_seven_assets_match_reviewed_bytes": true,
+    "normalized_body_sha256": "be3d11fd6afb0828c9819265bb37f681e2e973535b3d88ec326d08a54ddd2663",
+    "body_comparison": "CRLF normalized to LF and trailing whitespace removed; other text identical to tag source"
+  },
+  "actions": {
+    "ci": {
+      "run": 47005571578,
+      "source_sha": "d23dea0d004f39b91085cc30eb3e7a09fa105578",
+      "workflow": "ci",
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/ayutaz/almost-linear-sssp/actions/runs/47005571578",
+      "branch": "main",
+      "jobs": [
+        {
+          "id": 143909676616,
+          "name": "lint (clang-format, clang-tidy, ruff)",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909676965,
+          "name": "ci / macos-26 / slow-1",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909677033,
+          "name": "ci / ubuntu-26.04 / labels",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909677036,
+          "name": "ci-release / ubuntu-26.04 / slow-1",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909677114,
+          "name": "ci / ubuntu-26.04 / slow-2",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909677148,
+          "name": "ci-release / macos-26 / labels",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909677164,
+          "name": "ci-release / ubuntu-26.04 / labels",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909677201,
+          "name": "ci-release / macos-26 / slow-2",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909677218,
+          "name": "ci / macos-26 / labels",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909677219,
+          "name": "ci-release / ubuntu-26.04 / slow-2",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909677248,
+          "name": "ci / macos-26 / slow-2",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909677287,
+          "name": "ci-release / macos-26 / slow-1",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909677327,
+          "name": "ci / ubuntu-26.04 / slow-1",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143930853184,
+          "name": "ci result",
+          "conclusion": "success",
+          "run_attempt": 1
+        }
+      ],
+      "python_summaries": {
+        "ci / ubuntu-26.04 / labels": [
+          "1145 passed, 2 skipped"
+        ],
+        "ci-release / macos-26 / labels": [
+          "104 passed"
+        ],
+        "ci-release / ubuntu-26.04 / labels": [
+          "104 passed"
+        ],
+        "ci / macos-26 / labels": [
+          "1147 passed"
+        ]
+      },
+      "python_skip_reasons": {},
+      "log_sha256": "0118c095703dea6b523a09bd6b9d93cb73e1839a9d650b6bec282508ecaf2b7d",
+      "ctest_groups": {
+        "ci / macos-26": {
+          "unique_test_ids": 1684,
+          "passed_invocations": 1684,
+          "contiguous": true,
+          "duplicate_ids_across_shards": false,
+          "ids_sha256": "ed56582bdc311313ae8e743133ec383e35d5447b8936dca22a3c4c927e50200e"
+        },
+        "ci / ubuntu-26.04": {
+          "unique_test_ids": 1684,
+          "passed_invocations": 1684,
+          "contiguous": true,
+          "duplicate_ids_across_shards": false,
+          "ids_sha256": "ed56582bdc311313ae8e743133ec383e35d5447b8936dca22a3c4c927e50200e"
+        },
+        "ci-release / ubuntu-26.04": {
+          "unique_test_ids": 1664,
+          "passed_invocations": 1664,
+          "contiguous": true,
+          "duplicate_ids_across_shards": false,
+          "ids_sha256": "240dcf8b1625a5ad12752e4dc13dd2e33abddcc759694bed57d50c0ed7ee631c"
+        },
+        "ci-release / macos-26": {
+          "unique_test_ids": 1664,
+          "passed_invocations": 1664,
+          "contiguous": true,
+          "duplicate_ids_across_shards": false,
+          "ids_sha256": "240dcf8b1625a5ad12752e4dc13dd2e33abddcc759694bed57d50c0ed7ee631c"
+        }
+      }
+    },
+    "sanitizer": {
+      "run": 47005571407,
+      "source_sha": "d23dea0d004f39b91085cc30eb3e7a09fa105578",
+      "workflow": "sanitizer",
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/ayutaz/almost-linear-sssp/actions/runs/47005571407",
+      "branch": "main",
+      "jobs": [
+        {
+          "id": 143909675527,
+          "name": "asan+ubsan / macos-26 / slow-1",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909675811,
+          "name": "asan+ubsan / ubuntu-26.04 / slow-1",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909675832,
+          "name": "asan+ubsan / ubuntu-26.04 / fast",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909675886,
+          "name": "asan+ubsan / ubuntu-26.04 / slow-3",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909675901,
+          "name": "asan+ubsan / macos-26 / slow-3",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909675929,
+          "name": "asan+ubsan / macos-26 / slow-2",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909675974,
+          "name": "asan+ubsan / ubuntu-26.04 / slow-2",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909676042,
+          "name": "asan+ubsan / macos-26 / fast",
+          "conclusion": "success",
+          "run_attempt": 1
+        }
+      ],
+      "python_summaries": {},
+      "python_skip_reasons": {},
+      "log_sha256": "c688792ffd5c7d29932e9049aed4245a6f03e098f8379a4d09b65c62a89fafb8",
+      "ctest_groups": {
+        "asan+ubsan / macos-26": {
+          "unique_test_ids": 1676,
+          "passed_invocations": 1676,
+          "contiguous": true,
+          "duplicate_ids_across_shards": false,
+          "ids_sha256": "de9ede8399e38fabcd7ef3fe4e68ba03bb8b6f909201626a16ebf27abfc9bf4d"
+        },
+        "asan+ubsan / ubuntu-26.04": {
+          "unique_test_ids": 1676,
+          "passed_invocations": 1676,
+          "contiguous": true,
+          "duplicate_ids_across_shards": false,
+          "ids_sha256": "de9ede8399e38fabcd7ef3fe4e68ba03bb8b6f909201626a16ebf27abfc9bf4d"
+        }
+      }
+    },
+    "benchmark": {
+      "run": 47005571357,
+      "source_sha": "d23dea0d004f39b91085cc30eb3e7a09fa105578",
+      "workflow": "benchmark",
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/ayutaz/almost-linear-sssp/actions/runs/47005571357",
+      "branch": "main",
+      "jobs": [
+        {
+          "id": 143909674747,
+          "name": "benchmark (smoke)",
+          "conclusion": "success",
+          "run_attempt": 1
+        }
+      ],
+      "python_summaries": {},
+      "python_skip_reasons": {},
+      "log_sha256": "2ec1f728793284bbe5f72d5ecef5ba439a82363fe21e40485ffe4448d6e5d8c7",
+      "ctest_groups": {}
+    },
+    "release": {
+      "run": 47005565685,
+      "source_sha": "d23dea0d004f39b91085cc30eb3e7a09fa105578",
+      "workflow": "release",
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/ayutaz/almost-linear-sssp/actions/runs/47005565685",
+      "branch": "v0.1.0-rc.1",
+      "jobs": [
+        {
+          "id": 143909656796,
+          "name": "build / macos-arm64",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143909657205,
+          "name": "build / linux-x86_64",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143917887751,
+          "name": "create verified draft release",
+          "conclusion": "success",
+          "run_attempt": 1
+        }
+      ],
+      "python_summaries": {
+        "build / macos-arm64": [
+          "1147 passed"
+        ],
+        "build / linux-x86_64": [
+          "1145 passed, 2 skipped"
+        ]
+      },
+      "python_skip_reasons": {
+        "build / linux-x86_64": [
+          "tests/harness/test_pre_tool_use.py:288: tmp_path is below /tmp, where rm -rf is allowed",
+          "tests/python/test_bench_envinfo.py:187: Apple Silicon P/E core query"
+        ]
+      },
+      "log_sha256": "d7b7601a2da6d9cd558ea9692e78473275314af513cdb1aebfc379b177fbfec3",
+      "ctest_groups": {
+        "build / macos-arm64": {
+          "unique_test_ids": 1664,
+          "passed_invocations": 1664,
+          "contiguous": true,
+          "duplicate_ids_across_shards": false,
+          "ids_sha256": "240dcf8b1625a5ad12752e4dc13dd2e33abddcc759694bed57d50c0ed7ee631c"
+        },
+        "build / linux-x86_64": {
+          "unique_test_ids": 1664,
+          "passed_invocations": 1664,
+          "contiguous": true,
+          "duplicate_ids_across_shards": false,
+          "ids_sha256": "240dcf8b1625a5ad12752e4dc13dd2e33abddcc759694bed57d50c0ed7ee631c"
+        }
+      }
+    }
+  },
+  "candidate_actions": [
+    {
+      "run": 47001607589,
+      "source_sha": "052a2fa0ad7a16a00f37170ff205487b3b70388e",
+      "workflow": "ci",
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/ayutaz/almost-linear-sssp/actions/runs/47001607589",
+      "branch": "wip/release-rc-20261203",
+      "jobs": [
+        {
+          "id": 143895490093,
+          "name": "lint (clang-format, clang-tidy, ruff)",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143895490418,
+          "name": "ci / ubuntu-26.04 / slow-1",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143895490457,
+          "name": "ci-release / ubuntu-26.04 / slow-2",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143895490469,
+          "name": "ci / ubuntu-26.04 / slow-2",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143895490489,
+          "name": "ci-release / ubuntu-26.04 / slow-1",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143895490527,
+          "name": "ci / ubuntu-26.04 / labels",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143895490556,
+          "name": "ci-release / ubuntu-26.04 / labels",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143908390438,
+          "name": "ci result",
+          "conclusion": "success",
+          "run_attempt": 1
+        }
+      ],
+      "python_summaries": {
+        "ci / ubuntu-26.04 / labels": [
+          "1145 passed, 2 skipped"
+        ],
+        "ci-release / ubuntu-26.04 / labels": [
+          "104 passed"
+        ]
+      },
+      "log_sha256": "eb6695b0cd0e5fe9e2351647b9227267c46c45916f1b88ac81a2c60bd62414ee",
+      "ctest_groups": {
+        "ci / ubuntu-26.04": {
+          "unique_test_ids": 1684,
+          "passed_invocations": 1684,
+          "contiguous": true,
+          "duplicate_ids_across_shards": false,
+          "ids_sha256": "ed56582bdc311313ae8e743133ec383e35d5447b8936dca22a3c4c927e50200e"
+        },
+        "ci-release / ubuntu-26.04": {
+          "unique_test_ids": 1664,
+          "passed_invocations": 1664,
+          "contiguous": true,
+          "duplicate_ids_across_shards": false,
+          "ids_sha256": "240dcf8b1625a5ad12752e4dc13dd2e33abddcc759694bed57d50c0ed7ee631c"
+        }
+      }
+    },
+    {
+      "run": 47001611765,
+      "source_sha": "052a2fa0ad7a16a00f37170ff205487b3b70388e",
+      "workflow": "sanitizer",
+      "attempt": 1,
+      "conclusion": "success",
+      "url": "https://github.com/ayutaz/almost-linear-sssp/actions/runs/47001611765",
+      "branch": "wip/release-rc-20261203",
+      "jobs": [
+        {
+          "id": 143895506031,
+          "name": "asan+ubsan / ubuntu-26.04 / slow-3",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143895506497,
+          "name": "asan+ubsan / ubuntu-26.04 / slow-2",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143895506509,
+          "name": "asan+ubsan / ubuntu-26.04 / fast",
+          "conclusion": "success",
+          "run_attempt": 1
+        },
+        {
+          "id": 143895506779,
+          "name": "asan+ubsan / ubuntu-26.04 / slow-1",
+          "conclusion": "success",
+          "run_attempt": 1
+        }
+      ],
+      "python_summaries": {},
+      "log_sha256": "4d58df356709701b20c3197fe267b9724670a0021b20148021a1962bfeab38dd",
+      "ctest_groups": {
+        "asan+ubsan / ubuntu-26.04": {
+          "unique_test_ids": 1676,
+          "passed_invocations": 1676,
+          "contiguous": true,
+          "duplicate_ids_across_shards": false,
+          "ids_sha256": "de9ede8399e38fabcd7ef3fe4e68ba03bb8b6f909201626a16ebf27abfc9bf4d"
+        }
+      }
+    },
+    {
+      "run": 47001609454,
+      "source_sha": "052a2fa0ad7a16a00f37170ff205487b3b70388e",
+      "workflow": "release",
+      "attempt": 2,
+      "conclusion": "success",
+      "url": "https://github.com/ayutaz/almost-linear-sssp/actions/runs/47001609454",
+      "branch": "wip/release-rc-20261203",
+      "jobs": [
+        {
+          "id": 143903291728,
+          "name": "build / macos-arm64",
+          "conclusion": "success",
+          "run_attempt": 2
+        },
+        {
+          "id": 143903293723,
+          "name": "build / linux-x86_64",
+          "conclusion": "success",
+          "run_attempt": 2
+        },
+        {
+          "id": 143911315887,
+          "name": "create verified draft release",
+          "conclusion": "skipped",
+          "run_attempt": 2
+        }
+      ],
+      "python_summaries": {
+        "build / macos-arm64": [
+          "1147 passed"
+        ],
+        "build / linux-x86_64": [
+          "1145 passed, 2 skipped"
+        ]
+      },
+      "log_sha256": "9c706f46579ee7c041be7bf658b5c9293d49736e74991888ad8e0dca834302fd",
+      "ctest_groups": {
+        "build / macos-arm64": {
+          "unique_test_ids": 1664,
+          "passed_invocations": 1664,
+          "contiguous": true,
+          "duplicate_ids_across_shards": false,
+          "ids_sha256": "240dcf8b1625a5ad12752e4dc13dd2e33abddcc759694bed57d50c0ed7ee631c"
+        },
+        "build / linux-x86_64": {
+          "unique_test_ids": 1664,
+          "passed_invocations": 1664,
+          "contiguous": true,
+          "duplicate_ids_across_shards": false,
+          "ids_sha256": "240dcf8b1625a5ad12752e4dc13dd2e33abddcc759694bed57d50c0ed7ee631c"
+        }
+      }
+    }
+  ],
+  "prior_infrastructure_attempts": [
+    {
+      "run": 47001609454,
+      "source_sha": "052a2fa0ad7a16a00f37170ff205487b3b70388e",
+      "attempt": 1,
+      "run_conclusion": "failure",
+      "linux_job": {
+        "id": 143895490458,
+        "conclusion": "success"
+      },
+      "macos_job": {
+        "id": 143895490808,
+        "conclusion": "cancelled",
+        "steps_executed": 0
+      },
+      "provider_annotation": "The job was not acquired by Runner of type hosted even after multiple attempts",
+      "provider_notice": "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.",
+      "action": "rerun failed jobs only; original failure retained"
+    }
+  ],
+  "prepublication_outgoing_audit": {
+    "head": "d23dea0d004f39b91085cc30eb3e7a09fa105578",
+    "remote_main": "e7c63e80c2b3712d2a4a9c454158f9d5e957fa4e",
+    "outgoing_commits": 128,
+    "outgoing_blobs": 900,
+    "scanned_blob_bytes": 50605161,
+    "findings": [],
+    "fixture_exemptions": [
+      [
+        "3e272ff6c421362c1aa03d6d93be1a0f0d5fc0e7",
+        "intentional example path in redaction test"
+      ]
+    ]
+  },
+  "public_source_documents": {
+    "source_sha": "d23dea0d004f39b91085cc30eb3e7a09fa105578",
+    "tag": "v0.1.0-rc.1",
+    "documents": [
+      {
+        "path": "docs/design/benchmark_protocol.ja.md",
+        "anonymous_http_200": true,
+        "matches_tag_source": true,
+        "sha256": "561003438d4502cd4c9caa7c98aa3214a0b44a13be8cecf41c9ac54eb75dfc3c"
+      },
+      {
+        "path": "docs/design/benchmark_protocol.md",
+        "anonymous_http_200": true,
+        "matches_tag_source": true,
+        "sha256": "8b062f9c8077aad98edf068458b486dd2a06bd72a6dd8447ddd7ec3de1b505a7"
+      },
+      {
+        "path": "docs/design/benchmark_protocol.zh-CN.md",
+        "anonymous_http_200": true,
+        "matches_tag_source": true,
+        "sha256": "13a8439df28981c531a7b9d01839069a30403bc0cd39bf9e6ab4081f0d693b86"
+      },
+      {
+        "path": "docs/releases/v0.1.0-rc.1.ja.md",
+        "anonymous_http_200": true,
+        "matches_tag_source": true,
+        "sha256": "6071652495895db911476705232f4c1628dd4eeec890fb28b40f998aef10f1d0"
+      },
+      {
+        "path": "docs/releases/v0.1.0-rc.1.md",
+        "anonymous_http_200": true,
+        "matches_tag_source": true,
+        "sha256": "60465b355aa9621c7a0462768de596c3d64e3a34bdb5f634a197c183a77e4513"
+      },
+      {
+        "path": "docs/releases/v0.1.0-rc.1.zh-CN.md",
+        "anonymous_http_200": true,
+        "matches_tag_source": true,
+        "sha256": "cb64d41040007a1a10ebaa1a29f27a2abcbc2794c0d2bfc93384d9ff66a1de24"
+      },
+      {
+        "path": "docs/reports/p8-results.ja.md",
+        "anonymous_http_200": true,
+        "matches_tag_source": true,
+        "sha256": "d70bfc8da17ae14910edb7c62a12cddd2df0daf8340993ba73ec32a61d1008bc"
+      },
+      {
+        "path": "docs/reports/p8-results.md",
+        "anonymous_http_200": true,
+        "matches_tag_source": true,
+        "sha256": "526b9170863f3e638c3063f287a28edb562c9f7ca5b0c9800275e99b5dfe7cb8"
+      },
+      {
+        "path": "docs/reports/p8-results.zh-CN.md",
+        "anonymous_http_200": true,
+        "matches_tag_source": true,
+        "sha256": "e10ba64302cab17f4693fbc3cda88eca82963de4b2254561eb152dcb1683a3bd"
+      },
+      {
+        "path": "docs/reports/reproduction.ja.md",
+        "anonymous_http_200": true,
+        "matches_tag_source": true,
+        "sha256": "208b9d39c0fb85a240031578eeda926fbdb639f8103594d9052f8dd7cac6f92b"
+      },
+      {
+        "path": "docs/reports/reproduction.md",
+        "anonymous_http_200": true,
+        "matches_tag_source": true,
+        "sha256": "a94896c01f2597c22c5e2af2c3e5cc85c9eded1c14cd830ea876eb639f8f9764"
+      },
+      {
+        "path": "docs/reports/reproduction.zh-CN.md",
+        "anonymous_http_200": true,
+        "matches_tag_source": true,
+        "sha256": "6310d1f80c13c4af2a75fb71c2116fcddf9e6eabf9d02aeee49725e2434549a4"
+      },
+      {
+        "path": "docs/reports/scaling.ja.md",
+        "anonymous_http_200": true,
+        "matches_tag_source": true,
+        "sha256": "3184c7e5130ccbdaa2c3281348f2255b24f299c246a639817c0b5ee3dd9da080"
+      },
+      {
+        "path": "docs/reports/scaling.md",
+        "anonymous_http_200": true,
+        "matches_tag_source": true,
+        "sha256": "55c90c039987297190c95d36e7d0a4cbaa733da47849ad92379f81192006a5ec"
+      },
+      {
+        "path": "docs/reports/scaling.zh-CN.md",
+        "anonymous_http_200": true,
+        "matches_tag_source": true,
+        "sha256": "ea3a38969932c91f67953bfb8e3d037b8c2aed34874d2fc82beea9612835dd2b"
+      }
+    ]
+  },
+  "source_figure_review": {
+    "source_sha": "d23dea0d004f39b91085cc30eb3e7a09fa105578",
+    "figures": [
+      {
+        "path": "docs/reports/figures/standard/runtime_vs_n__er.png",
+        "bytes": 311791,
+        "sha256": "85fddfb01b90e718c74112cf5552a6942abe86c8ddd9ccc7977a3d2b722cb41f",
+        "matches_tag_source": true,
+        "metadata_keys": [
+          "Software",
+          "dpi"
+        ],
+        "metadata_and_binary_string_scan": "no unapproved matches",
+        "parent_visual_and_model_ocr_review": "only chart titles, axes, numerical data, algorithm names and settings; no private content detected"
+      },
+      {
+        "path": "docs/reports/figures/standard/runtime_vs_n__grid.png",
+        "bytes": 201288,
+        "sha256": "c707cdadab6afd81fcbcccfb6f584d5ae99010aa5e1e7dc28b0bee0c22a9e6bc",
+        "matches_tag_source": true,
+        "metadata_keys": [
+          "Software",
+          "dpi"
+        ],
+        "metadata_and_binary_string_scan": "no unapproved matches",
+        "parent_visual_and_model_ocr_review": "only chart titles, axes, numerical data, algorithm names and settings; no private content detected"
+      }
+    ],
+    "independent_visual_ocr_review": "scoped PASS: chart labels and algorithm settings only; no private content detected"
+  },
+  "sanitizer_scope": {
+    "asan_and_ubsan": "Linux and macOS",
+    "leak_sanitizer": "Linux only"
+  },
+  "local_native_binary_execution": false,
+  "original_p8_or_standard_cohorts_remeasured": false,
+  "benchmark_scope": "The main benchmark run is a separate smoke check, not a paper performance measurement.",
+  "full_paper_reproduction_established": false,
+  "unresolved_claims": [
+    "C1",
+    "C3",
+    "C6",
+    "C7",
+    "C9"
+  ],
+  "limits": [
+    "C2/C4/C5 evidence remains finite; C8 is exploratory and conditional on the named hosted cohort.",
+    "No new line coverage, independent construction time, per-process elapsed time or peak RSS measurement.",
+    "The source privacy audit does not globally certify historical hosted logs, binaries or third-party copies."
+  ]
+}

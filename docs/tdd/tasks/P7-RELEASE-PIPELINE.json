@@ -12,7 +12,7 @@
       "tests/python/test_release_package.py"
     ]
   },
-  "phase": "REFACTOR",
+  "phase": "DONE",
   "events": [
     {
       "phase": "RED",
@@ -57,5 +57,5 @@
       "output_tail": "......................                                                   [100%]\n22 passed in 0.98s"
     }
   ],
-  "commit": null
+  "commit": "5f7d837378b8a78f4086796626ef98a29668ae34"
 }

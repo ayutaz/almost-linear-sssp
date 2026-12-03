@@ -2,6 +2,10 @@
 
 **English** | [日本語](README.ja.md) | [简体中文](README.zh-CN.md)
 
+## Research prerelease (2026-12-03)
+
+[v0.1.0-rc.1](https://github.com/ayutaz/almost-linear-sssp/releases/tag/v0.1.0-rc.1) is published with verified Linux x86_64 and macOS arm64 tools. The [release validation record](docs/releases/v0.1.0-rc.1-validation.json) records the exact source, CI/sanitizer results, package hashes and anonymous public downloads. Full paper reproduction remains unresolved; see the release notes and P8 report.
+
 ## P8 follow-up (2026-12-03)
 
 P8 repairs and finite model/semantic checks are recorded in the [scoped results](docs/reports/p8-results.md). The registered main study and final CI/sanitizer gates succeeded on GitHub Actions: all 480 main processes completed with zero failures or missing processes. The accepted pilot and its four failed million-vertex cases remain separate. General-real correctness, termination and the complete expected-work ledger remain unresolved. This does not establish full paper reproduction. The earlier 95.15% line-coverage result belongs to its original snapshot; P8 coverage was not remeasured.

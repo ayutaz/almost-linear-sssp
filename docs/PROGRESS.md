@@ -2,26 +2,27 @@
 
 Read this first when resuming work (then `docs/TASKS.md`, then `uv run python scripts/tdd.py status`).
 
-Last updated: 2026-12-03 (final gates and registered main study accepted; scoped P8 investigation complete; full reproduction unresolved).
+Last updated: 2026-12-03 (research prerelease published and verified; full reproduction unresolved).
 
 ## Current execution state
 
-Release continuation authorized on 2026-12-03: prepare and publish v0.1.0-rc.1, reflecting
-the existing P8 result into GitHub main first. Work is isolated in work/release-rc.
-The release pipeline now has genuine RED/GREEN evidence for built-tool selection,
-empty-test failures, package identity/hash/safe extraction and draft-only tag behavior.
-18 synthetic checks and22 related checks passed; full Actions gates and actual distribution
-checks are pending. No local C++ build, solver execution or real-data fitting was performed.
-The user initially stopped publication for an identity audit, then explicitly accepted
-the existing public author/email identities and authorized release continuation if no other
-issue was found. Read-only audit verified34 hosted branches/595 unique ancestor commits,
-including469 main commits, plus3 publicly accessible deleted-WIP commits: all identities
-are within the accepted scope.2191 historical blobs were inspected;21 text-pattern findings
-were synthetic fixtures or redaction rules, not additional private data. Hosted Actions
-contents and third-party copies are not globally certified by that source audit. No history
-rewrite is needed or performed. Required P8 provider ZIP backups are verified; historical
-standard originals and replay are retained separately. Full release gates remain pending;
-no main push, tag or release is claimed yet. Audit details stay in the private working cache.
+Research prerelease [v0.1.0-rc.1](https://github.com/ayutaz/almost-linear-sssp/releases/tag/v0.1.0-rc.1) was published and verified on 2026-12-03.
+Tag/source is `d23dea0d004f39b91085cc30eb3e7a09fa105578`; candidate `052a2fa0ad7a16a00f37170ff205487b3b70388e` has the identical source tree.
+Main CI 47005571578, sanitizer 47005571407, benchmark smoke 47005571357 and tag release 47005565685
+all succeeded. Each OS passed Debug 1,684, Release 1,664 and sanitizer 1,676 unique contiguous
+CTest IDs with no shard duplicates; real Release interoperability 104 passed per OS.
+Main and package Python suites each passed 1,145 with 2 skips on Linux and passed 1,147 on macOS.
+All 7 published attachments were downloaded anonymously and matched the reviewed draft bytes,
+GitHub digests, sidecar/SHA256SUMS and internal manifests. Both 14-member archives match the
+tag SHA, version, architecture, diagnostics-off build and source documents; extracted CLI
+smoke passed on Actions. Actual upload bytes passed path/credential and binary email-pattern
+checks. Independent draft-artifact review records scoped PASS. See
+[release validation](releases/v0.1.0-rc.1-validation.json) for actual hashes, runs and skip reasons.
+The candidate's first macOS attempt failed to acquire a runner; its unchanged-source retry
+succeeded. The original infrastructure failure is retained. Existing accepted identities
+need no history rewrite. Original P8/standard data remain separate from this release and its
+benchmark smoke. No local C++ build, native solver execution or real-data fitting was performed.
+P7-RELEASE and P7-RELEASE-PIPELINE are DONE. Full paper reproduction remains unresolved.
 
 P8 measured/binary source is `364834b58876ebe9033d77dbc357ad01438fcaa5` (A). Its
 CI46914953514 and sanitizer46914961405 succeeded: Debug1684, Release1664 and sanitizer1676
@@ -738,3 +739,24 @@ Where the module proposals in the three analysis documents disagreed on names or
   Mode A cannot reach the outer construction for native N < 2^64; shared Mode B line
   coverage is not evidence of Mode A construction. Both full gates passed, integration
   326d382 retains the tested code, and official REFACTOR/DONE bytes were imported unchanged.
+
+## Superseded release preparation snapshot (2026-12-03)
+
+Important change: the publication and actual-download verification above supersede the pending state below. The original preparation record is retained.
+
+Release continuation authorized on 2026-12-03: prepare and publish v0.1.0-rc.1, reflecting
+the existing P8 result into GitHub main first. Work is isolated in work/release-rc.
+The release pipeline now has genuine RED/GREEN evidence for built-tool selection,
+empty-test failures, package identity/hash/safe extraction and draft-only tag behavior.
+18 synthetic checks and22 related checks passed; full Actions gates and actual distribution
+checks are pending. No local C++ build, solver execution or real-data fitting was performed.
+The user initially stopped publication for an identity audit, then explicitly accepted
+the existing public author/email identities and authorized release continuation if no other
+issue was found. Read-only audit verified34 hosted branches/595 unique ancestor commits,
+including469 main commits, plus3 publicly accessible deleted-WIP commits: all identities
+are within the accepted scope.2191 historical blobs were inspected;21 text-pattern findings
+were synthetic fixtures or redaction rules, not additional private data. Hosted Actions
+contents and third-party copies are not globally certified by that source audit. No history
+rewrite is needed or performed. Required P8 provider ZIP backups are verified; historical
+standard originals and replay are retained separately. Full release gates remain pending;
+no main push, tag or release is claimed yet. Audit details stay in the private working cache.

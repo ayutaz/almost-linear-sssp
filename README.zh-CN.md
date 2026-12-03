@@ -2,6 +2,10 @@
 
 [English](README.md) | [日本語](README.ja.md) | **简体中文**
 
+## 研究预发布版（2026-12-03）
+
+[v0.1.0-rc.1](https://github.com/ayutaz/almost-linear-sssp/releases/tag/v0.1.0-rc.1)已公开，包含经验证的Linux x86_64与macOS arm64工具。[发布验证记录](docs/releases/v0.1.0-rc.1-validation.json)保留确切源码、CI/sanitizer结果、分发文件哈希及匿名公开下载验证。论文完整复现仍有未解决问题，详见发布说明与P8报告。
+
 ## P8后续调查（2026-12-03）
 
 P8修复及有限范围的模型与输入契约验证见[限定结果报告](docs/reports/p8-results.zh-CN.md)。预注册主实验及最终CI/sanitizer均已在GitHub Actions上成功：主实验480个进程全部完成，失败与缺失均为0。已接受的pilot及百万顶点失败4例单独保留。一般实数正确性、终止性及完整期望工作量账本仍未解决，尚未确立论文完整复现。 既有95.15%行覆盖率属于原快照，P8没有重新测量覆盖率。
