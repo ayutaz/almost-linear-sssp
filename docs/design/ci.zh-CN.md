@@ -65,11 +65,11 @@
 
 ### release.yml
 
-1. 验证标签名是否为 `vX.Y.Z[-suffix]` 的形式。
-2. 在 Ubuntu(`linux-x86_64`)和 macOS(`macos-arm64`)上,按 configure、构建、ctest、pytest 的顺序运行 `ci-release`。
-3. 根据 `tools/*.cpp` 的名称,收集 `build/ci-release/<tool>` 的二进制。如果有 `README.md`、`LICENSE`、`CITATION.cff` 则一并打入,并加入 `BUILD_INFO.txt`(标签、提交、编译器)。把这些打包成 `almost-linear-sssp-<tag>-<platform>.tar.gz`。
-4. 为每个 tar.gz 生成 `.sha256`。在 publish job 中,用 `sha256sum --check --strict` 校验整体的 `SHA256SUMS`。
-5. 用 `gh release create --verify-tag --generate-notes` 创建 Release。如果同一标签的 Release 已存在,则用 `gh release upload --clobber` 替换。含有 `-` 的标签(如 `v1.0.0-rc1`)会成为 pre-release。
+1. 推送到 `wip/release-*` 和匹配 `v*` 的标签会准备candidate；`workflow_dispatch` 接收明确的version和可选的精确commit ref。使用前验证version和解析后的ref。manual和 `wip/release-*` run只准备artifact，不发布。
+2. 在 Ubuntu(`linux-x86_64`)和 macOS(`macos-arm64`)上使用Python 3.12，按configure、构建、CTest、pytest顺序运行 `ci-release`。Python检查使用 `SSSP_BUILD_DIR=build/ci-release`，失败即终止。
+3. 将三个tool `sssp_gen`、`sssp_run`、`sssp_bench_runner`与 `README.md`、`LICENSE`、`CITATION.cff`、`RELEASE_NOTES.md`、`RELEASE_NOTES.ja.md`、`RELEASE_NOTES.zh-CN.md`、`BUILD_INFO.json`、`BUILD_INFO.txt`、`DEPENDENCIES.txt`、`RUNTIME_DEPENDENCIES.txt`、`MANIFEST.json`一起打包。验证archive version、source commit和platform，然后对解包后的package进行smoke-test。
+4. 每个平台将archive、archive的`.sha256`和smoke record作为保存30天的workflow artifact上传。tag run验证所有archive checksum，并创建GitHub Release draft，附带外置 `SHA256SUMS`、archives、各`.sha256`和smoke records。不发布也不clobber既有asset；maintainer审查hash后再发布。
+5. 含 `-` 的tag（如 `v0.1.0-rc.1`）标记为pre-release。准确build值记录在 `BUILD_INFO.json`/`.txt` 和 `MANIFEST.json`中；`SHA256SUMS`作为Release附件而不是archive成员。
 
 - 中途停止的 Release 会带来麻烦,所以 `concurrency` 使用 `cancel-in-progress: false`(4 个 workflow 中只有它是例外)。
 - 缓存使用 `actions/cache/restore`(只读),不会从标签向缓存写入。
@@ -80,7 +80,7 @@
 ### 安全
 
 - **所有 Action 都固定到提交 SHA**,并附上 `# vX.Y.Z` 注释(见下表)。SHA 是用 `gh api repos/<owner>/<repo>/git/ref/tags/<tag>` 获取的。如果 object 的 type 是 `tag`(annotated tag),就沿着 `git/tags/<sha>` 继续追踪,并用 `gh api repos/<owner>/<repo>/commits/<tag>` 确认其与提交 SHA 一致。
-- **`permissions:`** 的 workflow 默认值为 `contents: read`。写权限只有 `release.yml` 的 `publish` job 中的 `contents: write`。
+- **`permissions:`** 的 workflow 默认值为 `contents: read`。写权限只有 `release.yml` 的 `draft` job 中的 `contents: write`。
 - **不使用 `pull_request_target`。** 来自 fork 的不受信任的 PR 通过 `pull_request` 运行,因此不会传入 Secrets,令牌为只读。
 - `actions/checkout` 使用 `persist-credentials: false`(不在后续步骤中留下令牌)。
 - `workflow_dispatch` 的输入和标签名经由 `env:` 传递,验证格式后才使用。

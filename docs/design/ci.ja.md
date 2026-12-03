@@ -65,11 +65,11 @@
 
 ### release.yml
 
-1. タグ名を `vX.Y.Z[-suffix]` の形か検証する。
-2. Ubuntu（`linux-x86_64`）と macOS（`macos-arm64`）で、`ci-release` を configure、ビルド、ctest、pytest の順に回す。
-3. `tools/*.cpp` の名前から、`build/ci-release/<tool>` のバイナリを集める。`README.md`、`LICENSE`、`CITATION.cff` があれば同梱し、`BUILD_INFO.txt`（タグ、コミット、コンパイラ）も入れる。これを `almost-linear-sssp-<tag>-<platform>.tar.gz` にまとめる。
-4. 各 tar.gz の `.sha256` を作る。publish ジョブで、全体の `SHA256SUMS` を `sha256sum --check --strict` で検証する。
-5. `gh release create --verify-tag --generate-notes` で Release を作る。同じタグの Release がすでにあれば `gh release upload --clobber` で差し替える。`-` を含むタグ（`v1.0.0-rc1` など）は pre-release にする。
+1. `wip/release-*` への push と `v*` に一致する tag がcandidateを準備し、`workflow_dispatch` は明示的なversionと任意の正確なcommit refを受け取る。versionと解決後のrefを検証する。manualと `wip/release-*` のrunはartifactを準備するだけで公開しない。
+2. Ubuntu（`linux-x86_64`）と macOS（`macos-arm64`）で、Python 3.12の `ci-release` をconfigure、build、CTest、pytestの順で実行する。Python検査には `SSSP_BUILD_DIR=build/ci-release` を渡し、失敗はfatalとする。
+3. 3つのtool `sssp_gen`、`sssp_run`、`sssp_bench_runner` に `README.md`、`LICENSE`、`CITATION.cff`、`RELEASE_NOTES.md`、`RELEASE_NOTES.ja.md`、`RELEASE_NOTES.zh-CN.md`、`BUILD_INFO.json`、`BUILD_INFO.txt`、`DEPENDENCIES.txt`、`RUNTIME_DEPENDENCIES.txt`、`MANIFEST.json` を同梱する。archiveのversion、source commit、platformを検証し、展開後packageをsmoke-testする。
+4. 各platformはarchive、archiveの`.sha256`、smoke recordを30日保存のworkflow artifactとしてuploadする。tag runは全archive checksumを検証し、外付け `SHA256SUMS`、archive、各`.sha256`、smoke recordをGitHub Release draftとして作成する。公開や既存assetのclobberは行わず、maintainerがhashを審査してから公開する。
+5. `-` を含むtag（`v0.1.0-rc.1`など）はpre-releaseとして扱う。正確なbuild値は `BUILD_INFO.json`/`.txt` と `MANIFEST.json` に記録し、`SHA256SUMS`はarchive内ではなくRelease添付にする。
 
 - 途中で止まった Release は困るので、`concurrency` は `cancel-in-progress: false` にしている（4本のうち、これだけが例外）。
 - キャッシュは `actions/cache/restore`（読むだけ）で、タグからはキャッシュに書き込まない。
@@ -80,7 +80,7 @@
 ### セキュリティ
 
 - **Action はすべてコミット SHA で固定**し、`# vX.Y.Z` のコメントを付ける（下表）。SHA は `gh api repos/<owner>/<repo>/git/ref/tags/<tag>` で取得した。object の type が `tag`（annotated tag）なら `git/tags/<sha>` を辿り、さらに `gh api repos/<owner>/<repo>/commits/<tag>` で commit SHA と一致することを確かめた。
-- **`permissions:`** は workflow の既定を `contents: read` にする。書き込み権限は、`release.yml` の `publish` ジョブの `contents: write` だけ。
+- **`permissions:`** は workflow の既定を `contents: read` にする。書き込み権限は、`release.yml` の `draft` ジョブの `contents: write` だけ。
 - **`pull_request_target` は使わない。** fork からの未信頼な PR は `pull_request` で走るので、Secrets は渡らず、トークンは読み取り専用になる。
 - `actions/checkout` は `persist-credentials: false` にする（後のステップにトークンを残さない）。
 - `workflow_dispatch` の入力とタグ名は、`env:` 経由で渡し、形式を検証してから使う。
