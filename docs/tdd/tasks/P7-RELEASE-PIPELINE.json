@@ -1,0 +1,61 @@
+{
+  "id": "P7-RELEASE-PIPELINE",
+  "spec": "Release candidates must fail on empty tests, exercise built tools, preserve exact SHA and package hashes, pass extracted CLI checks, and create drafts without overwriting assets.",
+  "paper_ref": "none",
+  "files": {
+    "impl": [
+      ".github/workflows/release.yml",
+      "scripts/ci/release_package.py"
+    ],
+    "tests": [
+      "tests/python/test_release_workflow.py",
+      "tests/python/test_release_package.py"
+    ]
+  },
+  "phase": "REFACTOR",
+  "events": [
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_release_package.py tests/python/test_release_workflow.py --basetemp .cache/pytest-release-red-1",
+      "exit_code": 2,
+      "reason": "Old release workflow does not bind built tools, accepts zero tests, publishes immediately, and has no verified package boundary.",
+      "timestamp": "2026-12-03T08:42:54+09:00",
+      "output_tail": "\n=================================== ERRORS ====================================\n____________ ERROR collecting tests/python/test_release_package.py ____________\ntests\\python\\test_release_package.py:14: in <module>\n    SPEC.loader.exec_module(release)\n<frozen importlib._bootstrap_external>:995: in exec_module\n    ???\n<frozen importlib._bootstrap_external>:1132: in get_code\n    ???\n<frozen importlib._bootstrap_external>:1190: in get_data\n    ???\nE   FileNotFoundError: [Errno 2] No such file or directory: '.\\\\scripts\\\\ci\\\\release_package.py'\n=========================== short test summary info ===========================\nERROR tests/python/test_release_package.py - FileNotFoundError: [Errno 2] No ...\n!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.90s"
+    },
+    {
+      "phase": "RED",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_release_workflow.py --basetemp .cache/pytest-release-red-2",
+      "exit_code": 1,
+      "reason": "Existing release workflow fails three independent assertions: no built-tool environment, no draft-only preparation, and no extracted-package verification/smoke.",
+      "timestamp": "2026-12-03T08:43:03+09:00",
+      "output_tail": "    def test_prepare_and_tag_make_a_draft_without_clobber():\n        text = (ROOT / \".github/workflows/release.yml\").read_text()\n>       assert \"workflow_dispatch:\" in text\nE       assert 'workflow_dispatch:' in '# Tag `v*` -> test -> Release build -> tar.gz of tools/ binaries -> SHA-256 -> GitHub Release.\\n# Design notes: docs/...            gh release create \"$GITHUB_REF_NAME\" \"${flags[@]}\" ./*.tar.gz ./*.tar.gz.sha256 SHA256SUMS\\n          fi\\n'\n\ntests\\python\\test_release_workflow.py:18: AssertionError\n______ test_packages_are_extracted_verified_and_smoked_on_each_platform _______\n\n    def test_packages_are_extracted_verified_and_smoked_on_each_platform():\n        text = (ROOT / \".github/workflows/release.yml\").read_text()\n        assert \"linux-x86_64\" in text and \"macos-arm64\" in text\n>       assert \"release_package.py verify\" in text\nE       assert 'release_package.py verify' in '# Tag `v*` -> test -> Release build -> tar.gz of tools/ binaries -> SHA-256 -> GitHub Release.\\n# Design notes: docs/...            gh release create \"$GITHUB_REF_NAME\" \"${flags[@]}\" ./*.tar.gz ./*.tar.gz.sha256 SHA256SUMS\\n          fi\\n'\n\ntests\\python\\test_release_workflow.py:29: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/python/test_release_workflow.py::test_release_uses_actual_built_tools_and_empty_tests_fail\nFAILED tests/python/test_release_workflow.py::test_prepare_and_tag_make_a_draft_without_clobber\nFAILED tests/python/test_release_workflow.py::test_packages_are_extracted_verified_and_smoked_on_each_platform\n3 failed in 0.56s"
+    },
+    {
+      "phase": "GREEN",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_release_package.py tests/python/test_release_workflow.py --basetemp .cache/pytest-release-green-3",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T08:46:24+09:00",
+      "output_tail": "..................                                                       [100%]\n18 passed in 0.83s"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_release_package.py tests/python/test_release_workflow.py tests/python/test_ci_built_tools.py --basetemp .cache/pytest-release-refactor-1",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T08:46:27+09:00",
+      "output_tail": "......................                                                   [100%]\n22 passed in 1.05s"
+    },
+    {
+      "phase": "REFACTOR",
+      "tests": [],
+      "command": "uv run --offline pytest tests/python/test_release_package.py tests/python/test_release_workflow.py tests/python/test_ci_built_tools.py --basetemp .cache/pytest-release-refactor-2",
+      "exit_code": 0,
+      "timestamp": "2026-12-03T09:07:44+09:00",
+      "output_tail": "......................                                                   [100%]\n22 passed in 0.98s"
+    }
+  ],
+  "commit": null
+}

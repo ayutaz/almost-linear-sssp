@@ -6,6 +6,23 @@ Last updated: 2026-12-03 (final gates and registered main study accepted; scoped
 
 ## Current execution state
 
+Release continuation authorized on 2026-12-03: prepare and publish v0.1.0-rc.1, reflecting
+the existing P8 result into GitHub main first. Work is isolated in work/release-rc.
+The release pipeline now has genuine RED/GREEN evidence for built-tool selection,
+empty-test failures, package identity/hash/safe extraction and draft-only tag behavior.
+18 synthetic checks and22 related checks passed; full Actions gates and actual distribution
+checks are pending. No local C++ build, solver execution or real-data fitting was performed.
+The user initially stopped publication for an identity audit, then explicitly accepted
+the existing public author/email identities and authorized release continuation if no other
+issue was found. Read-only audit verified34 hosted branches/595 unique ancestor commits,
+including469 main commits, plus3 publicly accessible deleted-WIP commits: all identities
+are within the accepted scope.2191 historical blobs were inspected;21 text-pattern findings
+were synthetic fixtures or redaction rules, not additional private data. Hosted Actions
+contents and third-party copies are not globally certified by that source audit. No history
+rewrite is needed or performed. Required P8 provider ZIP backups are verified; historical
+standard originals and replay are retained separately. Full release gates remain pending;
+no main push, tag or release is claimed yet. Audit details stay in the private working cache.
+
 P8 measured/binary source is `364834b58876ebe9033d77dbc357ad01438fcaa5` (A). Its
 CI46914953514 and sanitizer46914961405 succeeded: Debug1684, Release1664 and sanitizer1676
 unique contiguous test IDs. That old-main workflow's Python976 passed/18 skipped is not
